@@ -36,8 +36,8 @@ export default function SettingsAdmin() {
 
   // System Settings State
   const [systemConfig, setSystemConfig] = useState({
-    platform_name: "Aeterna Mentoring",
-    support_email: "support@aeterna.id",
+    platform_name: "Themiri",
+    support_email: "support@themiri.com",
     max_mentees_per_mentor: 5,
     allow_registration: true,
   });

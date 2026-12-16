@@ -1,19 +1,33 @@
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
+import {
+  BRAND_NAME,
+  BRAND_TAGLINE,
+  BRAND_LOGO,
+  LANDING_URL,
+  SUPPORT_EMAIL,
+  PLAN_META,
+} from "../config/brand";
 import { 
   Mail, 
   Lock, 
   Eye, 
   EyeOff, 
   ArrowRight, 
+  ArrowLeft,
   Sparkles, 
   ShieldCheck, 
-  Star, 
+  CheckCircle2,
   AlertCircle
 } from "lucide-react";
 
 export default function Login() {
+  const [searchParams] = useSearchParams();
+  const isJustRegistered = searchParams.get("registered") === "1";
+  const planParam = (searchParams.get("plan") || "").toLowerCase();
+  const selectedPlan = PLAN_META[planParam] || null;
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -71,8 +85,23 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4.5rem)] sm:min-h-[calc(100vh-5rem)] bg-gradient-to-b from-stone-50 via-slate-50 to-stone-100 flex items-center justify-center p-4 sm:p-6 lg:p-10">
-      
+    <div className="min-h-screen bg-gradient-to-b from-stone-50 via-slate-50 to-stone-100 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-10">
+      <div className="w-full max-w-5xl mb-4 flex items-center justify-between">
+        <a
+          href={LANDING_URL}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-stone-900 transition"
+        >
+          <ArrowLeft size={14} />
+          <span>Kembali ke Beranda {BRAND_NAME}</span>
+        </a>
+        <Link
+          to="/verify-certificate"
+          className="text-xs font-semibold text-[#7B5E4A] hover:underline"
+        >
+          Verifikasi Sertifikat
+        </Link>
+      </div>
+
       {/* Centered Modern Enterprise Card Container */}
       <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl shadow-stone-900/5 border border-stone-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         
@@ -86,59 +115,56 @@ export default function Login() {
 
           {/* Header Brand */}
           <div className="relative z-10">
-            <Link to="/program" className="inline-flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center p-1.5 shadow-sm group-hover:scale-105 transition">
-                <img
-                  src="/assets/Logo Sistem Mentoring.png"
-                  alt="Aeterna"
-                  className="w-full h-full object-contain brightness-110"
-                />
-              </div>
+            <a href={LANDING_URL} className="inline-flex items-center gap-3 group">
+              <img
+                src={BRAND_LOGO}
+                alt={BRAND_NAME}
+                className="w-10 h-10 object-contain group-hover:scale-105 transition"
+              />
               <div className="text-left">
                 <div className="flex items-center gap-1.5">
                   <span className="font-extrabold text-white text-base tracking-tight">
-                    Aeterna Mentoring
+                    {BRAND_NAME}
                   </span>
                   <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#b38867]/40 text-amber-300 uppercase tracking-wider">
-                    Academy
+                    Portal
                   </span>
                 </div>
                 <p className="text-[11px] text-stone-300 font-medium">
-                  Enterprise Learning Ecosystem
+                  {BRAND_TAGLINE}
                 </p>
               </div>
-            </Link>
+            </a>
           </div>
 
           {/* Center Showcase Message */}
           <div className="relative z-10 space-y-5 my-8">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold">
               <Sparkles size={13} className="text-[#b38867]" />
-              <span>Akselerasi Karier Profesional</span>
+              <span>Workspace Mentoring Terpadu</span>
             </div>
 
             <h2 className="text-2xl xl:text-3xl font-extrabold text-white tracking-tight leading-snug">
-              Bimbingan Intensif Bersama Praktisi Industri Terbaik
+              Kelola Progres Belajar & Sesi Mentoring dalam Satu Portal
             </h2>
 
             <p className="text-stone-300 text-xs xl:text-sm leading-relaxed font-medium">
-              Akses sesi mentoring tatap muka 1-on-1, penugasan portofolio nyata, dan materi e-learning terstandarisasi untuk mengakselerasi kompetensi digital Anda.
+              Akses modul pembelajaran terstruktur, jadwal sesi 1-on-1, penugasan proyek, chat konsultasi mentor, hingga sertifikat digital terverifikasi.
             </p>
 
-            {/* Testimonial Widget */}
-            <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-2 mt-4 shadow-sm">
-              <div className="flex items-center gap-1 text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={12} fill="currentColor" />
-                ))}
-                <span className="text-[11px] font-bold text-stone-200 ml-1.5">4.9/5 Rating</span>
+            {/* Real Platform Highlights */}
+            <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-2.5 mt-4 shadow-sm">
+              <div className="flex items-center gap-2.5 text-xs text-stone-200">
+                <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                <span>Tracking progres modul & laporan evaluasi berkala</span>
               </div>
-              <p className="italic text-xs text-stone-200 font-medium leading-relaxed">
-                "Bimbingan 1-on-1 di Aeterna sangat aplikatif dan terstruktur, membantu saya memahami arsitektur software enterprise secara mendalam."
-              </p>
-              <div className="flex items-center justify-between text-[11px] text-stone-300 pt-1 border-t border-white/10">
-                <span className="font-semibold text-white">Reza Aditya</span>
-                <span className="text-amber-300 font-medium">Frontend Engineer • Alumni</span>
+              <div className="flex items-center gap-2.5 text-xs text-stone-200">
+                <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                <span>Penjadwalan sesi mentoring & notulensi tersimpan</span>
+              </div>
+              <div className="flex items-center gap-2.5 text-xs text-stone-200">
+                <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                <span>Chat langsung & notifikasi push real-time</span>
               </div>
             </div>
           </div>
@@ -147,9 +173,9 @@ export default function Login() {
           <div className="relative z-10 flex items-center justify-between text-xs text-stone-400 pt-3 border-t border-white/10">
             <span className="flex items-center gap-1.5 text-stone-300">
               <ShieldCheck size={14} className="text-emerald-400" />
-              <span>Standar Industri & SKKNI</span>
+              <span>Akses Aman & Terenkripsi</span>
             </span>
-            <span>© 2026 Aeterna Inc.</span>
+            <span>© 2026 {BRAND_NAME}</span>
           </div>
         </div>
 
@@ -163,7 +189,7 @@ export default function Login() {
             <div className="space-y-1 text-center sm:text-left">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-[#7B5E4A] text-[11px] font-bold border border-amber-200 mb-1">
                 <Sparkles size={11} className="text-[#b38867]" />
-                <span>Portal Masuk Pengguna</span>
+                <span>Portal Masuk {BRAND_NAME}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                 Masuk ke Akun Anda
@@ -172,6 +198,16 @@ export default function Login() {
                 Silakan masukkan email dan kata sandi Anda untuk melanjutkan.
               </p>
             </div>
+
+            {isJustRegistered && (
+              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-2.5 text-xs text-emerald-800 font-medium">
+                <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  Akun Anda berhasil didaftarkan! Silakan masuk untuk mengakses dashboard
+                  {selectedPlan ? ` dan melanjutkan aktivasi paket ${selectedPlan.name}.` : "."}
+                </span>
+              </div>
+            )}
 
             {/* Error Message Alert */}
             {errorMessage && (
@@ -235,7 +271,7 @@ export default function Login() {
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
-                      alert("Silakan hubungi administrator di support@aeterna.id untuk mereset kata sandi akun Anda.");
+                      alert(`Silakan hubungi administrator di ${SUPPORT_EMAIL} untuk mereset kata sandi akun Anda.`);
                     }}
                     className="text-xs font-medium text-[#b38867] hover:underline"
                   >
@@ -334,8 +370,8 @@ export default function Login() {
             {/* Bottom Register Switch */}
             <div className="text-center pt-2">
               <p className="text-xs text-slate-500 font-medium">
-                Belum memiliki akun Aeterna?{" "}
-                <Link to="/register" className="font-bold text-[#b38867] hover:underline">
+                Belum memiliki akun {BRAND_NAME}?{" "}
+                <Link to={selectedPlan ? `/register?plan=${selectedPlan.key}` : "/register"} className="font-bold text-[#b38867] hover:underline">
                   Daftar Akun Baru Sekarang
                 </Link>
               </p>

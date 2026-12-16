@@ -18,7 +18,7 @@ class WebPushService
     {
         $this->publicKey  = env('VAPID_PUBLIC_KEY', 'BHI97IWk7yTD_HGtv7m3EOONn-iI0YgRz1UT_q36MqAdKPgU2ijB_deF2wuWu2RDFOcjxzDjBQryqzt77FGCuwU');
         $this->privateKey = env('VAPID_PRIVATE_KEY', 'F4QnTpW-jNoSL_6Q-lTIPUWpQdVrmRdvcwAB0EDv6j8');
-        $this->subject    = env('VAPID_SUBJECT', 'mailto:support@aeterna.id');
+        $this->subject    = env('VAPID_SUBJECT', 'mailto:support@themiri.com');
     }
 
     public function getPublicKey(): string

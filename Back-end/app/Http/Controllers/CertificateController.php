@@ -73,14 +73,14 @@ class CertificateController extends Controller
             return response()->json([
                 'status'   => 'not_found',
                 'verified' => false,
-                'message'  => 'Nomor sertifikat tidak terdaftar dalam pangkalan data verifikasi Aeterna Mentoring.',
+                'message'  => 'Nomor sertifikat tidak terdaftar dalam pangkalan data verifikasi Themiri.',
             ], 404);
         }
 
         return response()->json([
             'status'   => 'verified',
             'verified' => true,
-            'message'  => 'Sertifikat sah, resmi, dan terverifikasi di pangkalan data Aeterna.',
+            'message'  => 'Sertifikat sah, resmi, dan terverifikasi di pangkalan data Themiri.',
             'data'     => [
                 'certificate_code' => $certificate->certificate_code,
                 'recipient_name'   => $certificate->mentee->name ?? 'Peserta Terdaftar',
@@ -91,7 +91,7 @@ class CertificateController extends Controller
                 'competencies'     => $certificate->competencies ?? [],
                 'issue_date'       => $certificate->issue_date->format('d F Y'),
                 'status'           => $certificate->status,
-                'mentor_name'      => $certificate->mentor->name ?? 'Senior Mentor Aeterna',
+                'mentor_name'      => $certificate->mentor->name ?? 'Mentor Themiri',
             ],
         ]);
     }

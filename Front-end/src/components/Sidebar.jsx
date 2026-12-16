@@ -161,16 +161,14 @@ export default function Sidebar() {
       {/* Top Header / Logo Section */}
       <div>
         <div className="p-6 border-b border-gray-100 flex items-center gap-3.5 group cursor-pointer" onClick={() => navigate(`/${role}-dashboard`)}>
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#b38867]/20 to-[#b38867]/5 flex items-center justify-center p-2 border border-[#b38867]/20 group-hover:scale-105 group-hover:rotate-2 transition-all duration-300 shadow-xs">
-            <img
-              src="/assets/Logo Sistem Mentoring.png"
-              alt="Logo"
-              className="w-full h-full object-contain drop-shadow-xs"
-            />
-          </div>
+          <img
+            src="/assets/themiri-logo.svg"
+            alt="Themiri"
+            className="w-11 h-11 object-contain group-hover:scale-105 group-hover:rotate-2 transition-all duration-300 shadow-xs rounded-2xl"
+          />
           <div className="min-w-0">
             <h1 className="font-bold text-gray-900 text-base leading-tight tracking-tight">
-              Aeterna
+              Themiri
             </h1>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />

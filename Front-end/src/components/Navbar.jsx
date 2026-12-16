@@ -296,17 +296,15 @@ const Navbar = () => {
         
         {/* Brand Title / Platform Context */}
         <div className="flex items-center gap-3">
-          <Link to="/program" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-amber-50 border border-[#b38867]/30 flex items-center justify-center p-1 group-hover:scale-105 transition">
-              <img
-                src="/assets/Logo Sistem Mentoring.png"
-                alt="Aeterna Logo"
-                className="w-full h-full object-contain"
-              />
-            </div>
+          <Link to={role ? `/${role}-dashboard` : "/login"} className="flex items-center gap-2.5 group">
+            <img
+              src="/assets/themiri-logo.svg"
+              alt="Themiri Logo"
+              className="w-9 h-9 object-contain group-hover:scale-105 transition"
+            />
             <div>
               <span className="font-extrabold text-slate-900 text-base tracking-tight group-hover:text-[#b38867] transition">
-                Aeterna Mentoring
+                Themiri
               </span>
               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#b38867]/15 text-[#7B5E4A] uppercase tracking-wider ml-1.5 hidden sm:inline">
                 {role || 'Portal'}

@@ -53,7 +53,7 @@ export default function MyReports() {
       sheetName: "Transkrip Evaluasi",
       headers,
       rows,
-      title: "Transkrip Laporan Perkembangan Pembelajaran (Aeterna Mentoring)",
+      title: "Transkrip Laporan Perkembangan Pembelajaran (Themiri)",
     });
   };
 
@@ -68,7 +68,7 @@ export default function MyReports() {
     ]);
 
     exportToPDF({
-      title: "AETERNA MENTORING - TRANSKRIP EVALUASI BELAJAR",
+      title: "THEMIRI - TRANSKRIP EVALUASI BELAJAR",
       subTitle: "Laporan Resmi Hasil Evaluasi & Rekomendasi Pembelajaran Mentee",
       fileName: `transkrip-evaluasi-mentee-${new Date().toISOString().slice(0, 10)}`,
       headers,

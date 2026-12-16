@@ -734,7 +734,7 @@ const PairingAdmin = () => {
                                   {mentorWA && (
                                     <a
                                       href={`https://wa.me/${mentorWA}?text=${encodeURIComponent(
-                                        `Halo Mentor ${p.mentor?.name || ""}, ini dari Admin Aeterna Mentoring terkait sesi bimbingan bersama mentee ${p.mentee?.name || ""}.`
+                                        `Halo Mentor ${p.mentor?.name || ""}, ini dari Admin Themiri terkait sesi bimbingan bersama mentee ${p.mentee?.name || ""}.`
                                       )}`}
                                       target="_blank"
                                       rel="noopener noreferrer"
@@ -788,7 +788,7 @@ const PairingAdmin = () => {
                                   {menteeWA && (
                                     <a
                                       href={`https://wa.me/${menteeWA}?text=${encodeURIComponent(
-                                        `Halo ${p.mentee?.name || ""}, ini dari Admin Aeterna Mentoring terkait sesi bimbingan Anda bersama mentor ${p.mentor?.name || ""}.`
+                                        `Halo ${p.mentee?.name || ""}, ini dari Admin Themiri terkait sesi bimbingan Anda bersama mentor ${p.mentor?.name || ""}.`
                                       )}`}
                                       target="_blank"
                                       rel="noopener noreferrer"

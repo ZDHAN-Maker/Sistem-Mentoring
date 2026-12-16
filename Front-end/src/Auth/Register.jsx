@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { api, getCsrfCookie } from '../axiosInstance';
+import {
+  BRAND_NAME,
+  BRAND_TAGLINE,
+  BRAND_LOGO,
+  LANDING_URL,
+  PLAN_META,
+} from '../config/brand';
 import { 
   User, 
   Mail, 
@@ -12,10 +19,17 @@ import {
   CheckCircle2, 
   AlertCircle,
   ArrowRight,
+  ArrowLeft,
+  CreditCard,
   GraduationCap
 } from 'lucide-react';
 
 export default function Register() {
+  const [searchParams] = useSearchParams();
+  const planParam = (searchParams.get('plan') || '').toLowerCase();
+  const billingParam = (searchParams.get('billing') || 'monthly').toLowerCase();
+  const selectedPlan = PLAN_META[planParam] || null;
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -71,9 +85,17 @@ export default function Register() {
         { withCredentials: true }
       );
 
+      if (selectedPlan) {
+        localStorage.setItem('pending_subscription_plan', selectedPlan.key);
+        localStorage.setItem('pending_billing_cycle', billingParam === 'yearly' ? 'yearly' : 'monthly');
+      }
+
       setSuccessMessage('Pendaftaran berhasil! Mengalihkan ke halaman login...');
       setTimeout(() => {
-        navigate('/login');
+        const nextUrl = selectedPlan
+          ? `/login?registered=1&plan=${selectedPlan.key}`
+          : '/login?registered=1';
+        navigate(nextUrl);
       }, 1500);
 
     } catch (error) {
@@ -92,8 +114,23 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4.5rem)] sm:min-h-[calc(100vh-5rem)] bg-gradient-to-b from-stone-50 via-slate-50 to-stone-100 flex items-center justify-center p-4 sm:p-6 lg:p-10">
-      
+    <div className="min-h-screen bg-gradient-to-b from-stone-50 via-slate-50 to-stone-100 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-10">
+      <div className="w-full max-w-5xl mb-4 flex items-center justify-between">
+        <a
+          href={LANDING_URL}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-stone-900 transition"
+        >
+          <ArrowLeft size={14} />
+          <span>Kembali ke Beranda {BRAND_NAME}</span>
+        </a>
+        <a
+          href={`${LANDING_URL}#harga`}
+          className="text-xs font-semibold text-[#7B5E4A] hover:underline"
+        >
+          Lihat Paket Langganan
+        </a>
+      </div>
+
       {/* Centered Modern Enterprise Card Container */}
       <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl shadow-stone-900/5 border border-stone-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         
@@ -107,74 +144,56 @@ export default function Register() {
 
           {/* Header Brand */}
           <div className="relative z-10">
-            <Link to="/program" className="inline-flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center p-1.5 shadow-sm group-hover:scale-105 transition">
-                <img
-                  src="/assets/Logo Sistem Mentoring.png"
-                  alt="Aeterna"
-                  className="w-full h-full object-contain brightness-110"
-                />
-              </div>
+            <a href={LANDING_URL} className="inline-flex items-center gap-3 group">
+              <img
+                src={BRAND_LOGO}
+                alt={BRAND_NAME}
+                className="w-10 h-10 object-contain group-hover:scale-105 transition"
+              />
               <div className="text-left">
                 <div className="flex items-center gap-1.5">
                   <span className="font-extrabold text-white text-base tracking-tight">
-                    Aeterna Mentoring
+                    {BRAND_NAME}
                   </span>
                   <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#b38867]/40 text-amber-300 uppercase tracking-wider">
-                    Academy
+                    Portal
                   </span>
                 </div>
                 <p className="text-[11px] text-stone-300 font-medium">
-                  Enterprise Learning Ecosystem
+                  {BRAND_TAGLINE}
                 </p>
               </div>
-            </Link>
+            </a>
           </div>
 
           {/* Center Showcase Content */}
           <div className="relative z-10 space-y-5 my-6">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold">
               <GraduationCap size={14} className="text-[#b38867]" />
-              <span>Komunitas Belajar Terpadu</span>
+              <span>Ekosistem Mentoring Terarah</span>
             </div>
 
             <h2 className="text-2xl xl:text-3xl font-extrabold text-white tracking-tight leading-snug">
-              Mulai Perjalanan Belajar & Akselerasi Karier Anda
+              Mulai Perjalanan Belajar Bersama {BRAND_NAME}
             </h2>
 
             <p className="text-stone-300 text-xs xl:text-sm leading-relaxed font-medium">
-              Bergabunglah bersama ribuan talenta digital lainnya dan dapatkan bimbingan intensif langsung dari para mentor praktisi industri top.
+              Buat akun terlebih dahulu untuk mengaktifkan paket pilihan Anda dan langsung mengakses dashboard mentoring, materi, tugas, serta jadwal sesi.
             </p>
 
-            {/* Metrics Widget */}
-            <div className="grid grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-center">
-              <div>
-                <p className="text-base xl:text-lg font-black text-white">15K+</p>
-                <p className="text-[10px] text-stone-300 font-medium">Alumni Aktif</p>
-              </div>
-              <div className="border-x border-white/15">
-                <p className="text-base xl:text-lg font-black text-amber-300">100+</p>
-                <p className="text-[10px] text-stone-300 font-medium">Senior Mentor</p>
-              </div>
-              <div>
-                <p className="text-base xl:text-lg font-black text-emerald-400">98%</p>
-                <p className="text-[10px] text-stone-300 font-medium">Kepuasan</p>
-              </div>
-            </div>
-
             {/* Value checklist */}
-            <div className="space-y-2 pt-1">
+            <div className="space-y-2.5 p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
               <div className="flex items-center gap-2.5 text-xs text-stone-200">
                 <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                <span>Bimbingan 1-on-1 dengan Senior Engineer & Lead Designer</span>
+                <span>Modul terstruktur lengkap dengan progress tracker</span>
               </div>
               <div className="flex items-center gap-2.5 text-xs text-stone-200">
                 <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                <span>Kurikulum terstruktur berbasis proyek industri nyata</span>
+                <span>Penugasan proyek & review feedback langsung dari mentor</span>
               </div>
               <div className="flex items-center gap-2.5 text-xs text-stone-200">
                 <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                <span>Sertifikat kompetensi digital resmi berstandar SKKNI</span>
+                <span>Sesi mentoring 1-on-1, chat konsultasi & sertifikat digital</span>
               </div>
             </div>
           </div>
@@ -183,9 +202,9 @@ export default function Register() {
           <div className="relative z-10 flex items-center justify-between text-xs text-stone-400 pt-3 border-t border-white/10">
             <span className="flex items-center gap-1.5 text-stone-300">
               <ShieldCheck size={14} className="text-emerald-400" />
-              <span>Standar Industri & SKKNI</span>
+              <span>Akses Aman & Terenkripsi</span>
             </span>
-            <span>© 2026 Aeterna Inc.</span>
+            <span>© 2026 {BRAND_NAME}</span>
           </div>
         </div>
 
@@ -199,15 +218,42 @@ export default function Register() {
             <div className="space-y-1 text-center sm:text-left">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-[#7B5E4A] text-[11px] font-bold border border-amber-200 mb-1">
                 <Sparkles size={11} className="text-[#b38867]" />
-                <span>Registrasi Akun Baru</span>
+                <span>Registrasi Akun {BRAND_NAME}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                 Buat Akun Mentee
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 font-medium">
-                Daftar sekarang untuk mulai memilih program pembelajaran dan mentor Anda.
+                Daftar akun terlebih dahulu untuk melanjutkan ke portal mentoring {BRAND_NAME}.
               </p>
             </div>
+
+            {selectedPlan && (
+              <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-[#b38867]/35 flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#b38867]/15 text-[#7B5E4A] flex items-center justify-center shrink-0 mt-0.5">
+                    <CreditCard size={16} />
+                  </div>
+                  <div className="text-xs">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-extrabold text-slate-900">Paket {selectedPlan.name}</span>
+                      <span className="text-[11px] font-bold text-[#7B5E4A]">
+                        • {billingParam === 'yearly' ? selectedPlan.yearlyPrice : selectedPlan.monthlyPrice}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                      {selectedPlan.summary}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={`${LANDING_URL}#harga`}
+                  className="text-[11px] font-bold text-[#7B5E4A] hover:underline shrink-0"
+                >
+                  Ubah
+                </a>
+              </div>
+            )}
 
             {/* Error Message Alert */}
             {errorMessage && (
@@ -363,13 +409,13 @@ export default function Register() {
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
-                      alert("Ketentuan Layanan: Dengan mendaftar, Anda menyetujui kebijakan privasi dan etika belajar Aeterna Mentoring.");
+                      alert(`Ketentuan Layanan: Dengan mendaftar, Anda menyetujui kebijakan privasi dan etika belajar ${BRAND_NAME}.`);
                     }}
                     className="text-[#b38867] font-semibold hover:underline"
                   >
                     Syarat & Ketentuan
                   </a>{' '}
-                  serta Kebijakan Privasi Aeterna.
+                  serta Kebijakan Privasi {BRAND_NAME}.
                 </label>
               </div>
 
@@ -396,7 +442,7 @@ export default function Register() {
             {/* Bottom Login Switch */}
             <div className="text-center pt-2 border-t border-slate-100">
               <p className="text-xs text-slate-500 font-medium">
-                Sudah memiliki akun Aeterna?{' '}
+                Sudah memiliki akun {BRAND_NAME}?{' '}
                 <Link to="/login" className="font-bold text-[#b38867] hover:underline">
                   Masuk ke Akun Anda
                 </Link>

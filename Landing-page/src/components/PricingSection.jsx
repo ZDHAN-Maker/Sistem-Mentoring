@@ -1,0 +1,354 @@
+import React, { useEffect, useState } from "react";
+import { Check, X, Sparkles, ArrowRight, ShieldCheck, TrendingUp } from "lucide-react";
+import {
+  API_URL,
+  FALLBACK_PLANS,
+  COMPARISON_ROWS,
+  getRegisterUrl,
+} from "../data/themiriData";
+
+function inferPlanSlug(plan, index) {
+  if (plan.slug) return plan.slug;
+  const title = (plan.title || "").toLowerCase();
+  if (title.includes("starter") || title.includes("gratis") || index === 0) {
+    return "starter";
+  }
+  if (title.includes("studio") || title.includes("mentor") || title.includes("exclusive") || index === 2) {
+    return "mentorship";
+  }
+  return "pro";
+}
+
+function inferSubtitle(slug) {
+  if (slug === "starter") return "Cocok untuk uji coba sistem & batch perdana Anda";
+  if (slug === "mentorship") return "Untuk mini bootcamp, komunitas & program multi-mentor";
+  return "Untuk mentor, tutor & coach aktif yang ingin tampil profesional";
+}
+
+function getYearlyMonthlyEquivalent(numericPrice) {
+  if (numericPrice === 99000) return 79000;
+  if (numericPrice === 299000) return 239000;
+  return Math.round(numericPrice * 0.8);
+}
+
+export default function PricingSection() {
+  const [plans, setPlans] = useState(FALLBACK_PLANS);
+  // Default UI Toggle: Tagihan Tahunan (Hemat 20%) sesuai blueprint
+  const [billingCycle, setBillingCycle] = useState("yearly");
+
+  useEffect(() => {
+    let ignore = false;
+
+    const loadPlans = async () => {
+      try {
+        const res = await fetch(`${API_URL}/subscription-plans`, {
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        const remotePlans = json?.data;
+        if (!ignore && Array.isArray(remotePlans) && remotePlans.length > 0) {
+          const normalized = remotePlans.map((p, idx) => {
+            const slug = inferPlanSlug(p, idx);
+            return {
+              ...p,
+              slug,
+              subtitle: p.subtitle || inferSubtitle(slug),
+            };
+          });
+          setPlans(normalized);
+        }
+      } catch {
+        // Fallback ke FALLBACK_PLANS jika API lokal belum aktif
+      }
+    };
+
+    loadPlans();
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const getActiveMonthlyPrice = (plan) => {
+    const numeric = Number(plan.numeric_price || 0);
+    if (numeric === 0) return 0;
+    if (billingCycle === "yearly") {
+      return plan.yearly_monthly_price ?? getYearlyMonthlyEquivalent(numeric);
+    }
+    return numeric;
+  };
+
+  const renderCell = (val) => {
+    if (val === true) {
+      return (
+        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-50 text-emerald-600">
+          <Check size={14} strokeWidth={3} />
+        </span>
+      );
+    }
+    if (val === false) {
+      return <span className="text-stone-400 font-semibold">—</span>;
+    }
+    return (
+      <span className="text-xs font-bold text-[#7B5E4A] bg-amber-50 px-2.5 py-1 rounded-lg border border-[#b38867]/25">
+        {val}
+      </span>
+    );
+  };
+
+  return (
+    <section id="harga" className="scroll-mt-18 py-20 lg:py-24 bg-white border-y border-stone-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        {/* Section Heading + Billing Toggle */}
+        <div className="max-w-2xl mx-auto text-center space-y-5">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-[#b38867]/30 text-[#7B5E4A] text-xs font-bold">
+            <Sparkles size={13} />
+            <span>0% Potongan Komisi • Flat Subscription</span>
+          </span>
+
+          <h2 className="text-3xl sm:text-4xl font-black text-stone-900 tracking-tight">
+            Pilih Paket Langganan Platform Themiri
+          </h2>
+
+          <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
+            Mulai gratis tanpa kartu kredit. Saat Anda siap bertumbuh, upgrade ke Pro atau Studio — pendapatan kelas tetap <strong>100% milik Anda</strong>.
+          </p>
+
+          {/* Toggle Bulanan / Tahunan (Default: Tahunan) */}
+          <div className="inline-flex items-center p-1.5 rounded-2xl bg-stone-100 border border-stone-200">
+            <button
+              type="button"
+              onClick={() => setBillingCycle("monthly")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                billingCycle === "monthly"
+                  ? "bg-white text-stone-900 shadow-xs"
+                  : "text-stone-500 hover:text-stone-800"
+              }`}
+            >
+              Tagihan Bulanan
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingCycle("yearly")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                billingCycle === "yearly"
+                  ? "bg-white text-stone-900 shadow-xs"
+                  : "text-stone-500 hover:text-stone-800"
+              }`}
+            >
+              <span>Tagihan Tahunan</span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">
+                Hemat 20%
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Highlight Banner (ROI Hook) di Atas Kartu Harga */}
+        <div className="max-w-4xl mx-auto rounded-2xl bg-gradient-to-r from-[#16110E] via-[#241B16] to-[#16110E] text-white p-5 sm:p-6 border border-[#b38867]/40 shadow-lg flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="w-11 h-11 rounded-2xl bg-[#b38867]/20 border border-[#b38867]/40 text-amber-300 flex items-center justify-center shrink-0">
+            <TrendingUp size={20} />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-sm sm:text-base font-black text-amber-300">
+              Cukup 1 Mentee, Langganan Sudah Balik Modal.
+            </h3>
+            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
+              Membuka kelas mentoring Rp 150.000/orang? Dari mentee pertama saja, biaya paket Pro Anda sudah tertutup penuh — mentee kedua dan seterusnya adalah <strong>100% milik Anda</strong>.
+            </p>
+          </div>
+        </div>
+
+        {/* Pricing Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch pt-2">
+          {plans.map((plan, idx) => {
+            const slug = inferPlanSlug(plan, idx);
+            const isPopular = Boolean(plan.is_popular);
+            const baseNumeric = Number(plan.numeric_price || 0);
+            const activePrice = getActiveMonthlyPrice(plan);
+            const registerHref = getRegisterUrl(slug, billingCycle);
+            const featuresList = plan.features || [];
+
+            return (
+              <div
+                key={plan.id || slug}
+                className={`rounded-3xl p-7 flex flex-col justify-between transition relative ${
+                  isPopular
+                    ? "bg-[#16110E] text-white border-2 border-[#b38867] shadow-2xl shadow-[#b38867]/15 lg:-translate-y-2"
+                    : "bg-[#FAF8F5] text-stone-900 border border-stone-200 hover:border-stone-300"
+                }`}
+              >
+                {isPopular && (
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                    <span className="inline-flex items-center gap-1 px-3.5 py-1 rounded-full bg-[#b38867] text-white text-[11px] font-extrabold uppercase tracking-wider shadow-md">
+                      <Sparkles size={12} />
+                      Paling Populer
+                    </span>
+                  </div>
+                )}
+
+                <div className="space-y-6">
+                  <div className="space-y-1.5">
+                    <h3 className="text-xl font-black tracking-tight">
+                      {plan.title}
+                    </h3>
+                    <p
+                      className={`text-xs leading-relaxed ${
+                        isPopular ? "text-stone-300" : "text-stone-500"
+                      }`}
+                    >
+                      {plan.subtitle}
+                    </p>
+                  </div>
+
+                  {/* Price */}
+                  <div className="pb-5 border-b border-current/10">
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      {baseNumeric > 0 && billingCycle === "yearly" && (
+                        <span
+                          className={`text-sm font-bold line-through ${
+                            isPopular ? "text-stone-400" : "text-stone-400"
+                          }`}
+                        >
+                          Rp {baseNumeric.toLocaleString("id-ID")}
+                        </span>
+                      )}
+                      <span className="text-3xl sm:text-4xl font-black tracking-tight">
+                        Rp {activePrice.toLocaleString("id-ID")}
+                      </span>
+                      <span
+                        className={`text-xs font-semibold ${
+                          isPopular ? "text-stone-400" : "text-stone-500"
+                        }`}
+                      >
+                        {baseNumeric === 0 ? "/ selamanya" : "/ bulan"}
+                      </span>
+                    </div>
+                    {baseNumeric > 0 && billingCycle === "yearly" && (
+                      <p
+                        className={`text-[11px] mt-1.5 font-medium ${
+                          isPopular ? "text-amber-300" : "text-[#7B5E4A]"
+                        }`}
+                      >
+                        Bayar tahunan • Hemat Rp{" "}
+                        {((baseNumeric - activePrice) * 12).toLocaleString("id-ID")}{" "}
+                        / tahun
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Features */}
+                  <ul className="space-y-2.5 text-xs sm:text-sm">
+                    {featuresList.map((feat, fIdx) => {
+                      const isHeaderLine = feat.text?.endsWith(":");
+                      return (
+                        <li
+                          key={fIdx}
+                          className={`flex items-start gap-2.5 ${
+                            isHeaderLine
+                              ? isPopular
+                                ? "text-amber-300 font-bold text-xs uppercase tracking-wider pt-1"
+                                : "text-[#7B5E4A] font-bold text-xs uppercase tracking-wider pt-1"
+                              : feat.available
+                              ? isPopular
+                                ? "text-stone-200"
+                                : "text-stone-700"
+                              : isPopular
+                              ? "text-stone-500 line-through"
+                              : "text-stone-400 line-through"
+                          }`}
+                        >
+                          {!isHeaderLine &&
+                            (feat.available ? (
+                              <Check
+                                size={16}
+                                className={`shrink-0 mt-0.5 ${
+                                  isPopular ? "text-amber-300" : "text-emerald-600"
+                                }`}
+                              />
+                            ) : (
+                              <X size={16} className="shrink-0 mt-0.5 opacity-50" />
+                            ))}
+                          <span>{feat.text}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+
+                {/* CTA */}
+                <div className="pt-8">
+                  <a
+                    href={registerHref}
+                    className={`w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition ${
+                      isPopular
+                        ? "bg-[#b38867] hover:bg-[#9c7253] text-white shadow-lg shadow-[#b38867]/30"
+                        : "bg-stone-900 hover:bg-black text-white"
+                    }`}
+                  >
+                    <span>{plan.button_text || `Pilih ${plan.title}`}</span>
+                    <ArrowRight size={15} />
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Comparison Table */}
+        <div className="pt-4">
+          <div className="text-center mb-6">
+            <h3 className="text-xl font-black text-stone-900">
+              Tabel Perbandingan Fitur &amp; Kuota
+            </h3>
+            <p className="text-xs sm:text-sm text-stone-500 mt-1">
+              Transparan tanpa biaya tersembunyi — seluruh fitur tersedia langsung di Portal Themiri.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto rounded-3xl border border-stone-200 bg-white">
+            <table className="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr className="border-b border-stone-200 bg-[#FAF8F5] text-xs uppercase tracking-wider text-stone-500">
+                  <th className="py-4 px-5 font-extrabold">Fitur &amp; Kapasitas</th>
+                  <th className="py-4 px-4 text-center font-extrabold">Starter (Rp 0)</th>
+                  <th className="py-4 px-4 text-center font-extrabold text-[#7B5E4A]">
+                    Pro (Rp 99 rb/bln)
+                  </th>
+                  <th className="py-4 px-4 text-center font-extrabold text-stone-900">
+                    Studio (Rp 299 rb/bln)
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
+                {COMPARISON_ROWS.map((row, idx) => (
+                  <tr key={idx} className="hover:bg-stone-50/70 transition">
+                    <td className="py-3.5 px-5 font-medium text-stone-700">
+                      {row.label}
+                    </td>
+                    <td className="py-3.5 px-4 text-center">
+                      {renderCell(row.starter)}
+                    </td>
+                    <td className="py-3.5 px-4 text-center bg-amber-50/25">
+                      {renderCell(row.pro)}
+                    </td>
+                    <td className="py-3.5 px-4 text-center">
+                      {renderCell(row.studio)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="mt-4 text-center text-xs text-stone-500 flex items-center justify-center gap-1.5">
+            <ShieldCheck size={14} className="text-emerald-600" />
+            <span>
+              Semua pendaftar wajib membuat akun di Portal Themiri terlebih dahulu agar status langganan terhubung aman ke workspace Anda.
+            </span>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

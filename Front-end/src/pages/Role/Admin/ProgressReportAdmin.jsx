@@ -59,7 +59,7 @@ const ProgressReportAdmin = () => {
       sheetName: "Laporan Perkembangan",
       headers,
       rows,
-      title: "Laporan Perkembangan Mentoring Aeterna Platform (Admin)",
+      title: "Laporan Perkembangan Mentoring Themiri (Admin)",
     });
   };
 
@@ -75,7 +75,7 @@ const ProgressReportAdmin = () => {
     ]);
 
     exportToPDF({
-      title: "AETERNA MENTORING - LAPORAN PERKEMBANGAN MENTEE",
+      title: "THEMIRI - LAPORAN PERKEMBANGAN MENTEE",
       subTitle: "Rekapitulasi Evaluasi & Perkembangan Seluruh Program Bimbingan (Admin)",
       fileName: `laporan-perkembangan-admin-${new Date().toISOString().slice(0, 10)}`,
       headers,

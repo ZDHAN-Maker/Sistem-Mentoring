@@ -257,16 +257,16 @@ export default function MyCertificates() {
               <div className="space-y-2">
                 <div className="flex items-center justify-center gap-2.5">
                   <img
-                    src="/assets/Logo Sistem Mentoring.png"
-                    alt="Logo Aeterna"
+                    src="/assets/themiri-logo.svg"
+                    alt="Logo Themiri"
                     className="w-12 h-12 object-contain"
                   />
                   <div className="text-left">
                     <span className="font-black text-xl text-slate-900 tracking-tight block">
-                      Aeterna Academy
+                      Themiri
                     </span>
                     <span className="text-[10px] text-stone-500 font-semibold tracking-wider uppercase block">
-                      Lembaga Pelatihan & Mentoring Terakreditasi
+                      Mentoring & Learning Platform
                     </span>
                   </div>
                 </div>
@@ -342,7 +342,7 @@ export default function MyCertificates() {
                     Dr. H. Wibowo, M.Kom.
                   </div>
                   <div className="w-28 border-b border-stone-400 mx-auto"></div>
-                  <p className="text-[10px] text-stone-500 font-bold uppercase">Direktur Akademik Aeterna</p>
+                  <p className="text-[10px] text-stone-500 font-bold uppercase">Direktur Akademik Themiri</p>
                 </div>
               </div>
 

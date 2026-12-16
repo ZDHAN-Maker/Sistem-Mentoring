@@ -101,7 +101,7 @@ export default function StudentPortalMentee() {
             </div>
 
             <p className="text-xs text-gray-600 max-w-xl">
-              Terdaftar sebagai peserta bimbingan intensif platform Sistem Mentoring Aeterna.
+              Terdaftar sebagai peserta bimbingan intensif platform Themiri.
             </p>
           </div>
         </div>
@@ -206,12 +206,14 @@ export default function StudentPortalMentee() {
           </div>
 
           <div className="pt-2 flex gap-2">
-            <Link
-              to="/langganan"
+            <a
+              href={`${import.meta.env.VITE_LANDING_URL || "http://localhost:5174"}#harga`}
+              target="_blank"
+              rel="noreferrer"
               className="w-full text-center py-2.5 text-xs font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl shadow-xs transition"
             >
               Lihat Pilihan Paket Langganan
-            </Link>
+            </a>
           </div>
         </div>
       </div>

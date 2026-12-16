@@ -17,7 +17,7 @@ export function exportToExcel({
   sheetName = "Laporan",
   headers = [],
   rows = [],
-  title = "Laporan Sistem Aeterna Mentoring",
+  title = "Laporan Sistem Themiri",
 }) {
   const wb = XLSX.utils.book_new();
 
@@ -62,7 +62,7 @@ export function exportToExcel({
  * @param {string} options.orientation - 'portrait' | 'landscape' (default: 'portrait')
  */
 export function exportToPDF({
-  title = "AETERNA MENTORING - LAPORAN RESMI",
+  title = "THEMIRI - LAPORAN RESMI",
   subTitle = "Rekapitulasi Evaluasi & Perkembangan Pembelajaran",
   fileName = "laporan-mentoring",
   headers = [],
@@ -159,7 +159,7 @@ export function exportToPDF({
 
       // Teks footer
       doc.text(
-        "Dokumen resmi Aeterna Mentoring Platform. Bersifat rahasia & sah.",
+        "Dokumen resmi Themiri Mentoring Platform. Bersifat rahasia & sah.",
         14,
         pageHeight - 7
       );

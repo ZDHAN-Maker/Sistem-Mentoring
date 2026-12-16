@@ -326,13 +326,15 @@ export default function SettingsMentee() {
             </p>
 
             <div className="pt-2">
-              <Link
-                to="/langganan"
+              <a
+                href={`${import.meta.env.VITE_LANDING_URL || "http://localhost:5174"}#harga`}
+                target="_blank"
+                rel="noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs font-semibold rounded-xl shadow-xs transition"
               >
                 Upgrade / Perpanjang Paket Langganan
                 <ExternalLink size={14} />
-              </Link>
+              </a>
             </div>
           </div>
 
