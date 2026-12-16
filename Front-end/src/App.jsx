@@ -15,7 +15,7 @@ const AppContent = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-stone-50 text-stone-500 font-medium">
-        Memuat portal Themiri...
+        Memuat portal Maccalos...
       </div>
     );
   }

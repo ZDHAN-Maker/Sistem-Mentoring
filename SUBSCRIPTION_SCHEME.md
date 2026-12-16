@@ -1,16 +1,16 @@
-# Skema Subscription & Alur Bisnis — Themiri
+# Skema Subscription & Alur Bisnis — Maccalos
 
-Dokumen ini merangkum model bisnis **Themiri** sebagai **vendor penyedia platform website mentoring (SaaS)** yang dijual dengan sistem berlangganan (**B2C**) kepada mentor independen, coach, tutor, kreator edukasi, maupun penyelenggara program mentoring skala kecil.
+Dokumen ini merangkum model bisnis **Maccalos** (*Macca* [Bugis: cerdas/mahir] × *Logos* [Yunani: ilmu & logika]) sebagai **platform SaaS mentoring siap pakai** yang dijual dengan sistem berlangganan (**B2C**) kepada mentor independen, coach, tutor, kreator edukasi, maupun penyelenggara program mentoring skala kecil.
 
-> **Posisi Produk:** Anda tidak bertindak sebagai mentor yang mengajar materi, melainkan sebagai **penyedia sistem website mentoring siap pakai**. Pembeli/subscriber Anda yang menggunakan website Themiri untuk mengelola mentee mereka sendiri.
+> **Posisi Produk:** Anda tidak bertindak sebagai mentor yang mengajar materi maupun pembuat website custom, melainkan sebagai **penyedia platform SaaS mentoring siap pakai**. Pelanggan berlangganan Maccalos untuk mengelola mentee mereka sampai benar-benar *macca* (mahir), dengan **0% potongan komisi**.
 
 ---
 
 ## 1. Struktur Paket Langganan (3 Tier)
 
-Themiri menggunakan model **Freemium + Pro + Studio** dengan dua siklus penagihan:
+Maccalos menggunakan model **Freemium + Pro + Studio** dengan dua siklus penagihan:
 - **Bulanan** (harga normal)
-- **Tahunan** (diskon **20%** dari harga bulanan)
+- **Tahunan** (diskon **20%** dari harga bulanan — default di UI Landing Page)
 
 | Aspek | **Starter** (`starter`) | **Pro** (`pro`) — *Paling Populer* | **Studio** (`mentorship`) |
 | :--- | :---: | :---: | :---: |
@@ -24,18 +24,18 @@ Themiri menggunakan model **Freemium + Pro + Studio** dengan dua siklus penagiha
 | **Link Profil & Katalog Publik Mentor** | Link standar | Link custom | Link custom |
 | **Kalender Sesi 1-on-1 & Notulensi** | — | Termasuk | Termasuk |
 | **Export Laporan Progres (PDF & Excel)** | — | Termasuk | Termasuk (Massal) |
-| **Sertifikat Digital & Verifikasi Publik** | Dasar | Terverifikasi | Terverifikasi |
+| **Notifikasi Web Push Jadwal & Tugas** | — | Termasuk | Termasuk |
 | **Panel Admin Pairing & Broadcast Web Push** | — | — | Termasuk |
 
 ---
 
 ## 2. Alur Subscribe → Register → Login → Aktivasi
 
-Semua calon pengguna wajib membuat akun terlebih dahulu di Portal Themiri agar status langganan terikat pada `user_id`:
+Semua calon pengguna wajib membuat akun terlebih dahulu di Portal Maccalos agar status langganan terikat pada `user_id`:
 
 ```text
-Landing Page (themiri.com)
-   │  Calon pemilik/mentor memilih paket di section #harga
+Landing Page (maccalos.id)
+   │  Calon mentor memilih paket di section #harga
    ▼
 Portal Register (/register?plan=starter|pro|mentorship&billing=monthly|yearly)
    │  - Menampilkan ringkasan paket yang dipilih
@@ -46,11 +46,11 @@ Portal Register (/register?plan=starter|pro|mentorship&billing=monthly|yearly)
 Portal Login (/login?registered=1&plan=...)
    │  User masuk menggunakan akun yang baru dibuat
    ▼
-Dashboard Portal (/mentee-dashboard atau workspace tenant)
+Dashboard Portal
    │  - Starter: langsung aktif gratis
    │  - Pro / Studio: lanjut ke proses pembayaran & aktivasi
    ▼
-Website Mentoring Siap Digunakan
+Workspace Mentoring Siap Digunakan
 ```
 
 ---
@@ -63,5 +63,5 @@ Website Mentoring Siap Digunakan
   php artisan db:seed --class=SubscriptionPlanSeeder
   ```
 - **API Publik Paket Langganan:** `GET /api/subscription-plans` (`Back-end/routes/api.php`).
-- **Landing Page Data & Komponen:** `Landing-page/src/data/themiriData.js` & `Landing-page/src/components/PricingSection.jsx`.
+- **Landing Page Data & Komponen:** `Landing-page/src/data/maccalosData.js` & `Landing-page/src/components/PricingSection.jsx`.
 - **Portal Brand & Plan Metadata:** `Front-end/src/config/brand.js`, `Front-end/src/Auth/Register.jsx`, `Front-end/src/Auth/Login.jsx`.

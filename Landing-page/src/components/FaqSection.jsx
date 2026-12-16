@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ChevronDown, HelpCircle, ArrowRight } from "lucide-react";
-import { FAQ_ITEMS, getRegisterUrl } from "../data/themiriData";
+import { FAQ_ITEMS, getRegisterUrl } from "../data/maccalosData";
 
 export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0);
@@ -17,7 +17,7 @@ export default function FaqSection() {
             Sering Ditanyakan
           </h2>
           <p className="text-sm text-stone-600">
-            Informasi ringkas seputar pendaftaran, paket langganan, dan cara kerja platform Themiri.
+            Informasi ringkas seputar pendaftaran, paket langganan, dan cara kerja platform Maccalos.
           </p>
         </div>
 
@@ -59,7 +59,7 @@ export default function FaqSection() {
               Ingin melihat langsung tampilan dashboard belajarnya?
             </p>
             <p className="text-xs text-stone-500 mt-0.5">
-              Buat akun Starter gratis tanpa kartu kredit dan jelajahi portal Themiri sekarang.
+              Buat akun Starter gratis tanpa kartu kredit dan jelajahi portal Maccalos sekarang.
             </p>
           </div>
           <a

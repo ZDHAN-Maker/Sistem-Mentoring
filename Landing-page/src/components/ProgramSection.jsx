@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Compass, CheckCircle2, ArrowRight } from "lucide-react";
-import { USE_CASES } from "../data/themiriData";
+import { USE_CASES } from "../data/maccalosData";
 
 const CATEGORIES = ["Semua", "Mentor & Tutor", "Coach 1-on-1", "Komunitas & Tim"];
 
@@ -26,7 +26,7 @@ export default function ProgramSection() {
               Dibuat untuk Mentor, Coach & Kreator yang Ingin Sistem Rapi
             </h2>
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-              Apa pun bidang keahlian yang Anda ajarkan — teknologi, desain, bisnis, bahasa, atau karier — <strong>Themiri</strong> menyesuaikan alur bimbingan Anda dalam satu platform siap pakai.
+              Apa pun bidang keahlian yang Anda ajarkan — teknologi, desain, bisnis, bahasa, atau karier — <strong>Maccalos</strong> menyediakan alur bimbingan terstruktur dalam satu platform siap pakai.
             </p>
           </div>
 

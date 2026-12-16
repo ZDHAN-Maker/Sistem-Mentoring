@@ -5,7 +5,7 @@ import {
   FALLBACK_PLANS,
   COMPARISON_ROWS,
   getRegisterUrl,
-} from "../data/themiriData";
+} from "../data/maccalosData";
 
 function inferPlanSlug(plan, index) {
   if (plan.slug) return plan.slug;
@@ -101,13 +101,13 @@ export default function PricingSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Section Heading + Billing Toggle */}
         <div className="max-w-2xl mx-auto text-center space-y-5">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-[#b38867]/30 text-[#7B5E4A] text-xs font-bold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#191C23] text-[#F4B840] text-xs font-bold">
             <Sparkles size={13} />
             <span>0% Potongan Komisi • Flat Subscription</span>
           </span>
 
           <h2 className="text-3xl sm:text-4xl font-black text-stone-900 tracking-tight">
-            Pilih Paket Langganan Platform Themiri
+            Pilih Paket Langganan Platform Maccalos
           </h2>
 
           <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
@@ -145,12 +145,12 @@ export default function PricingSection() {
         </div>
 
         {/* Highlight Banner (ROI Hook) di Atas Kartu Harga */}
-        <div className="max-w-4xl mx-auto rounded-2xl bg-gradient-to-r from-[#16110E] via-[#241B16] to-[#16110E] text-white p-5 sm:p-6 border border-[#b38867]/40 shadow-lg flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="w-11 h-11 rounded-2xl bg-[#b38867]/20 border border-[#b38867]/40 text-amber-300 flex items-center justify-center shrink-0">
+        <div className="max-w-4xl mx-auto rounded-2xl bg-[#191C23] text-white p-5 sm:p-6 border border-[#F4B840]/40 shadow-lg flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="w-11 h-11 rounded-2xl bg-[#F4B840]/15 border border-[#F4B840]/40 text-[#F4B840] flex items-center justify-center shrink-0">
             <TrendingUp size={20} />
           </div>
           <div className="space-y-1">
-            <h3 className="text-sm sm:text-base font-black text-amber-300">
+            <h3 className="text-sm sm:text-base font-black text-[#F4B840]">
               Cukup 1 Mentee, Langganan Sudah Balik Modal.
             </h3>
             <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
@@ -174,13 +174,13 @@ export default function PricingSection() {
                 key={plan.id || slug}
                 className={`rounded-3xl p-7 flex flex-col justify-between transition relative ${
                   isPopular
-                    ? "bg-[#16110E] text-white border-2 border-[#b38867] shadow-2xl shadow-[#b38867]/15 lg:-translate-y-2"
+                    ? "bg-[#191C23] text-white border-2 border-[#F4B840] shadow-2xl shadow-[#F4B840]/15 lg:-translate-y-2"
                     : "bg-[#FAF8F5] text-stone-900 border border-stone-200 hover:border-stone-300"
                 }`}
               >
                 {isPopular && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                    <span className="inline-flex items-center gap-1 px-3.5 py-1 rounded-full bg-[#b38867] text-white text-[11px] font-extrabold uppercase tracking-wider shadow-md">
+                    <span className="inline-flex items-center gap-1 px-3.5 py-1 rounded-full bg-[#F4B840] text-[#191C23] text-[11px] font-extrabold uppercase tracking-wider shadow-md">
                       <Sparkles size={12} />
                       Paling Populer
                     </span>
@@ -280,10 +280,10 @@ export default function PricingSection() {
                 <div className="pt-8">
                   <a
                     href={registerHref}
-                    className={`w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition ${
+                    className={`w-full py-3.5 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 transition ${
                       isPopular
-                        ? "bg-[#b38867] hover:bg-[#9c7253] text-white shadow-lg shadow-[#b38867]/30"
-                        : "bg-stone-900 hover:bg-black text-white"
+                        ? "bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] shadow-lg shadow-[#F4B840]/25"
+                        : "bg-[#191C23] hover:bg-black text-white"
                     }`}
                   >
                     <span>{plan.button_text || `Pilih ${plan.title}`}</span>
@@ -297,12 +297,12 @@ export default function PricingSection() {
 
         {/* Comparison Table */}
         <div className="pt-4">
-          <div className="text-center mb-6">
+                  <div className="text-center mb-6">
             <h3 className="text-xl font-black text-stone-900">
               Tabel Perbandingan Fitur &amp; Kuota
             </h3>
             <p className="text-xs sm:text-sm text-stone-500 mt-1">
-              Transparan tanpa biaya tersembunyi — seluruh fitur tersedia langsung di Portal Themiri.
+              Transparan tanpa biaya tersembunyi — seluruh fitur tersedia langsung di Portal Maccalos.
             </p>
           </div>
 
@@ -344,7 +344,7 @@ export default function PricingSection() {
           <p className="mt-4 text-center text-xs text-stone-500 flex items-center justify-center gap-1.5">
             <ShieldCheck size={14} className="text-emerald-600" />
             <span>
-              Semua pendaftar wajib membuat akun di Portal Themiri terlebih dahulu agar status langganan terhubung aman ke workspace Anda.
+              Semua pendaftar wajib membuat akun di Portal Maccalos terlebih dahulu agar status langganan terhubung aman ke workspace Anda.
             </span>
           </p>
         </div>

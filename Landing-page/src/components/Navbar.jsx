@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Menu, X, ArrowRight, ShieldCheck } from "lucide-react";
-import { getLoginUrl, getRegisterUrl, getVerifyCertificateUrl } from "../data/themiriData";
+import { Menu, X, ArrowRight } from "lucide-react";
+import { getLoginUrl, getRegisterUrl } from "../data/maccalosData";
 
 const NAV_ITEMS = [
   { id: "ekosistem", label: "Fitur Platform", href: "#ekosistem" },
@@ -49,16 +49,16 @@ export default function Navbar() {
         {/* Brand */}
         <a href="#top" className="flex items-center gap-2.5 group shrink-0">
           <img
-            src="/themiri-logo.svg"
-            alt="Themiri"
+            src="/maccalos-logo.svg"
+            alt="Maccalos"
             className="w-9 h-9 object-contain group-hover:scale-105 transition"
           />
           <div>
             <span className="font-black text-stone-900 text-lg tracking-tight block leading-none">
-              Themiri
+              Maccalos
             </span>
             <span className="text-[10px] font-semibold text-stone-500 uppercase tracking-wider">
-              Akademi &amp; Mentoring
+              Platform Mentoring
             </span>
           </div>
         </a>
@@ -73,8 +73,8 @@ export default function Navbar() {
                 href={item.href}
                 className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition ${
                   isActive
-                    ? "bg-[#b38867]/12 text-[#7B5E4A]"
-                    : "text-stone-600 hover:text-stone-900 hover:bg-stone-200/50"
+                    ? "bg-[#F4B840]/20 text-[#191C23] border border-[#F4B840]/50"
+                    : "text-stone-600 hover:text-[#191C23] hover:bg-stone-100"
                 }`}
               >
                 {item.label}
@@ -86,13 +86,6 @@ export default function Navbar() {
         {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-2 shrink-0">
           <a
-            href={getVerifyCertificateUrl()}
-            className="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-stone-500 hover:text-stone-900 hover:bg-stone-200/50 transition"
-          >
-            <ShieldCheck size={14} className="text-[#b38867]" />
-            <span>Verifikasi Sertifikat</span>
-          </a>
-          <a
             href={getLoginUrl()}
             className="px-4 py-2 rounded-xl text-sm font-bold text-stone-700 hover:text-stone-900 hover:bg-stone-200/60 transition"
           >
@@ -100,7 +93,7 @@ export default function Navbar() {
           </a>
           <a
             href={getRegisterUrl("starter", "yearly")}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-black text-white text-sm font-bold shadow-sm transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#191C23] hover:bg-black text-[#F4B840] text-sm font-extrabold shadow-sm transition"
           >
             <span>Mulai Gratis</span>
             <ArrowRight size={15} />
@@ -142,12 +135,6 @@ export default function Navbar() {
           </div>
           <div className="pt-2 border-t border-stone-100 flex flex-col gap-2">
             <a
-              href={getVerifyCertificateUrl()}
-              className="w-full text-center py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-50 transition"
-            >
-              Verifikasi Sertifikat
-            </a>
-            <a
               href={getLoginUrl()}
               className="w-full text-center py-2.5 rounded-xl border border-stone-300 text-sm font-bold text-stone-800 hover:bg-stone-50 transition"
             >
@@ -155,7 +142,7 @@ export default function Navbar() {
             </a>
             <a
               href={getRegisterUrl("starter", "yearly")}
-              className="w-full text-center py-2.5 rounded-xl bg-[#b38867] hover:bg-[#9c7253] text-white text-sm font-bold transition"
+              className="w-full text-center py-2.5 rounded-xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] text-sm font-extrabold transition"
             >
               Mulai Gratis
             </a>

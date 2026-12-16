@@ -80,7 +80,7 @@ const ListOfMentees = () => {
     const waNumber = formatWaNumber(mentee?.phone);
     if (!waNumber) return "#";
     const greeting = encodeURIComponent(
-      `Halo ${mentee?.name || "Mentee"}, saya mentor Anda di Themiri. Bagaimana kabar dan progres bimbingan serta tugas Anda saat ini? Ada yang ingin didiskusikan?`
+      `Halo ${mentee?.name || "Mentee"}, saya mentor Anda di Maccalos. Bagaimana kabar dan progres bimbingan serta tugas Anda saat ini? Ada yang ingin didiskusikan?`
     );
     return `https://wa.me/${waNumber}?text=${greeting}`;
   };

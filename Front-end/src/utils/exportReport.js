@@ -17,7 +17,7 @@ export function exportToExcel({
   sheetName = "Laporan",
   headers = [],
   rows = [],
-  title = "Laporan Sistem Themiri",
+  title = "Laporan Sistem Maccalos",
 }) {
   const wb = XLSX.utils.book_new();
 
@@ -62,7 +62,7 @@ export function exportToExcel({
  * @param {string} options.orientation - 'portrait' | 'landscape' (default: 'portrait')
  */
 export function exportToPDF({
-  title = "THEMIRI - LAPORAN RESMI",
+  title = "MACCALOS - LAPORAN RESMI",
   subTitle = "Rekapitulasi Evaluasi & Perkembangan Pembelajaran",
   fileName = "laporan-mentoring",
   headers = [],
@@ -159,7 +159,7 @@ export function exportToPDF({
 
       // Teks footer
       doc.text(
-        "Dokumen resmi Themiri Mentoring Platform. Bersifat rahasia & sah.",
+        "Dokumen resmi Maccalos Mentoring Platform. Bersifat rahasia & sah.",
         14,
         pageHeight - 7
       );

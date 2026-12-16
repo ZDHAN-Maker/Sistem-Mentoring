@@ -36,8 +36,8 @@ export default function SettingsAdmin() {
 
   // System Settings State
   const [systemConfig, setSystemConfig] = useState({
-    platform_name: "Themiri",
-    support_email: "support@themiri.com",
+    platform_name: "Maccalos",
+    support_email: "support@maccalos.com",
     max_mentees_per_mentor: 5,
     allow_registration: true,
   });

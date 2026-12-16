@@ -44,7 +44,7 @@ export default function VerifyCertificate() {
       setCertData(null);
       setErrorMessage(
         err.response?.data?.message || 
-        "Nomor sertifikat tidak ditemukan atau belum terdaftar dalam pangkalan data verifikasi resmi Themiri."
+        "Nomor sertifikat tidak ditemukan atau belum terdaftar dalam pangkalan data verifikasi resmi Maccalos."
       );
     } finally {
       setLoading(false);
@@ -74,10 +74,10 @@ export default function VerifyCertificate() {
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
           >
             <ArrowLeft size={14} />
-            <span>Kembali ke Beranda Themiri</span>
+            <span>Kembali ke Beranda Maccalos</span>
           </a>
           <span className="text-xs text-slate-400 font-medium">
-            Sistem Verifikasi Publik Themiri
+            Sistem Verifikasi Publik Maccalos
           </span>
         </div>
 
@@ -161,7 +161,7 @@ export default function VerifyCertificate() {
                         Status Verifikasi: Sah & Resmi
                       </span>
                       <p className="text-xs text-emerald-700 font-medium">
-                        Sertifikat terdaftar sah dalam pangkalan data Themiri.
+                        Sertifikat terdaftar sah dalam pangkalan data Maccalos.
                       </p>
                     </div>
                   </div>
@@ -243,7 +243,7 @@ export default function VerifyCertificate() {
 
                 {/* Issuer Guarantee */}
                 <div className="border-t border-slate-100 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
-                  <span>Diterbitkan resmi oleh <strong>Themiri</strong></span>
+                  <span>Diterbitkan resmi oleh <strong>Maccalos</strong></span>
                   <span className="font-mono text-[11px] text-slate-600">ID: {certData.certificate_code}</span>
                 </div>
 

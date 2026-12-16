@@ -137,10 +137,10 @@ export default function Register() {
         {/* ============================================================== */}
         {/* 1. SISI KIRI: BRAND SHOWCASE (DESKTOP)                         */}
         {/* ============================================================== */}
-        <div className="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#1E1713] via-[#2A201A] to-[#140F0C] text-white p-8 lg:p-10 flex-col justify-between relative overflow-hidden">
+        <div className="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#191C23] via-[#20242E] to-[#12141A] text-white p-8 lg:p-10 flex-col justify-between relative overflow-hidden">
           {/* Ambient Glow */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#b38867]/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-0 w-80 h-80 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#F4B840]/10 rounded-full blur-3xl pointer-events-none" />
 
           {/* Header Brand */}
           <div className="relative z-10">

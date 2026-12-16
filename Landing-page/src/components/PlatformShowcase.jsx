@@ -4,7 +4,7 @@ import {
   ClipboardCheck,
   Calendar,
   FileSpreadsheet,
-  Award,
+  MessageSquare,
   CheckCircle2,
   ExternalLink,
   Layers,
@@ -17,17 +17,16 @@ import {
   PLATFORM_FEATURES,
   ROLE_WORKSPACES,
   WORKFLOW_STEPS,
-  getVerifyCertificateUrl,
   getRegisterUrl,
-} from "../data/themiriData";
+} from "../data/maccalosData";
 
 const FEATURE_ICONS = {
   workspace: LayoutDashboard,
   lms: BookOpen,
   tasks: ClipboardCheck,
   schedule: Calendar,
+  chat: MessageSquare,
   reports: FileSpreadsheet,
-  certificate: Award,
 };
 
 const ROLE_ICONS = {
@@ -76,14 +75,14 @@ export default function PlatformShowcase() {
                     onClick={() => setActiveId(feat.id)}
                     className={`text-left p-4 rounded-2xl border transition-all flex items-start gap-3.5 cursor-pointer ${
                       isActive
-                        ? "bg-[#FAF6F1] border-[#b38867] shadow-sm"
+                        ? "bg-[#FAF8F5] border-[#191C23] shadow-sm"
                         : "bg-white border-stone-200 hover:border-stone-300 hover:bg-stone-50"
                     }`}
                   >
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition ${
                         isActive
-                          ? "bg-[#b38867] text-white"
+                          ? "bg-[#191C23] text-[#F4B840]"
                           : "bg-stone-100 text-stone-600"
                       }`}
                     >
@@ -103,12 +102,12 @@ export default function PlatformShowcase() {
             </div>
 
             {/* Right Spotlight Detail */}
-            <div className="lg:col-span-7 rounded-3xl bg-[#16110E] text-white p-7 sm:p-9 border border-stone-800 shadow-xl space-y-6 relative overflow-hidden">
-              <div className="absolute -bottom-20 -right-20 w-72 h-72 bg-[#b38867]/20 rounded-full blur-3xl pointer-events-none" />
+            <div className="lg:col-span-7 rounded-3xl bg-[#191C23] text-white p-7 sm:p-9 border border-white/10 shadow-xl space-y-6 relative overflow-hidden">
+              <div className="absolute -bottom-20 -right-20 w-72 h-72 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none" />
 
               <div className="flex items-center justify-between gap-4 flex-wrap relative z-10">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#b38867]/20 border border-[#b38867]/40 text-amber-300 text-xs font-bold">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4B840]/15 border border-[#F4B840]/35 text-[#F4B840] text-xs font-bold">
                     <ActiveIcon size={14} />
                     <span>{activeFeature.badge}</span>
                   </div>
@@ -118,25 +117,13 @@ export default function PlatformShowcase() {
                     </span>
                   )}
                 </div>
-                {activeFeature.id === "certificate" ? (
-                  <a
-                    href={getVerifyCertificateUrl()}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 hover:text-emerald-200 transition"
-                  >
-                    <span>Coba Halaman Verifikasi</span>
-                    <ExternalLink size={13} />
-                  </a>
-                ) : (
-                  <a
-                    href={getRegisterUrl("starter", "yearly")}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-amber-200 transition"
-                  >
-                    <span>Coba di Portal</span>
-                    <ExternalLink size={13} />
-                  </a>
-                )}
+                <a
+                  href={getRegisterUrl("starter", "yearly")}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-amber-200 transition"
+                >
+                  <span>Coba di Portal</span>
+                  <ExternalLink size={13} />
+                </a>
               </div>
 
               <div className="space-y-2 relative z-10">
@@ -207,7 +194,7 @@ export default function PlatformShowcase() {
                   key={ws.id}
                   className={`rounded-3xl p-6 border flex flex-col justify-between gap-5 transition ${
                     isStudio
-                      ? "bg-[#16110E] text-white border-stone-800 shadow-lg"
+                      ? "bg-[#191C23] text-white border-white/10 shadow-lg"
                       : "bg-[#FAF8F5] text-stone-900 border-stone-200/90"
                   }`}
                 >
@@ -216,8 +203,8 @@ export default function PlatformShowcase() {
                       <div
                         className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                           isStudio
-                            ? "bg-[#b38867] text-white"
-                            : "bg-white border border-stone-200 text-[#7B5E4A]"
+                            ? "bg-[#F4B840] text-[#191C23]"
+                            : "bg-white border border-stone-200 text-[#191C23]"
                         }`}
                       >
                         <Icon size={18} />
@@ -271,7 +258,7 @@ export default function PlatformShowcase() {
         <div className="pt-4 border-t border-stone-200/80">
           <div className="text-center mb-8">
             <h3 className="text-xl sm:text-2xl font-black text-stone-900">
-              Cara Mulai Menjalankan Website Mentoring Anda
+              Cara Mulai Menggunakan Platform Maccalos
             </h3>
             <p className="text-xs sm:text-sm text-stone-500 mt-1">
               Alur ringkas dari daftar gratis hingga menerima mentee pertama Anda.

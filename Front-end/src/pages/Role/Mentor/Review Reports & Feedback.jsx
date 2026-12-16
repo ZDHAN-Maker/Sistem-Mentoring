@@ -339,7 +339,7 @@ export default function ReviewReportsAndFeedback() {
           : "-";
 
       exportToPDF({
-        title: "THEMIRI - REKAPITULASI PENILAIAN TUGAS",
+        title: "MACCALOS - REKAPITULASI PENILAIAN TUGAS",
         subTitle: "Rekapitulasi Hasil Pengumpulan & Penilaian Tugas Mentee Bimbingan",
         fileName: `rekap-tugas-mentee-${new Date().toISOString().slice(0, 10)}`,
         headers,
@@ -362,7 +362,7 @@ export default function ReviewReportsAndFeedback() {
       ]);
 
       exportToPDF({
-        title: "THEMIRI - LAPORAN EVALUASI PERKEMBANGAN MENTEE",
+        title: "MACCALOS - LAPORAN EVALUASI PERKEMBANGAN MENTEE",
         subTitle: "Rekapitulasi Evaluasi & Catatan Perkembangan Belajar Mentee Bimbingan",
         fileName: `laporan-evaluasi-mentee-${new Date().toISOString().slice(0, 10)}`,
         headers,

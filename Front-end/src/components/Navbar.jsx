@@ -298,13 +298,13 @@ const Navbar = () => {
         <div className="flex items-center gap-3">
           <Link to={role ? `/${role}-dashboard` : "/login"} className="flex items-center gap-2.5 group">
             <img
-              src="/assets/themiri-logo.svg"
-              alt="Themiri Logo"
+              src="/assets/maccalos-logo.svg"
+              alt="Maccalos Logo"
               className="w-9 h-9 object-contain group-hover:scale-105 transition"
             />
             <div>
               <span className="font-extrabold text-slate-900 text-base tracking-tight group-hover:text-[#b38867] transition">
-                Themiri
+                Maccalos
               </span>
               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#b38867]/15 text-[#7B5E4A] uppercase tracking-wider ml-1.5 hidden sm:inline">
                 {role || 'Portal'}

@@ -1,31 +1,27 @@
 import React from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import {
-  getLoginUrl,
-  getRegisterUrl,
-  getVerifyCertificateUrl,
-} from "../data/themiriData";
+import { getLoginUrl, getRegisterUrl } from "../data/maccalosData";
 
 export default function Footer() {
   return (
-    <footer className="bg-[#120E0C] text-stone-300 border-t border-stone-800 relative overflow-hidden">
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#b38867]/10 rounded-full blur-3xl pointer-events-none" />
+    <footer className="bg-[#191C23] text-slate-300 border-t border-white/10 relative overflow-hidden">
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#F4B840]/10 rounded-full blur-3xl pointer-events-none" />
 
       {/* Closing CTA Strip */}
       <div className="border-b border-stone-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-left">
           <div className="space-y-2 max-w-xl">
             <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              Siap Punya Website Mentoring Profesional Sendiri?
+              Siap Membimbing Mentee Lebih Terarah di Maccalos?
             </h3>
             <p className="text-sm text-stone-400">
-              Mulai gratis tanpa kartu kredit untuk 10 mentee pertama, atau langsung pilih paket Pro &amp; Studio dengan 0% potongan komisi.
+              Mulai gratis tanpa kartu kredit untuk 10 mentee pertama, atau langsung berlangganan paket Pro &amp; Studio dengan 0% potongan komisi.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
             <a
               href={getRegisterUrl("starter", "yearly")}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#b38867] hover:bg-[#9c7253] text-white font-bold text-sm shadow-lg transition"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] font-extrabold text-sm shadow-lg transition"
             >
               <span>Mulai Gratis Sekarang</span>
               <ArrowRight size={16} />
@@ -46,21 +42,21 @@ export default function Footer() {
           <div className="md:col-span-6 space-y-4">
             <a href="#top" className="inline-flex items-center gap-3 group">
               <img
-                src="/themiri-logo.svg"
-                alt="Themiri"
+                src="/maccalos-logo.svg"
+                alt="Maccalos"
                 className="w-10 h-10 object-contain group-hover:scale-105 transition"
               />
               <div>
                 <span className="font-black text-white text-lg tracking-tight block leading-none">
-                  Themiri
+                  Maccalos
                 </span>
                 <span className="text-[10px] font-semibold text-stone-400 uppercase tracking-wider">
-                  Platform Website Mentoring &amp; Akademi Privat
+                  Platform SaaS Mentoring Terarah
                 </span>
               </div>
             </a>
             <p className="text-xs text-stone-400 leading-relaxed max-w-md">
-              Membantu mentor independen, coach, dan kreator edukasi memiliki sistem mentoring profesional tanpa perlu membangun website dari nol — dengan 0% potongan komisi kelas.
+              Platform mentoring siap pakai bagi mentor independen, coach, dan kreator edukasi untuk membimbing mentee sampai mahir — dengan 0% potongan komisi kelas.
             </p>
           </div>
 
@@ -117,10 +113,10 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href={getVerifyCertificateUrl()}
+                  href={getRegisterUrl("starter", "yearly")}
                   className="hover:text-amber-300 transition flex items-center justify-between"
                 >
-                  <span>Verifikasi Sertifikat</span>
+                  <span>Daftar Akun Mentor</span>
                   <ArrowUpRight size={12} className="opacity-60" />
                 </a>
               </li>
@@ -132,8 +128,8 @@ export default function Footer() {
       {/* Bottom Copyright */}
       <div className="border-t border-stone-800/80 bg-stone-950 py-5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
-          <span>© 2026 Themiri. Seluruh Hak Cipta Dilindungi.</span>
-          <span>Platform Website Mentoring &amp; Akademi Privat</span>
+          <span>© 2026 Maccalos. Seluruh Hak Cipta Dilindungi.</span>
+          <span>Macca × Logos — Platform Mentoring Terarah</span>
         </div>
       </div>
     </footer>

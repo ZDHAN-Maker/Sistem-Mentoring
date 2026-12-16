@@ -1,8 +1,8 @@
-export const BRAND_NAME = "Themiri";
-export const BRAND_TAGLINE = "Platform Website Mentoring & Akademi Privat";
-export const BRAND_LOGO = "/assets/themiri-logo.svg";
+export const BRAND_NAME = "Maccalos";
+export const BRAND_TAGLINE = "Platform Mentoring Terarah";
+export const BRAND_LOGO = "/assets/maccalos-logo.svg";
 export const LANDING_URL = import.meta.env.VITE_LANDING_URL || "http://localhost:5174";
-export const SUPPORT_EMAIL = "support@themiri.com";
+export const SUPPORT_EMAIL = "support@maccalos.com";
 
 export const PLAN_META = {
   starter: {
@@ -10,14 +10,14 @@ export const PLAN_META = {
     name: "Starter",
     monthlyPrice: "Rp 0 / selamanya",
     yearlyPrice: "Rp 0 / selamanya",
-    summary: "Hingga 10 mentee aktif & 2 kelas/program gratis dengan 0% potongan komisi.",
+    summary: "Hingga 10 mentee aktif & 2 kelas mentoring gratis dengan 0% potongan komisi.",
   },
   pro: {
     key: "pro",
     name: "Pro",
     monthlyPrice: "Rp 99.000 / bulan",
     yearlyPrice: "Rp 79.000 / bulan (bayar tahunan)",
-    summary: "Hingga 100 mentee, unlimited kelas, kalender 1-on-1, export PDF/Excel & sertifikat terverifikasi.",
+    summary: "Hingga 100 mentee, unlimited kelas, kalender sesi 1-on-1 & notulensi, chat, serta export laporan PDF/Excel.",
   },
   mentorship: {
     key: "mentorship",

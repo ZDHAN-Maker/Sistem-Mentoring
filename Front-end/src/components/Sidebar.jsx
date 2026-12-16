@@ -162,13 +162,13 @@ export default function Sidebar() {
       <div>
         <div className="p-6 border-b border-gray-100 flex items-center gap-3.5 group cursor-pointer" onClick={() => navigate(`/${role}-dashboard`)}>
           <img
-            src="/assets/themiri-logo.svg"
-            alt="Themiri"
+            src="/assets/maccalos-logo.svg"
+            alt="Maccalos"
             className="w-11 h-11 object-contain group-hover:scale-105 group-hover:rotate-2 transition-all duration-300 shadow-xs rounded-2xl"
           />
           <div className="min-w-0">
             <h1 className="font-bold text-gray-900 text-base leading-tight tracking-tight">
-              Themiri
+              Maccalos
             </h1>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />

@@ -184,7 +184,7 @@ const SubscriptionPlansAdmin = () => {
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Manajemen Paket Langganan</h1>
           <p className="text-gray-500 text-sm mt-1">
-            Atur paket, harga, fitur, dan penawaran yang tampil di Landing Page Themiri.
+            Atur paket, harga, fitur, dan penawaran yang tampil di Landing Page Maccalos.
           </p>
         </div>
         <div className="flex items-center gap-3">

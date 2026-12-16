@@ -101,7 +101,7 @@ export default function StudentPortalMentee() {
             </div>
 
             <p className="text-xs text-gray-600 max-w-xl">
-              Terdaftar sebagai peserta bimbingan intensif platform Themiri.
+              Terdaftar sebagai peserta bimbingan intensif platform Maccalos.
             </p>
           </div>
         </div>

@@ -89,7 +89,7 @@ class PushSubscriptionController extends Controller
 
         $sentCount = $this->webPushService->sendToUser(
             $user,
-            "🎉 Uji Coba Notifikasi VAPID Themiri",
+            "🎉 Uji Coba Notifikasi VAPID Maccalos",
             "Notifikasi push desktop aktif! Anda akan menerima update tugas, materi baru, dan jadwal bimbingan secara instan.",
             [
                 'url'  => '/' . ($user->roles->first()->name ?? 'user') . '-dashboard',
