@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" fill="none">
+  <defs>
+    <radialGradient id="warmMesh1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(180 120) rotate(35) scale(480 280)">
+      <stop offset="0%" stop-color="#F4B840" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FAF8F5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmMesh2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1260 480) rotate(145) scale(520 300)">
+      <stop offset="0%" stop-color="#191C23" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#FAF8F5" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="lightDots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#191C23" fill-opacity="0.06"/>
+    </pattern>
+  </defs>
+  <rect width="1440" height="600" fill="#FAF8F5"/>
+  <rect width="1440" height="600" fill="url(#lightDots)"/>
+  <rect width="1440" height="600" fill="url(#warmMesh1)"/>
+  <rect width="1440" height="600" fill="url(#warmMesh2)"/>
+</svg>

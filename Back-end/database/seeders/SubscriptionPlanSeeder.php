@@ -12,9 +12,9 @@ class SubscriptionPlanSeeder extends Seeder
         $plans = [
             [
                 'title' => 'Starter',
-                'price' => 'Rp 0 / selamanya',
-                'numeric_price' => 0,
-                'period' => 'selamanya',
+                'price' => 'Rp 50.000 / bulan',
+                'numeric_price' => 50000,
+                'period' => 'bulan',
                 'icon' => '📦',
                 'features' => [
                     ['text' => 'Hingga 10 mentee aktif & 2 kelas mentoring', 'available' => true],
@@ -23,7 +23,7 @@ class SubscriptionPlanSeeder extends Seeder
                     ['text' => 'Sistem penugasan proyek, skor & review feedback', 'available' => true],
                     ['text' => 'Chat diskusi dasar di dalam kelas', 'available' => true],
                 ],
-                'button_text' => 'Mulai Gratis Sekarang',
+                'button_text' => 'Pilih Paket Starter',
                 'button_style' => 'bg-stone-800 hover:bg-stone-900',
                 'card_style' => 'bg-white border border-stone-200',
                 'is_popular' => false,

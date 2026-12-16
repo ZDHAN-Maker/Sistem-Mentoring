@@ -1,22 +1,40 @@
 import React, { useEffect, useState } from "react";
-import { Menu, X, ArrowRight } from "lucide-react";
+import {
+  Menu,
+  X,
+  ArrowRight,
+  Layers,
+  Users,
+  Tag,
+  HelpCircle,
+  Sparkles,
+  LogIn,
+} from "lucide-react";
 import { getLoginUrl, getRegisterUrl } from "../data/maccalosData";
 
 const NAV_ITEMS = [
-  { id: "ekosistem", label: "Fitur Platform", href: "#ekosistem" },
-  { id: "program", label: "Cocok Untuk", href: "#program" },
-  { id: "harga", label: "Harga", href: "#harga" },
-  { id: "faq", label: "FAQ", href: "#faq" },
+  { id: "ekosistem", label: "Fitur Platform", href: "#ekosistem", icon: Layers },
+  { id: "program", label: "Cocok Untuk", href: "#program", icon: Users },
+  { id: "harga", label: "Harga", href: "#harga", icon: Tag, badge: "Hemat 20%" },
+  { id: "faq", label: "FAQ", href: "#faq", icon: HelpCircle },
 ];
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showPromo, setShowPromo] = useState(true);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 12);
+      const y = window.scrollY;
+      setScrolled(y > 24);
+
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0;
+      setScrollProgress(pct);
 
       const offsets = NAV_ITEMS.map((item) => {
         const el = document.getElementById(item.id);
@@ -26,7 +44,7 @@ export default function Navbar() {
       });
 
       const current = offsets
-        .filter((o) => o.top <= 140)
+        .filter((o) => o.top <= 160)
         .sort((a, b) => b.top - a.top)[0];
 
       setActiveSection(current ? current.id : "");
@@ -37,103 +55,191 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  return (
-    <header
-      className={`sticky top-0 z-50 w-full backdrop-blur-md border-b transition-all ${
-        scrolled
-          ? "bg-white/95 border-stone-200/90 shadow-xs"
-          : "bg-[#FAF8F5]/90 border-stone-200/70"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
-        {/* Brand */}
-        <a href="#top" className="flex items-center gap-2.5 group shrink-0">
-          <img
-            src="/maccalos-logo.svg"
-            alt="Maccalos"
-            className="w-9 h-9 object-contain group-hover:scale-105 transition"
-          />
-          <div>
-            <span className="font-black text-stone-900 text-lg tracking-tight block leading-none">
-              Maccalos
-            </span>
-            <span className="text-[10px] font-semibold text-stone-500 uppercase tracking-wider">
-              Platform Mentoring
-            </span>
-          </div>
-        </a>
+  const isLightMode = scrolled || mobileOpen;
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-1">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeSection === item.id;
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition ${
-                  isActive
-                    ? "bg-[#F4B840]/20 text-[#191C23] border border-[#F4B840]/50"
-                    : "text-stone-600 hover:text-[#191C23] hover:bg-stone-100"
+  return (
+    <header className="sticky top-0 z-50 w-full">
+      {/* Top Promo Announcement Bar */}
+      {showPromo && (
+        <div className="bg-[#12151B] border-b border-white/10 text-slate-200 px-4 py-2 text-[11px] sm:text-xs">
+          <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 relative pr-6">
+            <Sparkles size={13} className="text-[#F4B840] shrink-0" />
+            <a
+              href="#harga"
+              className="truncate hover:text-white transition text-center"
+            >
+              <strong className="text-[#F4B840]">Promo Langganan Tahunan:</strong>{" "}
+              Hemat 20% (mulai Rp 40.000/bln) • 0% Potongan Komisi{" "}
+              <span className="underline underline-offset-2 font-bold text-[#F4B840] ml-1 hidden sm:inline">
+                Lihat Paket →
+              </span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setShowPromo(false)}
+              className="absolute right-0 p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              aria-label="Tutup banner promo"
+            >
+              <X size={13} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main Navigation Bar (Adaptive Dark over Hero -> Crisp Light on Scroll) */}
+      <div
+        className={`w-full backdrop-blur-md border-b transition-all duration-200 relative ${
+          isLightMode
+            ? "bg-white/95 border-stone-200/90 text-stone-900 shadow-sm"
+            : "bg-[#191C23]/88 border-white/10 text-white"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
+          {/* Brand */}
+          <a href="#top" className="flex items-center gap-2.5 group shrink-0">
+            <img
+              src="/maccalos-logo.svg"
+              alt="Maccalos"
+              className="w-9 h-9 object-contain group-hover:scale-105 transition rounded-xl"
+            />
+            <div>
+              <span
+                className={`font-black text-lg tracking-tight block leading-none ${
+                  isLightMode ? "text-[#191C23]" : "text-white"
                 }`}
               >
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
+                Maccalos
+              </span>
+              <span
+                className={`text-[10px] font-semibold uppercase tracking-wider ${
+                  isLightMode ? "text-stone-500" : "text-slate-400"
+                }`}
+              >
+                Platform Mentoring
+              </span>
+            </div>
+          </a>
 
-        {/* Desktop Actions */}
-        <div className="hidden md:flex items-center gap-2 shrink-0">
-          <a
-            href={getLoginUrl()}
-            className="px-4 py-2 rounded-xl text-sm font-bold text-stone-700 hover:text-stone-900 hover:bg-stone-200/60 transition"
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center gap-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition ${
+                    isActive
+                      ? isLightMode
+                        ? "bg-[#F4B840]/20 text-[#191C23] border border-[#F4B840]/50"
+                        : "bg-[#F4B840] text-[#191C23]"
+                      : isLightMode
+                      ? "text-stone-600 hover:text-[#191C23] hover:bg-stone-100"
+                      : "text-slate-300 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  <Icon size={14} className={isActive ? "opacity-100" : "opacity-75"} />
+                  <span>{item.label}</span>
+                  {item.badge && (
+                    <span
+                      className={`ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none ${
+                        isActive
+                          ? "bg-[#191C23] text-[#F4B840]"
+                          : "bg-[#F4B840]/20 text-[#F4B840] border border-[#F4B840]/30"
+                      } ${isLightMode && !isActive ? "!text-[#8a5d05] !bg-[#F4B840]/25" : ""}`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Desktop Actions */}
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+            <a
+              href={getLoginUrl()}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition ${
+                isLightMode
+                  ? "text-stone-700 hover:text-[#191C23] hover:bg-stone-100"
+                  : "text-slate-200 hover:text-white hover:bg-white/10"
+              }`}
+            >
+              <LogIn size={15} />
+              <span>Masuk</span>
+            </a>
+            <a
+              href={getRegisterUrl("starter", "yearly")}
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-sm transition hover:-translate-y-0.5 ${
+                isLightMode
+                  ? "bg-[#191C23] hover:bg-black text-[#F4B840]"
+                  : "bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23]"
+              }`}
+            >
+              <span>Mulai Sekarang</span>
+              <ArrowRight size={15} />
+            </a>
+          </div>
+
+          {/* Mobile Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className={`md:hidden p-2 rounded-xl transition cursor-pointer ${
+              isLightMode
+                ? "text-stone-700 hover:bg-stone-100"
+                : "text-slate-200 hover:bg-white/10"
+            }`}
+            aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
           >
-            Masuk
-          </a>
-          <a
-            href={getRegisterUrl("starter", "yearly")}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#191C23] hover:bg-black text-[#F4B840] text-sm font-extrabold shadow-sm transition"
-          >
-            <span>Mulai Gratis</span>
-            <ArrowRight size={15} />
-          </a>
+            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
 
-        {/* Mobile Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden p-2 rounded-xl text-stone-700 hover:bg-stone-200/60 transition"
-          aria-label="Toggle menu"
-        >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        {/* Scroll Progress Bar */}
+        <div className="w-full h-[2px] bg-transparent overflow-hidden">
+          <div
+            className="h-full bg-[#F4B840] transition-[width] duration-75"
+            style={{ width: `${scrollProgress}%` }}
+          />
+        </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden bg-white border-b border-stone-200 px-4 pt-2 pb-5 space-y-3 shadow-lg">
+        <div className="md:hidden bg-white border-b border-stone-200 px-4 pt-3 pb-5 space-y-3 shadow-xl">
           <div className="flex flex-col space-y-1">
             {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
               const isActive = activeSection === item.id;
               return (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
                     isActive
-                      ? "bg-[#b38867]/12 text-[#7B5E4A]"
+                      ? "bg-[#F4B840]/20 text-[#191C23]"
                       : "text-stone-700 hover:bg-stone-100"
                   }`}
                 >
-                  {item.label}
+                  <span className="inline-flex items-center gap-2">
+                    <Icon size={15} />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#F4B840]/25 text-[#8a5d05] text-[10px] font-extrabold">
+                      {item.badge}
+                    </span>
+                  )}
                 </a>
               );
             })}
           </div>
-          <div className="pt-2 border-t border-stone-100 flex flex-col gap-2">
+          <div className="pt-3 border-t border-stone-100 flex flex-col gap-2">
             <a
               href={getLoginUrl()}
               className="w-full text-center py-2.5 rounded-xl border border-stone-300 text-sm font-bold text-stone-800 hover:bg-stone-50 transition"
@@ -144,7 +250,7 @@ export default function Navbar() {
               href={getRegisterUrl("starter", "yearly")}
               className="w-full text-center py-2.5 rounded-xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] text-sm font-extrabold transition"
             >
-              Mulai Gratis
+              Mulai Sekarang
             </a>
           </div>
         </div>

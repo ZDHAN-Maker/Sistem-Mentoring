@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" fill="none">
+  <defs>
+    <linearGradient id="promoBase" x1="0" y1="0" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#15181F"/>
+      <stop offset="50%" stop-color="#191C23"/>
+      <stop offset="100%" stop-color="#222733"/>
+    </linearGradient>
+    <radialGradient id="promoGlow1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1050 60) rotate(145) scale(460 240)">
+      <stop offset="0%" stop-color="#F4B840" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#F4B840" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#191C23" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="promoGlow2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(160 280) rotate(15) scale(380 180)">
+      <stop offset="0%" stop-color="#F4B840" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#191C23" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="320" fill="url(#promoBase)"/>
+  <rect width="1200" height="320" fill="url(#promoGlow1)"/>
+  <rect width="1200" height="320" fill="url(#promoGlow2)"/>
+  <path d="M-80 260 C 240 160, 580 300, 920 170 C 1080 110, 1200 60, 1280 40" stroke="#F4B840" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M-80 290 C 280 190, 620 330, 960 200 C 1100 145, 1210 100, 1280 80" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+  <circle cx="1060" cy="70" r="150" stroke="#F4B840" stroke-opacity="0.12" stroke-width="1"/>
+</svg>

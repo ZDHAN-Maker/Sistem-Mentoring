@@ -8,14 +8,14 @@ Dokumen ini merangkum model bisnis **Maccalos** (*Macca* [Bugis: cerdas/mahir] �
 
 ## 1. Struktur Paket Langganan (3 Tier)
 
-Maccalos menggunakan model **Freemium + Pro + Studio** dengan dua siklus penagihan:
+Maccalos menggunakan model **3 Tier Berlangganan (`Starter`, `Pro`, `Studio`)** dengan dua siklus penagihan:
 - **Bulanan** (harga normal)
 - **Tahunan** (diskon **20%** dari harga bulanan — default di UI Landing Page)
 
 | Aspek | **Starter** (`starter`) | **Pro** (`pro`) — *Paling Populer* | **Studio** (`mentorship`) |
 | :--- | :---: | :---: | :---: |
-| **Harga Bulanan** | **Rp 0** / selamanya | **Rp 99.000** / bulan | **Rp 299.000** / bulan |
-| **Harga Tahunan (-20%)** | **Rp 0** / selamanya | **Rp 79.000** / bulan *(Rp 948.000/tahun)* | **Rp 239.000** / bulan *(Rp 2.868.000/tahun)* |
+| **Harga Bulanan** | **Rp 50.000** / bulan | **Rp 99.000** / bulan | **Rp 299.000** / bulan |
+| **Harga Tahunan (-20%)** | **Rp 40.000** / bulan *(Rp 480.000/tahun)* | **Rp 79.000** / bulan *(Rp 948.000/tahun)* | **Rp 239.000** / bulan *(Rp 2.868.000/tahun)* |
 | **Mentee Aktif** | Maks. 10 mentee | Hingga 100 mentee | Unlimited |
 | **Jumlah Kelas / Modul** | Maks. 2 kelas | Unlimited | Unlimited |
 | **Jumlah Akun Mentor** | 1 mentor | 1 mentor | Hingga 10 mentor |
@@ -47,8 +47,7 @@ Portal Login (/login?registered=1&plan=...)
    │  User masuk menggunakan akun yang baru dibuat
    ▼
 Dashboard Portal
-   │  - Starter: langsung aktif gratis
-   │  - Pro / Studio: lanjut ke proses pembayaran & aktivasi
+   │  - Starter / Pro / Studio: lanjut ke proses pembayaran & aktivasi
    ▼
 Workspace Mentoring Siap Digunakan
 ```

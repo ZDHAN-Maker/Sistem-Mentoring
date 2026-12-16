@@ -13,8 +13,14 @@ export default function ProgramSection() {
       : USE_CASES.filter((c) => c.category === selectedCategory);
 
   return (
-    <section id="program" className="scroll-mt-18 py-20 lg:py-24 bg-[#FAF8F5]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    <section id="program" className="scroll-mt-24 py-20 lg:py-24 bg-[#FAF8F5] relative overflow-hidden">
+      <img
+        src="/section-bg-light.svg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 relative z-10">
         {/* Heading + Category Filter */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-3">

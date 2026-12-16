@@ -26,6 +26,7 @@ function inferSubtitle(slug) {
 }
 
 function getYearlyMonthlyEquivalent(numericPrice) {
+  if (numericPrice === 50000) return 40000;
   if (numericPrice === 99000) return 79000;
   if (numericPrice === 299000) return 239000;
   return Math.round(numericPrice * 0.8);
@@ -97,7 +98,7 @@ export default function PricingSection() {
   };
 
   return (
-    <section id="harga" className="scroll-mt-18 py-20 lg:py-24 bg-white border-y border-stone-200/80">
+    <section id="harga" className="scroll-mt-24 py-20 lg:py-24 bg-white border-y border-stone-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Section Heading + Billing Toggle */}
         <div className="max-w-2xl mx-auto text-center space-y-5">
@@ -111,7 +112,7 @@ export default function PricingSection() {
           </h2>
 
           <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-            Mulai gratis tanpa kartu kredit. Saat Anda siap bertumbuh, upgrade ke Pro atau Studio — pendapatan kelas tetap <strong>100% milik Anda</strong>.
+            Pilih paket berlangganan sesuai skala bimbingan Anda. Upgrade atau berhenti kapan saja — pendapatan kelas tetap <strong>100% milik Anda</strong>.
           </p>
 
           {/* Toggle Bulanan / Tahunan (Default: Tahunan) */}
@@ -145,15 +146,21 @@ export default function PricingSection() {
         </div>
 
         {/* Highlight Banner (ROI Hook) di Atas Kartu Harga */}
-        <div className="max-w-4xl mx-auto rounded-2xl bg-[#191C23] text-white p-5 sm:p-6 border border-[#F4B840]/40 shadow-lg flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="w-11 h-11 rounded-2xl bg-[#F4B840]/15 border border-[#F4B840]/40 text-[#F4B840] flex items-center justify-center shrink-0">
+        <div className="max-w-4xl mx-auto rounded-2xl bg-[#191C23] text-white p-5 sm:p-6 border border-[#F4B840]/40 shadow-lg flex flex-col sm:flex-row items-start sm:items-center gap-4 relative overflow-hidden">
+          <img
+            src="/promo-bg.svg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+          />
+          <div className="w-11 h-11 rounded-2xl bg-[#F4B840]/15 border border-[#F4B840]/40 text-[#F4B840] flex items-center justify-center shrink-0 relative z-10">
             <TrendingUp size={20} />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1 relative z-10">
             <h3 className="text-sm sm:text-base font-black text-[#F4B840]">
               Cukup 1 Mentee, Langganan Sudah Balik Modal.
             </h3>
-            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               Membuka kelas mentoring Rp 150.000/orang? Dari mentee pertama saja, biaya paket Pro Anda sudah tertutup penuh — mentee kedua dan seterusnya adalah <strong>100% milik Anda</strong>.
             </p>
           </div>
@@ -311,7 +318,7 @@ export default function PricingSection() {
               <thead>
                 <tr className="border-b border-stone-200 bg-[#FAF8F5] text-xs uppercase tracking-wider text-stone-500">
                   <th className="py-4 px-5 font-extrabold">Fitur &amp; Kapasitas</th>
-                  <th className="py-4 px-4 text-center font-extrabold">Starter (Rp 0)</th>
+                  <th className="py-4 px-4 text-center font-extrabold">Starter (Rp 50 rb/bln)</th>
                   <th className="py-4 px-4 text-center font-extrabold text-[#7B5E4A]">
                     Pro (Rp 99 rb/bln)
                   </th>

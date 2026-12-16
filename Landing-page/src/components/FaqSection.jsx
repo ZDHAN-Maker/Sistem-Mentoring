@@ -6,8 +6,14 @@ export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section id="faq" className="scroll-mt-18 py-20 lg:py-24 bg-[#FAF8F5]">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <section id="faq" className="scroll-mt-24 py-20 lg:py-24 bg-[#FAF8F5] relative overflow-hidden">
+      <img
+        src="/section-bg-light.svg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+      />
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 relative z-10">
         <div className="text-center space-y-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-stone-200 text-[#7B5E4A] text-xs font-bold">
             <HelpCircle size={13} />
@@ -59,14 +65,14 @@ export default function FaqSection() {
               Ingin melihat langsung tampilan dashboard belajarnya?
             </p>
             <p className="text-xs text-stone-500 mt-0.5">
-              Buat akun Starter gratis tanpa kartu kredit dan jelajahi portal Maccalos sekarang.
+              Buat akun Starter (mulai Rp 40.000/bln) dan jelajahi portal Maccalos sekarang.
             </p>
           </div>
           <a
             href={getRegisterUrl("starter", "yearly")}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-black text-white text-xs font-bold shrink-0 transition"
           >
-            <span>Mulai Gratis Sekarang</span>
+            <span>Daftar Sekarang</span>
             <ArrowRight size={14} />
           </a>
         </div>

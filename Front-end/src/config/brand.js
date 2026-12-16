@@ -8,9 +8,9 @@ export const PLAN_META = {
   starter: {
     key: "starter",
     name: "Starter",
-    monthlyPrice: "Rp 0 / selamanya",
-    yearlyPrice: "Rp 0 / selamanya",
-    summary: "Hingga 10 mentee aktif & 2 kelas mentoring gratis dengan 0% potongan komisi.",
+    monthlyPrice: "Rp 50.000 / bulan",
+    yearlyPrice: "Rp 40.000 / bulan (bayar tahunan)",
+    summary: "Hingga 10 mentee aktif & 2 kelas mentoring dengan 0% potongan komisi.",
   },
   pro: {
     key: "pro",

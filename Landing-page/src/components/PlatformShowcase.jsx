@@ -44,7 +44,7 @@ export default function PlatformShowcase() {
   return (
     <section
       id="ekosistem"
-      className="scroll-mt-18 py-20 lg:py-24 bg-white border-y border-stone-200/80"
+      className="scroll-mt-24 py-20 lg:py-24 bg-white border-y border-stone-200/80"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
         {/* 1. 6 PILAR FITUR UTAMA */}

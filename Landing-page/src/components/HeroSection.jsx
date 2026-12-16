@@ -28,12 +28,16 @@ export default function HeroSection() {
       id="top"
       className="relative overflow-hidden bg-[#191C23] text-white pt-14 pb-20 lg:pt-22 lg:pb-28"
     >
-      {/* Background Image */}
+      {/* Background Image + Soft Scrim for Readability */}
       <img
-        src="/hero-bg.svg"
+        src="/hero-bg.jpg"
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-r from-[#191C23]/85 via-[#191C23]/55 to-[#191C23]/30 pointer-events-none"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -60,7 +64,7 @@ export default function HeroSection() {
                 href={getRegisterUrl("starter", "yearly")}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] font-extrabold text-sm shadow-lg shadow-[#F4B840]/20 hover:-translate-y-0.5 transition"
               >
-                <span>Coba Portal Gratis</span>
+                <span>Daftar Sekarang</span>
                 <ArrowRight size={16} />
               </a>
               <a
@@ -75,11 +79,11 @@ export default function HeroSection() {
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs font-medium text-slate-300">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-[#F4B840]" />
-                Gratis selamanya untuk 10 mentee pertama
+                Mulai dari Rp 40.000/bln (tahunan)
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-[#F4B840]" />
-                Tanpa kartu kredit
+                Tanpa kontrak mengikat
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-[#F4B840]" />

@@ -162,8 +162,8 @@ export const ROLE_WORKSPACES = [
 export const WORKFLOW_STEPS = [
   {
     step: "01",
-    title: "Daftar Akun Gratis",
-    desc: "Mulai dari paket Starter (Rp 0) tanpa kartu kredit untuk langsung mencoba sistem portal Maccalos.",
+    title: "Pilih Paket & Daftar Akun",
+    desc: "Pilih paket Starter, Pro, atau Studio sesuai kebutuhan Anda, lalu daftarkan akun di portal Maccalos.",
   },
   {
     step: "02",
@@ -221,7 +221,7 @@ export const USE_CASES = [
     benefits: [
       "Gabungkan modul belajar mandiri dengan sistem penugasan & feedback mentor",
       "Murid Anda mendapatkan ruang belajar modern yang mudah diikuti",
-      "Mulai gratis di Starter untuk 10 mentee pertama sebelum upgrade ke Pro",
+      "Mulai terjangkau dari paket Starter untuk 10 mentee pertama sebelum upgrade ke Pro",
     ],
     recommendedTier: "Starter / Pro",
   },
@@ -246,11 +246,11 @@ export const FALLBACK_PLANS = [
     slug: "starter",
     title: "Starter",
     subtitle: "Cocok untuk uji coba sistem & batch perdana Anda",
-    numeric_price: 0,
-    yearly_monthly_price: 0,
-    period: "selamanya",
+    numeric_price: 50000,
+    yearly_monthly_price: 40000,
+    period: "bulan",
     is_popular: false,
-    button_text: "Mulai Gratis Sekarang",
+    button_text: "Pilih Paket Starter",
     features: [
       { text: "Hingga 10 mentee aktif & 2 kelas mentoring", available: true },
       { text: "1 akun mentor dengan Portal Mentor & Mentee", available: true },
@@ -326,8 +326,8 @@ export const FAQ_ITEMS = [
     a: "Setelah membuat kelas di portal, Anda akan mendapatkan tautan undangan atau kode kelas khusus yang bisa langsung dibagikan ke mentee Anda untuk mendaftar dan mengakses materi.",
   },
   {
-    q: "Apakah saya bisa mulai dari paket Starter gratis dulu?",
-    a: "Bisa. Anda dapat mendaftar gratis tanpa kartu kredit, mengunggah materi, dan mencoba seluruh alur mentoring bersama hingga 10 mentee pertama. Anda baru perlu upgrade ke Pro saat jumlah mentee atau kelas Anda bertambah.",
+    q: "Apakah saya bisa mulai dari paket Starter dulu sebelum ke Pro?",
+    a: "Bisa. Anda dapat berlangganan paket Starter (Rp 50.000/bln atau Rp 40.000/bln bayar tahunan), mengunggah materi, dan menjalankan alur mentoring bersama hingga 10 mentee pertama. Anda baru perlu upgrade ke Pro saat jumlah mentee atau kelas Anda bertambah.",
   },
   {
     q: "Bagaimana jika jumlah mentee saya melebihi batas paket saat ini?",
@@ -335,6 +335,6 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Apakah paket berlangganan bisa dibatalkan kapan saja?",
-    a: "Ya, tidak ada kontrak mengikat. Anda bisa berhenti berlangganan kapan saja sebelum siklus tagihan berikutnya, dan akun Anda akan otomatis kembali ke paket Starter gratis tanpa menghapus data kelas yang sudah dibuat.",
+    a: "Ya, tidak ada kontrak mengikat. Anda bisa berhenti berlangganan kapan saja sebelum siklus tagihan berikutnya tanpa menghapus data kelas yang sudah dibuat.",
   },
 ];
