@@ -98,6 +98,16 @@ export default function MentoringSchedule() {
     return `${y}-${m}-${d}`;
   };
 
+  // Format YYYY-MM-DDTHH:mm lokal untuk <input type="datetime-local">
+  const formatLocalDateTime = (date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    const hh = String(date.getHours()).padStart(2, "0");
+    const mm = String(date.getMinutes()).padStart(2, "0");
+    return `${y}-${m}-${d}T${hh}:${mm}`;
+  };
+
   // Buka Modal Buat Jadwal
   const openCreateModal = (targetDate = null) => {
     let startStr, endStr;
@@ -108,18 +118,20 @@ export default function MentoringSchedule() {
     } else {
       const now = new Date();
       now.setHours(now.getHours() + 1, 0, 0, 0);
-      startStr = now.toISOString().slice(0, 16);
+      startStr = formatLocalDateTime(now);
       const end = new Date(now);
       end.setHours(end.getHours() + 1);
-      endStr = end.toISOString().slice(0, 16);
+      endStr = formatLocalDateTime(end);
     }
+
+    const savedDefaultMeet = localStorage.getItem("mentor_default_meet") || "https://meet.google.com/new";
 
     setFormData({
       pairing_id: mentees.length > 0 ? mentees[0].pairing_id : "",
       title: "",
       description: "",
       location: "Online Video Call",
-      meeting_link: "https://meet.google.com/new",
+      meeting_link: savedDefaultMeet,
       start_time: startStr,
       end_time: endStr,
     });

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import api from "../../../axiosInstance";
+import api, { getStorageUrl } from "../../../axiosInstance";
 import { 
   CheckSquare, 
   FileText, 
@@ -102,8 +102,9 @@ export default function ReviewReportsAndFeedback() {
   // Filter Submissions
   const filteredSubmissions = useMemo(() => {
     return submissions.filter((s) => {
-      const isPending = s.status === "submitted" || s.status === "pending" || !s.grade;
-      const isReviewed = s.status === "reviewed" || s.status === "completed" || s.grade !== null;
+      const hasGrade = s.grade !== null && s.grade !== undefined;
+      const isReviewed = s.status === "reviewed" || s.status === "graded" || s.status === "completed" || hasGrade;
+      const isPending = !isReviewed;
 
       const matchesStatus =
         submissionFilter === "all" ? true :
@@ -510,7 +511,7 @@ export default function ReviewReportsAndFeedback() {
                     submissionFilter === "pending" ? "bg-white text-rose-700 font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
-                  Perlu Review ({submissions.filter((s) => s.status === "submitted" || !s.grade).length})
+                  Perlu Review ({submissions.filter((s) => s.status !== "reviewed" && s.status !== "graded" && s.status !== "completed" && (s.grade === null || s.grade === undefined)).length})
                 </button>
                 <button
                   onClick={() => setSubmissionFilter("reviewed")}
@@ -518,7 +519,7 @@ export default function ReviewReportsAndFeedback() {
                     submissionFilter === "reviewed" ? "bg-white text-emerald-700 font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
-                  Sudah Dinilai ({submissions.filter((s) => s.status === "reviewed" || s.status === "completed" || s.grade !== null).length})
+                  Sudah Dinilai ({submissions.filter((s) => s.status === "reviewed" || s.status === "graded" || s.status === "completed" || (s.grade !== null && s.grade !== undefined)).length})
                 </button>
               </div>
             </div>
@@ -532,7 +533,7 @@ export default function ReviewReportsAndFeedback() {
           ) : filteredSubmissions.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredSubmissions.map((sub) => {
-                const isReviewed = sub.status === "reviewed" || sub.status === "completed" || (sub.grade !== null && sub.grade !== undefined);
+                const isReviewed = sub.status === "reviewed" || sub.status === "graded" || sub.status === "completed" || (sub.grade !== null && sub.grade !== undefined);
                 return (
                   <div
                     key={sub.id}
@@ -568,7 +569,7 @@ export default function ReviewReportsAndFeedback() {
                         </p>
                         {sub.file_path && (
                           <a
-                            href={sub.file_path.startsWith("http") ? sub.file_path : `/storage/${sub.file_path}`}
+                            href={getStorageUrl(sub.file_path)}
                             target="_blank"
                             rel="noreferrer"
                             className="text-blue-600 hover:underline flex items-center gap-1 font-semibold pt-1"
@@ -753,7 +754,7 @@ export default function ReviewReportsAndFeedback() {
                 )}
                 {selectedSub.file_path && (
                   <a
-                    href={selectedSub.file_path.startsWith("http") ? selectedSub.file_path : `/storage/${selectedSub.file_path}`}
+                    href={getStorageUrl(selectedSub.file_path)}
                     target="_blank"
                     rel="noreferrer"
                     className="text-blue-600 hover:underline flex items-center gap-1 font-semibold pt-1"

@@ -96,6 +96,7 @@ class MenteeController extends Controller
         try {
             $user = $request->user();
             $pairing = \App\Models\Pairing::where('mentee_id', $user->id)
+                ->where('status', 'active')
                 ->with(['mentor.learningActivities'])
                 ->latest()
                 ->first();

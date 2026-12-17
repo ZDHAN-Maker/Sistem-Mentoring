@@ -86,6 +86,17 @@ class PairingService
      */
     public function extendPairing(Pairing $pairing, array $data): Pairing
     {
+        if ($pairing->status !== 'active') {
+            $otherActiveExists = Pairing::where('mentee_id', $pairing->mentee_id)
+                ->where('id', '!=', $pairing->id)
+                ->where('status', 'active')
+                ->exists();
+
+            if ($otherActiveExists) {
+                throw new Exception("Mentee ini sudah memiliki sesi mentoring aktif bersama mentor lain.");
+            }
+        }
+
         $additionalMonths = (int) ($data['additional_months'] ?? 1);
         if ($additionalMonths < 1) {
             $additionalMonths = 1;

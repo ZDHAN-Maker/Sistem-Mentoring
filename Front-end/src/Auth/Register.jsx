@@ -8,28 +8,31 @@ import {
   LANDING_URL,
   PLAN_META,
 } from '../config/brand';
-import { 
-  User, 
-  Mail, 
-  Lock, 
-  Eye, 
-  EyeOff, 
-  Sparkles, 
-  ShieldCheck, 
-  CheckCircle2, 
+import {
+  User,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  Sparkles,
+  ShieldCheck,
+  CheckCircle2,
   AlertCircle,
   ArrowRight,
   ArrowLeft,
   CreditCard,
-  GraduationCap
+  GraduationCap,
+  Briefcase,
 } from 'lucide-react';
 
 export default function Register() {
   const [searchParams] = useSearchParams();
   const planParam = (searchParams.get('plan') || '').toLowerCase();
-  const billingParam = (searchParams.get('billing') || 'monthly').toLowerCase();
+  const billingParam = (searchParams.get('billing') || 'yearly').toLowerCase();
   const selectedPlan = PLAN_META[planParam] || null;
 
+  // Jika datang dari Landing Page memilih paket langganan, default role adalah Mentor
+  const [selectedRole, setSelectedRole] = useState(selectedPlan ? 'Mentor' : 'Mentee');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -80,27 +83,32 @@ export default function Register() {
           email: email.trim(),
           password,
           password_confirmation: passwordConfirmation,
-          role: 'mentee',
+          role: selectedRole, // 'Mentor' atau 'Mentee' (case-sensitive sesuai backend)
         },
         { withCredentials: true }
       );
 
-      if (selectedPlan) {
+      if (selectedPlan && selectedRole === 'Mentor') {
         localStorage.setItem('pending_subscription_plan', selectedPlan.key);
         localStorage.setItem('pending_billing_cycle', billingParam === 'yearly' ? 'yearly' : 'monthly');
       }
 
       setSuccessMessage('Pendaftaran berhasil! Mengalihkan ke halaman login...');
       setTimeout(() => {
-        const nextUrl = selectedPlan
-          ? `/login?registered=1&plan=${selectedPlan.key}`
-          : '/login?registered=1';
+        const nextUrl =
+          selectedPlan && selectedRole === 'Mentor'
+            ? `/login?registered=1&plan=${selectedPlan.key}`
+            : '/login?registered=1';
         navigate(nextUrl);
-      }, 1500);
-
+      }, 1400);
     } catch (error) {
       console.error('Error register:', error);
+      const validationErrors = error?.response?.data?.errors;
+      const firstValidationMsg = validationErrors
+        ? Object.values(validationErrors).flat()?.[0]
+        : null;
       const msg =
+        firstValidationMsg ||
         error?.response?.data?.message ||
         'Pendaftaran gagal! Silakan periksa kembali data Anda.';
       setErrorMessage(msg);
@@ -110,134 +118,154 @@ export default function Register() {
   };
 
   const handleGoogleSignup = () => {
-    alert("Pendaftaran SSO Google sedang dalam proses konfigurasi OAuth 2.0. Silakan isi form registrasi di bawah.");
+    alert('Pendaftaran SSO Google sedang dalam tahap konfigurasi. Silakan isi form registrasi di bawah.');
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-stone-50 via-slate-50 to-stone-100 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-10">
-      <div className="w-full max-w-5xl mb-4 flex items-center justify-between">
+    <div className="min-h-screen relative overflow-hidden bg-[#191C23] flex flex-col items-center justify-center p-4 sm:p-6 lg:p-10">
+      {/* Full-page Atmospheric Background */}
+      <img
+        src="/assets/maccalos-bg.jpg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[#191C23]/65 backdrop-blur-[2px] pointer-events-none"
+      />
+
+      {/* Top Navigation */}
+      <div className="w-full max-w-5xl mb-4 flex items-center justify-between relative z-10">
         <a
           href={LANDING_URL}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-stone-900 transition"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-200 hover:text-white backdrop-blur-sm transition"
         >
-          <ArrowLeft size={14} />
+          <ArrowLeft size={14} className="text-[#F4B840]" />
           <span>Kembali ke Beranda {BRAND_NAME}</span>
         </a>
         <a
           href={`${LANDING_URL}#harga`}
-          className="text-xs font-semibold text-[#7B5E4A] hover:underline"
+          className="text-xs font-bold text-[#F4B840] hover:underline"
         >
-          Lihat Paket Langganan
+          Lihat Paket Langganan →
         </a>
       </div>
 
-      {/* Centered Modern Enterprise Card Container */}
-      <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl shadow-stone-900/5 border border-stone-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        
-        {/* ============================================================== */}
-        {/* 1. SISI KIRI: BRAND SHOWCASE (DESKTOP)                         */}
-        {/* ============================================================== */}
-        <div className="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#191C23] via-[#20242E] to-[#12141A] text-white p-8 lg:p-10 flex-col justify-between relative overflow-hidden">
-          {/* Ambient Glow */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#F4B840]/10 rounded-full blur-3xl pointer-events-none" />
+      {/* Centered Card Container */}
+      <div className="w-full max-w-5xl bg-white rounded-3xl shadow-2xl shadow-black/40 border border-white/15 overflow-hidden grid grid-cols-1 lg:grid-cols-12 relative z-10">
+        {/* 1. SISI KIRI: BRAND SHOWCASE */}
+        <div className="hidden lg:flex lg:col-span-5 bg-[#191C23] text-white p-8 lg:p-10 flex-col justify-between relative overflow-hidden">
+          <img
+            src="/assets/maccalos-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-right opacity-65 pointer-events-none select-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-[#191C23]/80 via-[#191C23]/70 to-[#12141A]/90 pointer-events-none"
+          />
 
-          {/* Header Brand */}
           <div className="relative z-10">
             <a href={LANDING_URL} className="inline-flex items-center gap-3 group">
               <img
                 src={BRAND_LOGO}
                 alt={BRAND_NAME}
-                className="w-10 h-10 object-contain group-hover:scale-105 transition"
+                className="w-10 h-10 object-contain rounded-xl group-hover:scale-105 transition"
               />
               <div className="text-left">
                 <div className="flex items-center gap-1.5">
                   <span className="font-extrabold text-white text-base tracking-tight">
                     {BRAND_NAME}
                   </span>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#b38867]/40 text-amber-300 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#F4B840]/20 text-[#F4B840] border border-[#F4B840]/30 uppercase tracking-wider">
                     Portal
                   </span>
                 </div>
-                <p className="text-[11px] text-stone-300 font-medium">
+                <p className="text-[11px] text-slate-300 font-medium">
                   {BRAND_TAGLINE}
                 </p>
               </div>
             </a>
           </div>
 
-          {/* Center Showcase Content */}
           <div className="relative z-10 space-y-5 my-6">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold">
-              <GraduationCap size={14} className="text-[#b38867]" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-[#F4B840]/30 text-[#F4B840] text-xs font-semibold">
+              <GraduationCap size={14} />
               <span>Ekosistem Mentoring Terarah</span>
             </div>
 
             <h2 className="text-2xl xl:text-3xl font-extrabold text-white tracking-tight leading-snug">
-              Mulai Perjalanan Belajar Bersama {BRAND_NAME}
+              Mulai Kelola atau Ikuti Mentoring di {BRAND_NAME}
             </h2>
 
-            <p className="text-stone-300 text-xs xl:text-sm leading-relaxed font-medium">
-              Buat akun terlebih dahulu untuk mengaktifkan paket pilihan Anda dan langsung mengakses dashboard mentoring, materi, tugas, serta jadwal sesi.
+            <p className="text-slate-300 text-xs xl:text-sm leading-relaxed font-medium">
+              Pilih peran Anda sebagai <strong>Mentor / Coach</strong> untuk membuka ruang bimbingan sendiri, atau sebagai <strong>Mentee</strong> untuk mengikuti program pembelajaran.
             </p>
 
-            {/* Value checklist */}
-            <div className="space-y-2.5 p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
-              <div className="flex items-center gap-2.5 text-xs text-stone-200">
-                <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+            <div className="space-y-2.5 p-4 rounded-2xl bg-[#191C23]/75 backdrop-blur-md border border-white/15">
+              <div className="flex items-center gap-2.5 text-xs text-slate-200">
+                <CheckCircle2 size={15} className="text-[#F4B840] shrink-0" />
                 <span>Modul terstruktur lengkap dengan progress tracker</span>
               </div>
-              <div className="flex items-center gap-2.5 text-xs text-stone-200">
-                <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                <span>Penugasan proyek & review feedback langsung dari mentor</span>
+              <div className="flex items-center gap-2.5 text-xs text-slate-200">
+                <CheckCircle2 size={15} className="text-[#F4B840] shrink-0" />
+                <span>Penugasan proyek &amp; review feedback langsung dari mentor</span>
               </div>
-              <div className="flex items-center gap-2.5 text-xs text-stone-200">
-                <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                <span>Sesi mentoring 1-on-1, chat konsultasi & sertifikat digital</span>
+              <div className="flex items-center gap-2.5 text-xs text-slate-200">
+                <CheckCircle2 size={15} className="text-[#F4B840] shrink-0" />
+                <span>Sesi mentoring 1-on-1, chat konsultasi &amp; laporan PDF/Excel</span>
               </div>
             </div>
           </div>
 
-          {/* Footer Sisi Kiri */}
-          <div className="relative z-10 flex items-center justify-between text-xs text-stone-400 pt-3 border-t border-white/10">
-            <span className="flex items-center gap-1.5 text-stone-300">
-              <ShieldCheck size={14} className="text-emerald-400" />
-              <span>Akses Aman & Terenkripsi</span>
+          <div className="relative z-10 flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-white/10">
+            <span className="flex items-center gap-1.5 text-slate-300">
+              <ShieldCheck size={14} className="text-[#F4B840]" />
+              <span>Akses Aman &amp; Terenkripsi</span>
             </span>
             <span>© 2026 {BRAND_NAME}</span>
           </div>
         </div>
 
-        {/* ============================================================== */}
-        {/* 2. SISI KANAN: FORMULIR REGISTRASI                             */}
-        {/* ============================================================== */}
+        {/* 2. SISI KANAN: FORMULIR REGISTRASI */}
         <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center bg-white">
           <div className="w-full max-w-md mx-auto space-y-4">
-            
-            {/* Form Title & Greeting */}
+            <div className="flex lg:hidden items-center justify-center gap-2.5 pb-1">
+              <img
+                src={BRAND_LOGO}
+                alt={BRAND_NAME}
+                className="w-9 h-9 object-contain rounded-xl"
+              />
+              <span className="font-black text-lg text-[#191C23] tracking-tight">
+                {BRAND_NAME}
+              </span>
+            </div>
+
             <div className="space-y-1 text-center sm:text-left">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-[#7B5E4A] text-[11px] font-bold border border-amber-200 mb-1">
-                <Sparkles size={11} className="text-[#b38867]" />
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#191C23] text-[#F4B840] text-[11px] font-bold mb-1">
+                <Sparkles size={11} />
                 <span>Registrasi Akun {BRAND_NAME}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Buat Akun Mentee
+                Buat Akun Baru
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 font-medium">
-                Daftar akun terlebih dahulu untuk melanjutkan ke portal mentoring {BRAND_NAME}.
+                Pilih peran akun Anda lalu lengkapi data pendaftaran di bawah.
               </p>
             </div>
 
-            {selectedPlan && (
-              <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-[#b38867]/35 flex items-start justify-between gap-3">
+            {selectedPlan && selectedRole === 'Mentor' && (
+              <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-[#F4B840]/60 flex items-start justify-between gap-3">
                 <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-[#b38867]/15 text-[#7B5E4A] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#191C23] text-[#F4B840] flex items-center justify-center shrink-0 mt-0.5">
                     <CreditCard size={16} />
                   </div>
                   <div className="text-xs">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-extrabold text-slate-900">Paket {selectedPlan.name}</span>
-                      <span className="text-[11px] font-bold text-[#7B5E4A]">
+                      <span className="text-[11px] font-bold text-[#8a5d05]">
                         • {billingParam === 'yearly' ? selectedPlan.yearlyPrice : selectedPlan.monthlyPrice}
                       </span>
                     </div>
@@ -248,30 +276,77 @@ export default function Register() {
                 </div>
                 <a
                   href={`${LANDING_URL}#harga`}
-                  className="text-[11px] font-bold text-[#7B5E4A] hover:underline shrink-0"
+                  className="text-[11px] font-bold text-[#8a5d05] hover:underline shrink-0"
                 >
                   Ubah
                 </a>
               </div>
             )}
 
-            {/* Error Message Alert */}
+            {/* Pilihan Role (Mentor vs Mentee) */}
+            <div className="space-y-1.5">
+              <span className="block text-xs font-semibold text-slate-700">
+                Ingin mendaftar sebagai apa? <span className="text-red-500">*</span>
+              </span>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedRole('Mentor')}
+                  className={`p-3 rounded-2xl border text-left transition cursor-pointer flex items-start gap-2.5 ${
+                    selectedRole === 'Mentor'
+                      ? 'bg-[#191C23] text-white border-[#191C23] shadow-sm'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <Briefcase
+                    size={16}
+                    className={`shrink-0 mt-0.5 ${selectedRole === 'Mentor' ? 'text-[#F4B840]' : 'text-slate-500'}`}
+                  />
+                  <div>
+                    <p className="text-xs font-extrabold leading-tight">Mentor / Coach</p>
+                    <p className={`text-[10px] mt-0.5 leading-snug ${selectedRole === 'Mentor' ? 'text-slate-300' : 'text-slate-500'}`}>
+                      Membimbing &amp; kelola mentee
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedRole('Mentee')}
+                  className={`p-3 rounded-2xl border text-left transition cursor-pointer flex items-start gap-2.5 ${
+                    selectedRole === 'Mentee'
+                      ? 'bg-[#191C23] text-white border-[#191C23] shadow-sm'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <GraduationCap
+                    size={16}
+                    className={`shrink-0 mt-0.5 ${selectedRole === 'Mentee' ? 'text-[#F4B840]' : 'text-slate-500'}`}
+                  />
+                  <div>
+                    <p className="text-xs font-extrabold leading-tight">Mentee / Pelajar</p>
+                    <p className={`text-[10px] mt-0.5 leading-snug ${selectedRole === 'Mentee' ? 'text-slate-300' : 'text-slate-500'}`}>
+                      Belajar &amp; kerjakan tugas
+                    </p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
             {errorMessage && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2.5 text-xs text-red-700 font-medium animate-in fade-in duration-150">
+              <div className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2.5 text-xs text-red-700 font-medium">
                 <AlertCircle size={16} className="text-red-500 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
             )}
 
-            {/* Success Message Alert */}
             {successMessage && (
-              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2.5 text-xs text-emerald-800 font-medium animate-in fade-in duration-150">
+              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2.5 text-xs text-emerald-800 font-medium">
                 <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
                 <span>{successMessage}</span>
               </div>
             )}
 
-            {/* Google SSO Button */}
             <button
               type="button"
               onClick={handleGoogleSignup}
@@ -281,7 +356,6 @@ export default function Register() {
               <span>Daftar dengan Google</span>
             </button>
 
-            {/* Divider */}
             <div className="relative my-2">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-slate-200"></div>
@@ -293,9 +367,7 @@ export default function Register() {
               </div>
             </div>
 
-            {/* Form Fields */}
             <form onSubmit={handleSubmit} className="space-y-3.5">
-              {/* Field Nama Lengkap */}
               <div className="space-y-1">
                 <label htmlFor="name" className="block text-xs font-semibold text-slate-700">
                   Nama Lengkap <span className="text-red-500">*</span>
@@ -310,12 +382,11 @@ export default function Register() {
                     placeholder="Nama Lengkap Anda"
                     required
                     disabled={isLoading}
-                    className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#b38867] focus:ring-2 focus:ring-[#b38867]/20 font-medium transition disabled:bg-slate-50"
+                    className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 font-medium transition disabled:bg-slate-50"
                   />
                 </div>
               </div>
 
-              {/* Field Email */}
               <div className="space-y-1">
                 <label htmlFor="reg-email" className="block text-xs font-semibold text-slate-700">
                   Alamat Email <span className="text-red-500">*</span>
@@ -330,14 +401,12 @@ export default function Register() {
                     placeholder="nama@email.com"
                     required
                     disabled={isLoading}
-                    className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#b38867] focus:ring-2 focus:ring-[#b38867]/20 font-medium transition disabled:bg-slate-50"
+                    className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 font-medium transition disabled:bg-slate-50"
                   />
                 </div>
               </div>
 
-              {/* Password & Confirm Password (Grid 2 kolom di tablet/desktop untuk menghemat vertikal) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Field Password */}
                 <div className="space-y-1">
                   <label htmlFor="reg-password" className="block text-xs font-semibold text-slate-700">
                     Kata Sandi <span className="text-red-500">*</span>
@@ -352,7 +421,7 @@ export default function Register() {
                       placeholder="Min. 8 karakter"
                       required
                       disabled={isLoading}
-                      className="w-full pl-9 pr-9 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#b38867] focus:ring-2 focus:ring-[#b38867]/20 font-medium transition disabled:bg-slate-50"
+                      className="w-full pl-9 pr-9 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 font-medium transition disabled:bg-slate-50"
                     />
                     <button
                       type="button"
@@ -365,7 +434,6 @@ export default function Register() {
                   </div>
                 </div>
 
-                {/* Field Konfirmasi Password */}
                 <div className="space-y-1">
                   <label htmlFor="reg-confirm-password" className="block text-xs font-semibold text-slate-700">
                     Konfirmasi Kata Sandi <span className="text-red-500">*</span>
@@ -380,7 +448,7 @@ export default function Register() {
                       placeholder="Ulangi kata sandi"
                       required
                       disabled={isLoading}
-                      className="w-full pl-9 pr-9 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#b38867] focus:ring-2 focus:ring-[#b38867]/20 font-medium transition disabled:bg-slate-50"
+                      className="w-full pl-9 pr-9 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 font-medium transition disabled:bg-slate-50"
                     />
                     <button
                       type="button"
@@ -394,14 +462,13 @@ export default function Register() {
                 </div>
               </div>
 
-              {/* Syarat & Ketentuan Checkbox */}
               <div className="flex items-start pt-1">
                 <input
                   id="agree-terms"
                   type="checkbox"
                   checked={agreeTerms}
                   onChange={(e) => setAgreeTerms(e.target.checked)}
-                  className="w-4 h-4 mt-0.5 rounded border-slate-300 text-[#b38867] focus:ring-[#b38867] cursor-pointer"
+                  className="w-4 h-4 mt-0.5 rounded border-slate-300 text-[#191C23] focus:ring-[#F4B840] cursor-pointer"
                 />
                 <label htmlFor="agree-terms" className="ml-2 text-xs text-slate-600 font-medium leading-relaxed cursor-pointer">
                   Saya menyetujui{' '}
@@ -409,48 +476,45 @@ export default function Register() {
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
-                      alert(`Ketentuan Layanan: Dengan mendaftar, Anda menyetujui kebijakan privasi dan etika belajar ${BRAND_NAME}.`);
+                      alert(`Ketentuan Layanan: Dengan mendaftar, Anda menyetujui kebijakan privasi dan etika penggunaan ${BRAND_NAME}.`);
                     }}
-                    className="text-[#b38867] font-semibold hover:underline"
+                    className="text-[#8a5d05] font-semibold hover:underline"
                   >
-                    Syarat & Ketentuan
+                    Syarat &amp; Ketentuan
                   </a>{' '}
                   serta Kebijakan Privasi {BRAND_NAME}.
                 </label>
               </div>
 
-              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#b38867] hover:bg-[#a27355] text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed mt-2"
+                className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed mt-2 cursor-pointer"
               >
                 {isLoading ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-[#191C23]/30 border-t-[#191C23] rounded-full animate-spin" />
                     <span>Mendaftarkan Akun...</span>
                   </>
                 ) : (
                   <>
-                    <span>Daftar Akun Mentee</span>
+                    <span>Daftar sebagai {selectedRole}</span>
                     <ArrowRight size={16} />
                   </>
                 )}
               </button>
             </form>
 
-            {/* Bottom Login Switch */}
             <div className="text-center pt-2 border-t border-slate-100">
               <p className="text-xs text-slate-500 font-medium">
                 Sudah memiliki akun {BRAND_NAME}?{' '}
-                <Link to="/login" className="font-bold text-[#b38867] hover:underline">
+                <Link to="/login" className="font-bold text-[#8a5d05] hover:underline">
                   Masuk ke Akun Anda
                 </Link>
               </p>
             </div>
           </div>
         </div>
-
       </div>
     </div>
   );

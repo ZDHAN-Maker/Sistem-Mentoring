@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import api from "../../../axiosInstance";
+import api, { getStorageUrl } from "../../../axiosInstance";
 import { 
   CheckCircle2, 
   Clock, 
@@ -286,7 +286,7 @@ export default function MyTasks() {
                     )}
                     {sub.file_path && (
                       <a
-                        href={`http://localhost:8000/storage/${sub.file_path}`}
+                        href={getStorageUrl(sub.file_path)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-indigo-600 hover:underline font-medium"

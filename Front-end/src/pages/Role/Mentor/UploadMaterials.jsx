@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import api from "../../../axiosInstance";
+import api, { getStorageUrl } from "../../../axiosInstance";
 import { 
   BookOpen, 
   Upload, 
@@ -102,12 +102,7 @@ export default function UploadMaterials() {
   };
 
   // Helper Path File Backend
-  const getBackendFileUrl = (path) => {
-    if (!path) return "";
-    if (path.startsWith("http://") || path.startsWith("https://")) return path;
-    const cleanPath = path.startsWith("/") ? path.slice(1) : path;
-    return `http://localhost:8000/${cleanPath.startsWith("storage/") ? cleanPath : `storage/${cleanPath}`}`;
-  };
+  const getBackendFileUrl = (path) => getStorageUrl(path);
 
   // Buka Modal Tambah Materi
   const openCreateModal = () => {

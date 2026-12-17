@@ -102,8 +102,11 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
     return () => clearInterval(contactInterval);
   }, []);
 
+  const prevMsgCountRef = useRef(0);
+
   useEffect(() => {
     if (activeContact?.id) {
+      prevMsgCountRef.current = 0;
       fetchMessages(activeContact.id, false);
       // Polling pesan aktif setiap 3 detik
       const msgInterval = setInterval(() => {
@@ -114,7 +117,10 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
   }, [activeContact?.id]);
 
   useEffect(() => {
-    scrollToBottom("smooth");
+    if (messages.length > prevMsgCountRef.current) {
+      scrollToBottom(prevMsgCountRef.current === 0 ? "auto" : "smooth");
+    }
+    prevMsgCountRef.current = messages.length;
   }, [messages]);
 
   // Kirim Pesan
@@ -155,12 +161,20 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
     }
   };
 
-  const quickQuestions = [
-    "Halo! Saya ingin konsultasi tugas modul ini.",
-    "Bisa tolong review kode implementasi saya?",
-    "Apakah jadwal sesi mentoring kita sudah sesuai?",
-    "Terima kasih banyak atas feedback-nya!",
-  ];
+  const quickQuestions =
+    role === "mentor"
+      ? [
+          "Halo! Bagaimana progres materi dan tugas Anda sejauh ini?",
+          "Silakan kumpulkan revisi tugas sebelum sesi berikutnya.",
+          "Apakah jadwal sesi mentoring kita minggu ini sudah sesuai?",
+          "Bagus sekali progres Anda, lanjutkan ke modul berikutnya!",
+        ]
+      : [
+          "Halo! Saya ingin konsultasi tugas modul ini.",
+          "Bisa tolong review hasil pengerjaan saya?",
+          "Apakah jadwal sesi mentoring kita sudah sesuai?",
+          "Terima kasih banyak atas feedback-nya!",
+        ];
 
   // Filtering kontak
   const filteredContacts = contacts.filter((c) => {
@@ -445,11 +459,13 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium truncate">
-                      <span className="text-emerald-600 font-bold">Aktif</span>
-                      <span>•</span>
                       <span>{activeContact.role}</span>
-                      <span>•</span>
-                      <span className="truncate">{activeContact.email}</span>
+                      {activeContact.paired_label && (
+                        <>
+                          <span>•</span>
+                          <span>{activeContact.paired_label}</span>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -457,7 +473,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200">
                     <CheckCircle2 size={12} className="text-emerald-500" />
-                    <span>Terenkripsi</span>
+                    <span>Ruang Chat Portal</span>
                   </span>
                 </div>
               </div>

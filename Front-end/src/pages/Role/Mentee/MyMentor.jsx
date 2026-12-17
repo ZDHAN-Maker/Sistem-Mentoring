@@ -137,6 +137,13 @@ export default function MyMentor() {
 
             {/* Direct Contact Button */}
             <div className="pt-4 border-t border-gray-100 flex flex-wrap gap-3">
+              <Link
+                to="/mentee-dashboard/chat"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#191C23] hover:bg-black text-[#F4B840] text-xs font-bold rounded-xl shadow-xs transition"
+              >
+                <MessageSquare size={14} />
+                Chat Mentor di Portal
+              </Link>
               <a
                 href={`mailto:${mentor.email}?subject=Konsultasi%20Program%20Mentoring`}
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs font-semibold rounded-xl shadow-xs transition"

@@ -179,10 +179,13 @@ const Navbar = () => {
 
   const handleDeleteNotification = async (id, e) => {
     e?.stopPropagation();
+    const targetNotif = notifications.find((n) => n.id === id);
     try {
       await api.delete(`/notifications/${id}`);
       setNotifications(prev => prev.filter(n => n.id !== id));
-      setUnreadCount(prev => Math.max(0, prev - 1));
+      if (targetNotif && !targetNotif.is_read) {
+        setUnreadCount(prev => Math.max(0, prev - 1));
+      }
       if (selectedNotification?.id === id) {
         setSelectedNotification(null);
       }
@@ -197,26 +200,31 @@ const Navbar = () => {
       handleMarkAsRead(notif.id);
     }
 
-    const type = notif.type || '';
+    const type = (notif.type || '').toLowerCase();
     const userRole = role?.toLowerCase() || '';
 
-    if (type.includes('task')) {
-      if (userRole === 'mentee') navigate('/mentee-dashboard/my-tasks');
-      else if (userRole === 'mentor') navigate('/mentor-dashboard/give-task');
+    if (type.includes('direct_message') || type.includes('chat')) {
+      navigate(`/${userRole}-dashboard/chat`);
+    } else if (type.includes('task')) {
+      if (userRole === 'mentee') navigate('/mentee-dashboard/tasks');
+      else if (userRole === 'mentor') navigate('/mentor-dashboard/tasks');
     } else if (type.includes('schedule')) {
-      if (userRole === 'mentee') navigate('/mentee-dashboard/tutoring-schedule');
-      else if (userRole === 'mentor') navigate('/mentor-dashboard/mentoring-schedule');
-      else if (userRole === 'admin') navigate('/admin-dashboard/tutoring-schedule');
+      if (userRole === 'mentee') navigate('/mentee-dashboard/schedule');
+      else if (userRole === 'mentor') navigate('/mentor-dashboard/schedules');
+      else if (userRole === 'admin') navigate('/admin-dashboard/schedules');
+    } else if (type.includes('material')) {
+      if (userRole === 'mentee') navigate('/mentee-dashboard/learning-activities');
+      else if (userRole === 'mentor') navigate('/mentor-dashboard/materials');
     } else if (type.includes('submission')) {
-      if (userRole === 'mentee') navigate('/mentee-dashboard/my-reports');
-      else if (userRole === 'mentor') navigate('/mentor-dashboard/review-reports');
+      if (userRole === 'mentee') navigate('/mentee-dashboard/tasks');
+      else if (userRole === 'mentor') navigate('/mentor-dashboard/reports');
     } else if (type.includes('progress') || type.includes('report')) {
-      if (userRole === 'mentee') navigate('/mentee-dashboard/my-reports');
-      else if (userRole === 'admin') navigate('/admin-dashboard/progress-report');
+      if (userRole === 'mentee') navigate('/mentee-dashboard/reports');
+      else if (userRole === 'mentor') navigate('/mentor-dashboard/reports');
+      else if (userRole === 'admin') navigate('/admin-dashboard/reports');
     } else if (type.includes('announcement') || type.includes('broadcast')) {
       navigate(`/${userRole}-dashboard/announcements`);
     } else {
-      // Default: Buka modal rincian notifikasi
       setSelectedNotification(notif);
     }
 

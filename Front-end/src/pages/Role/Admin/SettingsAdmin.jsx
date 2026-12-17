@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 
 export default function SettingsAdmin() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const [activeTab, setActiveTab] = useState("profile"); // 'profile', 'security', 'system'
 
   // Profile Form
@@ -62,6 +62,7 @@ export default function SettingsAdmin() {
     setFeedback(null);
     try {
       const res = await api.put("/user/profile", profileData);
+      if (res.data?.data) updateUser(res.data.data);
       setFeedback({ type: "success", message: res.data?.message || "Profil berhasil diperbarui." });
     } catch (err) {
       const msg = err.response?.data?.message || "Gagal memperbarui profil.";

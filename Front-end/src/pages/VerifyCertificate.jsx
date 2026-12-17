@@ -85,13 +85,13 @@ export default function VerifyCertificate() {
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 shadow-2xs">
             <ShieldCheck size={14} />
-            <span>Pangkalan Data Sertifikasi Resmi SKKNI</span>
+            <span>Verifikasi Sertifikat Mentor</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
             Verifikasi Keaslian Sertifikat Digital
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto font-medium">
-            Masukkan nomor registrasi sertifikat digital untuk memvalidasi identitas pemilik, unit kompetensi yang dikuasai, dan legalitas akreditasi SKKNI.
+            Masukkan nomor registrasi sertifikat yang diterbitkan oleh mentor untuk memvalidasi identitas peserta, program mentoring, dan mentor penerbit.
           </p>
         </div>
 
@@ -104,7 +104,7 @@ export default function VerifyCertificate() {
                 type="text"
                 value={inputCode}
                 onChange={(e) => setInputCode(e.target.value)}
-                placeholder="Contoh: CERT-SKKNI-2026-AET-89412"
+                placeholder="Contoh: CERT-MCLS-2026-XXXXXX"
                 required
                 className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#b38867] focus:ring-2 focus:ring-[#b38867]/20 font-mono transition"
               />
@@ -128,19 +128,10 @@ export default function VerifyCertificate() {
             </button>
           </form>
 
-          {/* Quick Demo Code Suggestion */}
+          {/* Petunjuk Format Kode */}
           <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-400">
-            <span>Contoh Nomor Registrasi Tersedia:</span>
-            <button
-              type="button"
-              onClick={() => {
-                setInputCode("CERT-SKKNI-2026-AET-89412");
-                handleVerify("CERT-SKKNI-2026-AET-89412");
-              }}
-              className="font-mono text-[#b38867] hover:underline font-bold"
-            >
-              CERT-SKKNI-2026-AET-89412
-            </button>
+            <span>Masukkan kode registrasi yang tertera pada berkas sertifikat mentor.</span>
+            <span className="font-mono text-slate-500 font-semibold">Format: CERT-MCLS-YYYY-XXXXXX</span>
           </div>
         </div>
 
@@ -166,7 +157,7 @@ export default function VerifyCertificate() {
                     </div>
                   </div>
                   <span className="text-[10px] font-mono font-bold text-emerald-900 bg-white/80 px-3 py-1 rounded-lg border border-emerald-200">
-                    VERIFIED • SKKNI
+                    VERIFIED • MENTOR ISSUED
                   </span>
                 </div>
 
@@ -243,7 +234,7 @@ export default function VerifyCertificate() {
 
                 {/* Issuer Guarantee */}
                 <div className="border-t border-slate-100 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
-                  <span>Diterbitkan resmi oleh <strong>Maccalos</strong></span>
+                  <span>Diterbitkan oleh Mentor melalui platform <strong>Maccalos</strong></span>
                   <span className="font-mono text-[11px] text-slate-600">ID: {certData.certificate_code}</span>
                 </div>
 

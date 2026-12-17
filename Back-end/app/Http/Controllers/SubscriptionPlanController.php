@@ -18,8 +18,10 @@ class SubscriptionPlanController extends Controller
         try {
             $query = SubscriptionPlan::orderBy('sort_order', 'asc')->orderBy('numeric_price', 'asc');
 
+            $authUser = $request->user('sanctum');
+
             // Jika bukan admin atau request publik, hanya tampilkan yang is_active = true
-            if (!$request->user() || !$request->user()->hasRole('Admin')) {
+            if (!$authUser || !$authUser->hasRole('Admin')) {
                 $query->where('is_active', true);
             }
 

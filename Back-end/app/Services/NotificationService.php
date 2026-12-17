@@ -34,15 +34,29 @@ class NotificationService
             'is_read'        => false,
         ]);
 
-        // Kirim Web Push VAPID Notification langsung ke browser perangkat
+        // Kirim Web Push VAPID Notification langsung ke browser perangkat sesuai role penerima
         try {
-            $url = '/dashboard';
+            $roleSlug = strtolower($user->roles()->value('name') ?? 'mentee');
+            $url = "/{$roleSlug}-dashboard";
             $t = strtolower($type);
-            if (str_contains($t, 'task')) $url = '/mentee-dashboard/tasks';
-            elseif (str_contains($t, 'schedule')) $url = '/mentee-dashboard/schedule';
-            elseif (str_contains($t, 'submission')) $url = '/mentor-dashboard/reports';
-            elseif (str_contains($t, 'material')) $url = '/mentee-dashboard/learning-activities';
-            elseif (str_contains($t, 'message') || str_contains($t, 'chat')) $url = '/mentee-dashboard/chat';
+
+            if (str_contains($t, 'task')) {
+                $url = $roleSlug === 'mentor' ? '/mentor-dashboard/tasks' : '/mentee-dashboard/tasks';
+            } elseif (str_contains($t, 'schedule')) {
+                $url = $roleSlug === 'mentor' ? '/mentor-dashboard/schedules' : ($roleSlug === 'admin' ? '/admin-dashboard/schedules' : '/mentee-dashboard/schedule');
+            } elseif (str_contains($t, 'submission_reviewed')) {
+                $url = '/mentee-dashboard/tasks';
+            } elseif (str_contains($t, 'submission')) {
+                $url = '/mentor-dashboard/reports';
+            } elseif (str_contains($t, 'progress_report')) {
+                $url = $roleSlug === 'mentor' ? '/mentor-dashboard/reports' : '/mentee-dashboard/reports';
+            } elseif (str_contains($t, 'material')) {
+                $url = $roleSlug === 'mentor' ? '/mentor-dashboard/materials' : '/mentee-dashboard/learning-activities';
+            } elseif (str_contains($t, 'message') || str_contains($t, 'chat')) {
+                $url = "/{$roleSlug}-dashboard/chat";
+            } elseif (str_contains($t, 'announcement')) {
+                $url = "/{$roleSlug}-dashboard/announcements";
+            }
 
             $this->webPushService->sendToUser($user, $title, $message, [
                 'type' => $type,

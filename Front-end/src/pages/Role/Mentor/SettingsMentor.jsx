@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 
 export default function SettingsMentor() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const [activeTab, setActiveTab] = useState("profile"); // 'profile', 'expertises', 'security', 'notifications'
 
   // Profile Form
@@ -95,8 +95,12 @@ export default function SettingsMentor() {
         bio: profileData.bio,
       });
 
-      if (profileData.meeting_url) {
-        localStorage.setItem("mentor_default_meet", profileData.meeting_url);
+      if (res.data?.data) updateUser(res.data.data);
+
+      if (profileData.meeting_url?.trim()) {
+        localStorage.setItem("mentor_default_meet", profileData.meeting_url.trim());
+      } else {
+        localStorage.removeItem("mentor_default_meet");
       }
 
       setFeedback({ type: "success", message: res.data?.message || "Profil mentor berhasil diperbarui." });

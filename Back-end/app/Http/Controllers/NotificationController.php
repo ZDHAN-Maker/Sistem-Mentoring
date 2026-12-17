@@ -112,13 +112,12 @@ class NotificationController extends Controller
             $targetUsers = $query->get();
 
             foreach ($targetUsers as $targetUser) {
-                \App\Models\Notification::create([
-                    'user_id' => $targetUser->id,
-                    'title'   => $validated['title'],
-                    'message' => $validated['message'],
-                    'type'    => 'announcement',
-                    'is_read' => false,
-                ]);
+                $this->notificationService->sendNotification(
+                    $targetUser,
+                    $validated['title'],
+                    $validated['message'],
+                    'announcement'
+                );
             }
 
             return response()->json([

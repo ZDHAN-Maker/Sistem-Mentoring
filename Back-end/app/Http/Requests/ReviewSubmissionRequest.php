@@ -16,7 +16,7 @@ class ReviewSubmissionRequest extends FormRequest
         return [
             'grade'    => ['required', 'numeric', 'between:0,100'],
             'feedback' => ['required', 'string', 'min:5'],
-            'status'   => ['required', 'in:reviewed,completed'],
+            'status'   => ['required', 'in:reviewed,graded,revision,completed'],
         ];
     }
 }

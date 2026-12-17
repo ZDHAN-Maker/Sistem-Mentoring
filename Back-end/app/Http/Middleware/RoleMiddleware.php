@@ -24,6 +24,13 @@ class RoleMiddleware
 
         $user = Auth::user();
 
+        if (!$user->is_active) {
+            return response()->json([
+                'status' => 'forbidden',
+                'message' => 'Akun Anda telah dinonaktifkan.'
+            ], 403);
+        }
+
         // 2. Cek apakah user memiliki salah satu dari role yang diizinkan
         $hasRole = $user->roles()->whereIn('name', $roles)->exists();
 

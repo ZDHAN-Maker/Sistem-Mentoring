@@ -9,7 +9,8 @@ import {
   RefreshCw, 
   CheckCircle2, 
   AlertCircle,
-  UserCheck
+  UserCheck,
+  FileText
 } from "lucide-react";
 
 export default function TutoringSchedule() {
@@ -186,6 +187,25 @@ export default function TutoringSchedule() {
                       </div>
                     )}
                   </div>
+
+                  {sch.session_notes && (
+                    <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs space-y-1">
+                      <div className="flex items-center justify-between gap-2 font-bold text-[#7B5E4A]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <FileText size={13} />
+                          Notulensi Sesi Mentor
+                        </span>
+                        {sch.attendance_status && (
+                          <span className="px-2 py-0.5 rounded-full bg-white text-[10px] border border-amber-200 capitalize">
+                            {sch.attendance_status}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+                        {sch.session_notes}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {sch.meeting_link && (

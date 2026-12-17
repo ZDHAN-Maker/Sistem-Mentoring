@@ -91,8 +91,8 @@ class SubmissionService
             throw new AuthorizationException('Tugas ini tidak ditugaskan untuk Anda.');
         }
 
-        if ($task->status === 'closed') {
-            throw new Exception('Gagal mengumpulkan. Tugas ini sudah ditutup oleh mentor.');
+        if ($task->status !== 'published') {
+            throw new Exception('Gagal mengumpulkan. Tugas ini belum dipublikasikan atau sudah ditutup oleh mentor.');
         }
 
         $filePath = $file ? $file->store('submissions/files', 'public') : null;
@@ -111,7 +111,7 @@ class SubmissionService
                 'answer'    => $data['answer'] ?? $submission->answer,
                 'status'    => 'submitted'
             ]);
-        } {
+        } else {
             $submission = Submission::create([
                 'task_id'   => $task->id,
                 'mentee_id' => $mentee->id,
@@ -142,10 +142,12 @@ class SubmissionService
             throw new AuthorizationException('Anda tidak memiliki otoritas untuk menilai submission ini.');
         }
 
+        $normalizedStatus = $data['status'] === 'completed' ? 'graded' : $data['status'];
+
         $submission->update([
             'grade'       => $data['grade'],
             'feedback'    => $data['feedback'],
-            'status'      => $data['status'], // 'reviewed' atau 'completed'
+            'status'      => $normalizedStatus,
             'reviewed_by' => $mentor->id,
             'reviewed_at' => now()
         ]);

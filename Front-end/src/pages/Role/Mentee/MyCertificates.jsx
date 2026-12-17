@@ -266,14 +266,14 @@ export default function MyCertificates() {
                       Maccalos
                     </span>
                     <span className="text-[10px] text-stone-500 font-semibold tracking-wider uppercase block">
-                      Mentoring & Learning Platform
+                      Diterbitkan oleh Mentor Pembimbing
                     </span>
                   </div>
                 </div>
 
                 <div className="pt-3">
                   <span className="text-[11px] font-black uppercase tracking-[0.25em] text-[#7B5E4A] block">
-                    SERTIFIKAT KOMPETENSI PROFESIONAL DIGITAL
+                    SERTIFIKAT PENYELESAIAN MENTORING
                   </span>
                   <span className="text-xs font-mono font-bold text-slate-500 block mt-0.5">
                     No. Registrasi: {selectedCert.certificate_code}
@@ -320,29 +320,21 @@ export default function MyCertificates() {
               )}
 
               {/* Signatures & Seal */}
-              <div className="pt-6 border-t border-[#b38867]/20 flex items-center justify-between max-w-2xl mx-auto text-xs text-stone-600">
+              <div className="pt-6 border-t border-[#b38867]/20 flex items-center justify-around max-w-2xl mx-auto text-xs text-stone-600">
                 <div className="text-center space-y-1">
                   <div className="font-serif italic font-bold text-slate-800 text-sm">
-                    {selectedCert.mentor?.name || "Lead Instructor"}
+                    {selectedCert.mentor?.name || "Mentor Pembimbing"}
                   </div>
-                  <div className="w-28 border-b border-stone-400 mx-auto"></div>
-                  <p className="text-[10px] text-stone-500 font-bold uppercase">Senior Mentor & Instruktur</p>
+                  <div className="w-32 border-b border-stone-400 mx-auto"></div>
+                  <p className="text-[10px] text-stone-500 font-bold uppercase">Mentor Penerbit</p>
                 </div>
 
-                {/* Golden Badge Stamp */}
+                {/* Badge Stamp */}
                 <div className="w-18 h-18 rounded-full border-4 border-double border-[#b38867] bg-amber-50/80 flex flex-col items-center justify-center p-1 text-center shadow-xs">
                   <ShieldCheck size={20} className="text-[#b38867]" />
                   <span className="text-[8px] font-black uppercase text-[#7B5E4A] leading-tight mt-0.5">
-                    SKKNI VERIFIED
+                    TERVERIFIKASI
                   </span>
-                </div>
-
-                <div className="text-center space-y-1">
-                  <div className="font-serif italic font-bold text-slate-800 text-sm">
-                    Dr. H. Wibowo, M.Kom.
-                  </div>
-                  <div className="w-28 border-b border-stone-400 mx-auto"></div>
-                  <p className="text-[10px] text-stone-500 font-bold uppercase">Direktur Akademik Maccalos</p>
                 </div>
               </div>
 

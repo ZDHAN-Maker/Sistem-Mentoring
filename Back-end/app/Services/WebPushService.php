@@ -16,9 +16,9 @@ class WebPushService
 
     public function __construct()
     {
-        $this->publicKey  = env('VAPID_PUBLIC_KEY', 'BHI97IWk7yTD_HGtv7m3EOONn-iI0YgRz1UT_q36MqAdKPgU2ijB_deF2wuWu2RDFOcjxzDjBQryqzt77FGCuwU');
-        $this->privateKey = env('VAPID_PRIVATE_KEY', 'F4QnTpW-jNoSL_6Q-lTIPUWpQdVrmRdvcwAB0EDv6j8');
-        $this->subject    = env('VAPID_SUBJECT', 'mailto:support@maccalos.com');
+        $this->publicKey  = (string) config('services.webpush.public_key', '');
+        $this->privateKey = (string) config('services.webpush.private_key', '');
+        $this->subject    = (string) config('services.webpush.subject', 'mailto:support@maccalos.com');
     }
 
     public function getPublicKey(): string
@@ -31,6 +31,10 @@ class WebPushService
      */
     public function sendToUser(User $user, string $title, string $message, array $options = []): int
     {
+        if (empty($this->publicKey) || empty($this->privateKey)) {
+            return 0;
+        }
+
         $subscriptions = PushSubscription::where('user_id', $user->id)->get();
 
         if ($subscriptions->isEmpty()) {
@@ -48,17 +52,17 @@ class WebPushService
         try {
             $webPush = new WebPush($auth);
             $webPush->setDefaultOptions([
-                'TTL' => 86400, // 24 jam
+                'TTL' => 86400,
                 'urgency' => 'high',
             ]);
 
             $payload = json_encode([
                 'title' => $title,
                 'body'  => $message,
-                'icon'  => '/assets/Logo Sistem Mentoring.png',
-                'badge' => '/assets/Logo Sistem Mentoring.png',
+                'icon'  => '/assets/maccalos-logo.svg',
+                'badge' => '/assets/maccalos-logo.svg',
                 'data'  => [
-                    'url'  => $options['url'] ?? '/dashboard',
+                    'url'  => $options['url'] ?? '/login',
                     'type' => $options['type'] ?? 'system',
                     'time' => now()->toIso8601String(),
                 ],
@@ -86,7 +90,6 @@ class WebPushService
                 } else {
                     Log::warning("Gagal mengirim Push Notifikasi ke: {$endpoint}. Alasan: {$report->getReason()}");
 
-                    // Jika langganan kedaluwarsa atau tidak valid (410 Gone / 404), hapus dari database
                     if ($report->isSubscriptionExpired()) {
                         PushSubscription::where('endpoint', $endpoint)->delete();
                     }

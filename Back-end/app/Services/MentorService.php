@@ -67,7 +67,7 @@ class MentorService
 
             $totalTasks = $pairing->tasks ? $pairing->tasks->count() : 0;
             $completedTasks = $pairing->tasks ? $pairing->tasks->filter(function ($task) {
-                return $task->submissions && $task->submissions->contains(fn($sub) => in_array($sub->status, ['completed', 'reviewed']));
+                return $task->submissions && $task->submissions->contains(fn($sub) => in_array($sub->status, ['completed', 'reviewed', 'graded']));
             })->count() : 0;
 
             $totalSchedules = $pairing->schedules ? $pairing->schedules->count() : 0;
@@ -87,7 +87,7 @@ class MentorService
                 'ended_at'              => $pairing->ended_at ? $pairing->ended_at->format('Y-m-d') : null,
                 'duration_months'       => $pairing->duration_months,
                 'remaining_days'        => $remainingDays,
-                'subscription_name'     => $pairing->subscription_name ?: optional($pairing->subscriptionPlan)->name ?: 'Paket Reguler',
+                'subscription_name'     => $pairing->subscription_name ?: optional($pairing->subscriptionPlan)->title ?: 'Paket Reguler',
                 'subscription_plan'     => $pairing->subscriptionPlan,
                 'mentee'                => [
                     'id'                 => optional($pairing->mentee)->id,

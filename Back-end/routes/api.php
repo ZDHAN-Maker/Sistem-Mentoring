@@ -23,10 +23,10 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\PushSubscriptionController;
 
 // ✅ Route tanpa middleware dulu (untuk login/register/publik)
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::get('/subscription-plans', [SubscriptionPlanController::class, 'index']);
-Route::get('/public/verify-certificate/{code}', [CertificateController::class, 'verify']);
+Route::get('/public/verify-certificate/{code}', [CertificateController::class, 'verify'])->middleware('throttle:30,1');
 
 // ✅ Route yang memerlukan autentikasi
 Route::middleware('auth:sanctum')->group(function () {
@@ -242,21 +242,21 @@ Route::middleware('auth:sanctum')->group(function () {
     // Satu rute untuk semua Dashboard (Otomatis membedakan data Admin, Mentor, dan Mentee)
     Route::get('/dashboard', [DashboardController::class, 'index']);
 
-    // Sertifikat Digital SKKNI
+    // Sertifikat Digital
     Route::get('/certificates', [CertificateController::class, 'index']);
     Route::get('/certificates/{code}', [CertificateController::class, 'show']);
-    Route::post('/certificates', [CertificateController::class, 'store']);
+    Route::post('/certificates', [CertificateController::class, 'store'])->middleware('role:Admin,Mentor');
 
     // Direct Messaging / Chat Mentor & Mentee
     Route::get('/chat/contacts', [ChatController::class, 'getContacts']);
     Route::get('/chat/messages/{contactId}', [ChatController::class, 'getMessages']);
-    Route::post('/chat/messages', [ChatController::class, 'sendMessage']);
+    Route::post('/chat/messages', [ChatController::class, 'sendMessage'])->middleware('throttle:30,1');
     Route::patch('/chat/messages/{contactId}/read', [ChatController::class, 'markAsRead']);
 
     // Web Push VAPID Notifications
     Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
     Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy']);
-    Route::post('/push-subscriptions/test', [PushSubscriptionController::class, 'sendTestPush']);
+    Route::post('/push-subscriptions/test', [PushSubscriptionController::class, 'sendTestPush'])->middleware('throttle:10,1');
 });
 
 // VAPID Public Key (Akses Publik untuk Inisialisasi Service Worker)

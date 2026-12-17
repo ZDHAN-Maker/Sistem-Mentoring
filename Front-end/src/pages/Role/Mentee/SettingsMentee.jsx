@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 
 export default function SettingsMentee() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const [activeTab, setActiveTab] = useState("profile"); // 'profile', 'subscription', 'security', 'notifications'
 
   // Profile Form
@@ -74,6 +74,8 @@ export default function SettingsMentee() {
         phone: profileData.phone,
         bio: profileData.bio,
       });
+
+      if (res.data?.data) updateUser(res.data.data);
 
       if (profileData.institution) {
         localStorage.setItem("mentee_institution", profileData.institution);

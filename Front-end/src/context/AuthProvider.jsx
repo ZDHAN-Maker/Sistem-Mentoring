@@ -67,6 +67,24 @@ export const AuthProvider = ({ children }) => {
     clearAuthSession();
   };
 
+  const updateUser = (updatedUser) => {
+    if (!updatedUser) return;
+    setUser(updatedUser);
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+  };
+
+  const refreshUser = async () => {
+    const res = await api.get("/user");
+    const userData = res.data.data;
+    const userRole = userData.roles?.[0]?.name?.toLowerCase() ?? role;
+    setAuthData({
+      isAuthenticated: true,
+      user: userData,
+      role: userRole,
+    });
+    return userData;
+  };
+
   useEffect(() => {
     const checkAuth = async () => {
       const token = localStorage.getItem("auth_token");
@@ -124,6 +142,8 @@ export const AuthProvider = ({ children }) => {
         loading,
         login,
         logout,
+        updateUser,
+        refreshUser,
       }}
     >
       {children}

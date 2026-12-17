@@ -31,10 +31,12 @@ class StoreMaterialRequest extends FormRequest
     public function withValidator($validator)
     {
         $validator->after(function ($validator) {
+            $material = $this->route('material');
+            $hasExistingSource = $material && (!empty($material->file_path) || !empty($material->external_url));
             $hasFile = $this->hasFile('file');
             $hasUrl = !empty($this->input('external_url'));
 
-            if (!$hasFile && !$hasUrl) {
+            if (!$hasFile && !$hasUrl && !$hasExistingSource) {
                 $validator->errors()->add('file', 'Unggah berkas dokumen/video atau masukkan tautan URL materi (YouTube / Google Drive).');
             }
         });

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import api from "../../../axiosInstance";
+import api, { getStorageUrl } from "../../../axiosInstance";
 import { 
   BookOpen, 
   Video, 
@@ -80,6 +80,7 @@ export default function LearningActivities() {
       });
     } catch (err) {
       console.error("Gagal memperbarui status materi:", err);
+      setError("Gagal memperbarui status progres materi. Silakan coba lagi.");
     } finally {
       setUpdatingId(null);
     }
@@ -268,27 +269,30 @@ export default function LearningActivities() {
                     )}
                   </button>
 
-                  {m.external_url ? (
-                    <a
-                      href={m.external_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#b38867] hover:bg-[#a27355] text-white transition"
-                    >
-                      Buka Tautan
-                      <ExternalLink size={12} />
-                    </a>
-                  ) : m.file_path ? (
-                    <a
-                      href={`http://localhost:8000/storage/${m.file_path}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#b38867] hover:bg-[#a27355] text-white transition"
-                    >
-                      <Download size={12} />
-                      Unduh Berkas
-                    </a>
-                  ) : null}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {m.external_url && (
+                      <a
+                        href={m.external_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#b38867] hover:bg-[#a27355] text-white transition"
+                      >
+                        Buka Tautan
+                        <ExternalLink size={12} />
+                      </a>
+                    )}
+                    {m.file_path && (
+                      <a
+                        href={getStorageUrl(m.file_path)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-800 hover:bg-black text-white transition"
+                      >
+                        <Download size={12} />
+                        Unduh Berkas
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
             );

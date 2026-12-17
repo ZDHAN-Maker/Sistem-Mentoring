@@ -50,7 +50,10 @@ class MaterialService
 
             // Beri notifikasi ke semua mentee yang sedang aktif bimbingan dengan mentor ini
             try {
-                $pairings = Pairing::where('mentor_id', $mentor->id)->with('mentee')->get();
+                $pairings = Pairing::where('mentor_id', $mentor->id)
+                    ->where('status', 'active')
+                    ->with('mentee')
+                    ->get();
                 foreach ($pairings as $p) {
                     if ($p->mentee) {
                         $this->notificationService->sendNotification(
@@ -129,20 +132,33 @@ class MaterialService
             throw new Exception("Anda tidak berhak mengubah materi ini.", 403);
         }
 
-        if ($file && in_array($data['type'], ['pdf', 'video'])) {
-            if ($material->file_path && Storage::disk('public')->exists($material->file_path)) {
-                Storage::disk('public')->delete($material->file_path);
+        // Validasi pairing_id baru agar tidak menginjeksi pairing milik mentor lain
+        if (array_key_exists('pairing_id', $data) && !empty($data['pairing_id'])) {
+            $ownsPairing = Pairing::where('id', $data['pairing_id'])
+                ->where('mentor_id', $mentor->id)
+                ->exists();
+            if (!$ownsPairing) {
+                throw new Exception("Sesi pairing tujuan tidak valid atau bukan milik Anda.", 403);
             }
+        }
+
+        $oldPath = $material->file_path;
+
+        if ($file && in_array($data['type'], ['pdf', 'video'])) {
             $data['file_path'] = $file->store('materials', 'public');
+            if ($oldPath && Material::where('file_path', $oldPath)->where('id', '!=', $material->id)->doesntExist()) {
+                Storage::disk('public')->delete($oldPath);
+            }
         }
 
         if ($data['type'] === 'link') {
             $data['file_path'] = null;
-            if ($material->file_path && Storage::disk('public')->exists($material->file_path)) {
-                Storage::disk('public')->delete($material->file_path);
+            if ($oldPath && Material::where('file_path', $oldPath)->where('id', '!=', $material->id)->doesntExist()) {
+                Storage::disk('public')->delete($oldPath);
             }
         }
 
+        unset($data['pairing_ids'], $data['is_general']);
         $material->update($data);
         return $material;
     }
