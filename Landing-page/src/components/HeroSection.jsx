@@ -46,7 +46,7 @@ export default function HeroSection() {
           <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-[#F4B840]/35 text-[#F4B840] text-xs font-bold">
               <Sparkles size={14} />
-              <span>Platform SaaS Mentoring Terarah</span>
+              <span>Platform Mentoring Terarah</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-[3.15rem] font-black text-white tracking-tight leading-[1.1]">

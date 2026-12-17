@@ -314,8 +314,8 @@ export const COMPARISON_ROWS = [
 
 export const FAQ_ITEMS = [
   {
-    q: "Apakah Maccalos itu lembaga kursus atau penyedia platform SaaS?",
-    a: "Maccalos adalah platform SaaS mentoring siap pakai. Anda tidak perlu membuat website dari nol — cukup berlangganan untuk mengelola kelas, materi, tugas, sesi 1-on-1, dan mentee Anda sendiri dengan 0% potongan komisi.",
+    q: "Apakah Maccalos itu lembaga kursus atau platform website mentoring?",
+    a: "Maccalos adalah platform website mentoring siap pakai. Anda tidak perlu membuat website dari nol — cukup berlangganan untuk mengelola kelas, materi, tugas, sesi 1-on-1, dan mentee Anda sendiri dengan 0% potongan komisi.",
   },
   {
     q: "Apakah Maccalos memotong komisi dari pembayaran mentee saya?",

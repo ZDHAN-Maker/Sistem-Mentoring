@@ -57,7 +57,7 @@ export default function Footer() {
                   Maccalos
                 </span>
                 <span className="text-[10px] font-semibold text-stone-400 uppercase tracking-wider">
-                  Platform SaaS Mentoring Terarah
+                  Platform Mentoring Terarah
                 </span>
               </div>
             </a>
