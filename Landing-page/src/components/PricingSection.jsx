@@ -6,6 +6,7 @@ import {
   COMPARISON_ROWS,
   getRegisterUrl,
 } from "../data/maccalosData";
+import Reveal from "./Reveal";
 
 function inferPlanSlug(plan, index) {
   if (plan.slug) return plan.slug;
@@ -101,7 +102,7 @@ export default function PricingSection() {
     <section id="harga" className="scroll-mt-24 py-20 lg:py-24 bg-white border-y border-stone-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Section Heading + Billing Toggle */}
-        <div className="max-w-2xl mx-auto text-center space-y-5">
+        <Reveal duration={950} className="max-w-2xl mx-auto text-center space-y-5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#191C23] text-[#F4B840] text-xs font-bold">
             <Sparkles size={13} />
             <span>0% Potongan Komisi • Flat Subscription</span>
@@ -120,7 +121,7 @@ export default function PricingSection() {
             <button
               type="button"
               onClick={() => setBillingCycle("monthly")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-400 cursor-pointer ${
                 billingCycle === "monthly"
                   ? "bg-white text-stone-900 shadow-xs"
                   : "text-stone-500 hover:text-stone-800"
@@ -131,7 +132,7 @@ export default function PricingSection() {
             <button
               type="button"
               onClick={() => setBillingCycle("yearly")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-400 flex items-center gap-1.5 cursor-pointer ${
                 billingCycle === "yearly"
                   ? "bg-white text-stone-900 shadow-xs"
                   : "text-stone-500 hover:text-stone-800"
@@ -143,16 +144,17 @@ export default function PricingSection() {
               </span>
             </button>
           </div>
-        </div>
+        </Reveal>
 
         {/* Highlight Banner (ROI Hook) di Atas Kartu Harga */}
-        <div className="max-w-4xl mx-auto rounded-2xl bg-[#191C23] text-white p-5 sm:p-6 border border-[#F4B840]/40 shadow-lg flex flex-col sm:flex-row items-start sm:items-center gap-4 relative overflow-hidden">
-          <img
-            src="/promo-bg.svg"
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-          />
+        <Reveal delay={120} duration={950}>
+          <div className="max-w-4xl mx-auto rounded-2xl bg-[#191C23] text-white p-5 sm:p-6 border border-[#F4B840]/40 shadow-lg flex flex-col sm:flex-row items-start sm:items-center gap-4 relative overflow-hidden">
+            <img
+              src="/promo-bg.svg"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none animate-maccalos-bg-drift"
+            />
           <div className="w-11 h-11 rounded-2xl bg-[#F4B840]/15 border border-[#F4B840]/40 text-[#F4B840] flex items-center justify-center shrink-0 relative z-10">
             <TrendingUp size={20} />
           </div>
@@ -163,8 +165,9 @@ export default function PricingSection() {
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               Membuka kelas mentoring Rp 150.000/orang? Dari mentee pertama saja, biaya paket Pro Anda sudah tertutup penuh — mentee kedua dan seterusnya adalah <strong>100% milik Anda</strong>.
             </p>
+            </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Pricing Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch pt-2">
@@ -177,14 +180,14 @@ export default function PricingSection() {
             const featuresList = plan.features || [];
 
             return (
-              <div
-                key={plan.id || slug}
-                className={`rounded-3xl p-7 flex flex-col justify-between transition relative ${
-                  isPopular
-                    ? "bg-[#191C23] text-white border-2 border-[#F4B840] shadow-2xl shadow-[#F4B840]/15 lg:-translate-y-2"
-                    : "bg-[#FAF8F5] text-stone-900 border border-stone-200 hover:border-stone-300"
-                }`}
-              >
+              <Reveal key={plan.id || slug} delay={idx * 140} duration={1000} variant="scale" className="flex">
+                <div
+                  className={`w-full rounded-3xl p-7 flex flex-col justify-between transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl relative ${
+                    isPopular
+                      ? "bg-[#191C23] text-white border-2 border-[#F4B840] shadow-2xl shadow-[#F4B840]/15 lg:-translate-y-2"
+                      : "bg-[#FAF8F5] text-stone-900 border border-stone-200 hover:border-stone-300"
+                  }`}
+                >
                 {isPopular && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
                     <span className="inline-flex items-center gap-1 px-3.5 py-1 rounded-full bg-[#F4B840] text-[#191C23] text-[11px] font-extrabold uppercase tracking-wider shadow-md">
@@ -287,7 +290,7 @@ export default function PricingSection() {
                 <div className="pt-8">
                   <a
                     href={registerHref}
-                    className={`w-full py-3.5 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 transition ${
+                    className={`w-full py-3.5 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 transition-all duration-500 hover:-translate-y-0.5 ${
                       isPopular
                         ? "bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] shadow-lg shadow-[#F4B840]/25"
                         : "bg-[#191C23] hover:bg-black text-white"
@@ -297,13 +300,14 @@ export default function PricingSection() {
                     <ArrowRight size={15} />
                   </a>
                 </div>
-              </div>
+                </div>
+              </Reveal>
             );
           })}
         </div>
 
         {/* Comparison Table */}
-        <div className="pt-4">
+        <Reveal delay={140} duration={950} className="pt-4">
                   <div className="text-center mb-6">
             <h3 className="text-xl font-black text-stone-900">
               Tabel Perbandingan Fitur &amp; Kuota
@@ -354,7 +358,7 @@ export default function PricingSection() {
               Semua pendaftar wajib membuat akun di Portal Maccalos terlebih dahulu agar status langganan terhubung aman ke workspace Anda.
             </span>
           </p>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

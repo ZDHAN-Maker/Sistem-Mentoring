@@ -1,11 +1,12 @@
 import React from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getLoginUrl, getRegisterUrl } from "../data/maccalosData";
+import Reveal from "./Reveal";
 
 export default function Footer() {
   return (
     <footer className="bg-[#191C23] text-slate-300 border-t border-white/10 relative overflow-hidden">
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#F4B840]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#F4B840]/10 rounded-full blur-3xl pointer-events-none animate-maccalos-glow-slow" />
 
       {/* Closing CTA Strip */}
       <div className="border-b border-white/10 relative overflow-hidden">
@@ -13,9 +14,9 @@ export default function Footer() {
           src="/promo-bg.svg"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none select-none"
+          className="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none select-none animate-maccalos-bg-drift"
         />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-left relative z-10">
+        <Reveal duration={950} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-left relative z-10">
           <div className="space-y-2 max-w-xl">
             <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               Siap Membimbing Mentee Lebih Terarah di Maccalos?
@@ -27,19 +28,19 @@ export default function Footer() {
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
             <a
               href={getRegisterUrl("starter", "yearly")}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] font-extrabold text-sm shadow-lg transition"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] font-extrabold text-sm shadow-lg transition-all duration-500 hover:-translate-y-0.5"
             >
               <span>Daftar Sekarang</span>
               <ArrowRight size={16} />
             </a>
             <a
               href={getLoginUrl()}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/15 font-bold text-sm transition"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/15 font-bold text-sm transition-all duration-500 hover:-translate-y-0.5"
             >
               <span>Masuk ke Portal</span>
             </a>
           </div>
-        </div>
+        </Reveal>
       </div>
 
       {/* Footer Links */}

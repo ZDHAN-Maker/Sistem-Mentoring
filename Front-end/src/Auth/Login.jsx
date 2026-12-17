@@ -138,7 +138,7 @@ export default function Login() {
                 key={demo.label}
                 type="button"
                 onClick={() => fillDemoAccount(demo.mail)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all duration-400 cursor-pointer ${
                   email === demo.mail
                     ? "bg-[#191C23] text-[#F4B840] border-[#191C23]"
                     : "bg-white text-stone-700 border-stone-200 hover:border-[#F4B840]"
@@ -241,7 +241,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#191C23] hover:bg-black text-[#F4B840] font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#191C23] hover:bg-black text-[#F4B840] font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-500 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
           >
             {isLoading ? (
               <>

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Compass, CheckCircle2, ArrowRight } from "lucide-react";
 import { USE_CASES } from "../data/maccalosData";
+import Reveal from "./Reveal";
 
 const CATEGORIES = ["Semua", "Mentor & Tutor", "Coach 1-on-1", "Komunitas & Tim"];
 
@@ -22,7 +23,7 @@ export default function ProgramSection() {
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 relative z-10">
         {/* Heading + Category Filter */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <Reveal duration={950} className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-stone-200 text-[#7B5E4A] text-xs font-bold shadow-2xs">
               <Compass size={13} />
@@ -44,7 +45,7 @@ export default function ProgramSection() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-400 cursor-pointer ${
                     active
                       ? "bg-stone-900 text-white shadow-sm"
                       : "bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900"
@@ -55,15 +56,13 @@ export default function ProgramSection() {
               );
             })}
           </div>
-        </div>
+        </Reveal>
 
         {/* Use Case Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredCases.map((item) => (
-            <div
-              key={item.id}
-              className="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-xs hover:shadow-md hover:border-[#b38867]/50 hover:-translate-y-0.5 transition flex flex-col justify-between gap-6"
-            >
+          {filteredCases.map((item, idx) => (
+            <Reveal key={item.id} delay={idx * 100} duration={900} className="flex">
+              <div className="w-full bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-xs hover:shadow-xl hover:border-[#b38867]/50 hover:-translate-y-1.5 transition-all duration-500 flex flex-col justify-between gap-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="px-2.5 py-1 rounded-lg bg-[#b38867]/12 text-[#7B5E4A] text-[11px] font-extrabold uppercase tracking-wider">
@@ -110,13 +109,14 @@ export default function ProgramSection() {
                 </div>
                 <a
                   href="#harga"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 hover:bg-[#b38867] text-white text-xs font-bold transition"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 hover:bg-[#b38867] text-white text-xs font-bold transition-all duration-500"
                 >
                   <span>Lihat Paket</span>
                   <ArrowRight size={14} />
                 </a>
               </div>
-            </div>
+              </div>
+            </Reveal>
           ))}
         </div>
       </div>

@@ -88,7 +88,7 @@ export default function Navbar() {
 
       {/* Main Navigation Bar (Adaptive Dark over Hero -> Crisp Light on Scroll) */}
       <div
-        className={`w-full backdrop-blur-md border-b transition-all duration-200 relative ${
+        className={`w-full backdrop-blur-md border-b transition-all duration-500 relative ${
           isLightMode
             ? "bg-white/95 border-stone-200/90 text-stone-900 shadow-sm"
             : "bg-[#191C23]/88 border-white/10 text-white"
@@ -129,7 +129,7 @@ export default function Navbar() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-400 ${
                     isActive
                       ? isLightMode
                         ? "bg-[#F4B840]/20 text-[#191C23] border border-[#F4B840]/50"
@@ -172,7 +172,7 @@ export default function Navbar() {
             </a>
             <a
               href={getRegisterUrl("starter", "yearly")}
-              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-sm transition hover:-translate-y-0.5 ${
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-sm transition-all duration-500 hover:-translate-y-0.5 ${
                 isLightMode
                   ? "bg-[#191C23] hover:bg-black text-[#F4B840]"
                   : "bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23]"

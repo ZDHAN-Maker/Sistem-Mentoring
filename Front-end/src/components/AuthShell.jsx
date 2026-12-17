@@ -38,7 +38,7 @@ export default function AuthShell({
           src="/assets/maccalos-bg.jpg"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center scale-[1.03] opacity-75 pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-75 pointer-events-none animate-maccalos-bg-drift"
         />
         <div
           aria-hidden="true"
@@ -47,7 +47,7 @@ export default function AuthShell({
         {/* Subtle Gold Radial Glow + Architectural Grid */}
         <div
           aria-hidden="true"
-          className="absolute -bottom-24 -left-24 w-[420px] h-[420px] rounded-full bg-[#F4B840]/15 blur-3xl pointer-events-none"
+          className="absolute -bottom-24 -left-24 w-[420px] h-[420px] rounded-full bg-[#F4B840]/15 blur-3xl pointer-events-none animate-maccalos-glow-slow"
         />
         <div
           aria-hidden="true"
@@ -104,22 +104,34 @@ export default function AuthShell({
 
         {/* Center Editorial Showcase & Live Glassmorphic Bento Cards */}
         <div className="relative z-10 my-auto max-w-xl space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4B840]/15 border border-[#F4B840]/35 text-[#F4B840] text-xs font-bold backdrop-blur-md">
+          <div
+            style={{ animationDelay: "100ms" }}
+            className="animate-maccalos-fade-slide inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4B840]/15 border border-[#F4B840]/35 text-[#F4B840] text-xs font-bold backdrop-blur-md"
+          >
             <Sparkles size={13} />
             <span>Macca (Mahir) &times; Logos (Ilmu Terarah)</span>
           </div>
 
-          <h2 className="text-3xl xl:text-4xl font-black text-white leading-[1.15] tracking-tight">
+          <h2
+            style={{ animationDelay: "240ms" }}
+            className="animate-maccalos-fade-slide text-3xl xl:text-4xl font-black text-white leading-[1.15] tracking-tight"
+          >
             {headline}
           </h2>
 
-          <p className="text-slate-300 text-xs xl:text-sm leading-relaxed font-medium max-w-lg">
+          <p
+            style={{ animationDelay: "380ms" }}
+            className="animate-maccalos-fade-slide text-slate-300 text-xs xl:text-sm leading-relaxed font-medium max-w-lg"
+          >
             {subheadline}
           </p>
 
           {/* Non-generic Architectural Glass Bento Preview */}
-          <div className="grid grid-cols-12 gap-3 pt-1">
-            <div className="col-span-7 rounded-2xl bg-white/[0.07] backdrop-blur-xl border border-white/15 p-4 shadow-xl space-y-3">
+          <div
+            style={{ animationDelay: "520ms" }}
+            className="animate-maccalos-fade-up grid grid-cols-12 gap-3 pt-1"
+          >
+            <div className="col-span-7 rounded-2xl bg-white/[0.07] backdrop-blur-xl border border-white/15 p-4 shadow-xl space-y-3 hover:-translate-y-1 hover:border-[#F4B840]/35 transition-all duration-500">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-lg bg-[#F4B840]/20 text-[#F4B840] flex items-center justify-center">
@@ -145,12 +157,12 @@ export default function AuthShell({
                   <span className="text-[#F4B840]">68 / 100 Aktif</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div className="w-[68%] h-full rounded-full bg-gradient-to-r from-[#F4B840] to-amber-300" />
+                  <div className="w-[68%] h-full rounded-full bg-gradient-to-r from-[#F4B840] to-amber-300 animate-maccalos-bar-fill" />
                 </div>
               </div>
             </div>
 
-            <div className="col-span-5 rounded-2xl bg-[#191C23]/85 backdrop-blur-xl border border-[#F4B840]/25 p-4 shadow-xl flex flex-col justify-between space-y-2.5">
+            <div className="col-span-5 rounded-2xl bg-[#191C23]/85 backdrop-blur-xl border border-[#F4B840]/25 p-4 shadow-xl flex flex-col justify-between space-y-2.5 hover:-translate-y-1 hover:border-[#F4B840]/50 transition-all duration-500">
               <div className="flex items-center justify-between">
                 <KeyRound size={15} className="text-[#F4B840]" />
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
@@ -246,7 +258,12 @@ export default function AuthShell({
 
         {/* Centered Form Area (Never scrolls on desktop; safe fallback only on tiny phones) */}
         <div className="flex-1 flex items-center justify-center px-6 sm:px-8 py-2 overflow-y-auto lg:overflow-hidden">
-          <div className="w-full max-w-md select-text">{children}</div>
+          <div
+            key={mode}
+            className="w-full max-w-md select-text animate-maccalos-fade-up"
+          >
+            {children}
+          </div>
         </div>
 
         {/* Compact Bottom Strip */}

@@ -33,7 +33,7 @@ export default function HeroSection() {
         src="/hero-bg.jpg"
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none animate-maccalos-bg-drift"
       />
       <div
         aria-hidden="true"
@@ -44,39 +44,54 @@ export default function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           {/* Left Copy */}
           <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-[#F4B840]/35 text-[#F4B840] text-xs font-bold">
+            <div
+              style={{ animationDelay: "80ms" }}
+              className="animate-maccalos-fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-[#F4B840]/35 text-[#F4B840] text-xs font-bold"
+            >
               <Sparkles size={14} />
               <span>Platform Mentoring Terarah</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[3.15rem] font-black text-white tracking-tight leading-[1.1]">
+            <h1
+              style={{ animationDelay: "220ms" }}
+              className="animate-maccalos-fade-up text-3xl sm:text-5xl lg:text-[3.15rem] font-black text-white tracking-tight leading-[1.1]"
+            >
               Platform Mentoring Siap Pakai untuk Membimbing Mentee{" "}
               <span className="text-[#F4B840]">Sampai Mahir</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
+            <p
+              style={{ animationDelay: "360ms" }}
+              className="animate-maccalos-fade-up text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0"
+            >
               Berlangganan satu platform mentoring terpadu tanpa perlu membangun sistem dari nol — kelola murid, materi belajar, review tugas, jadwal sesi 1-on-1, hingga laporan progres dalam satu workspace yang nyaman digunakan.
             </p>
 
             {/* Primary Dual CTAs */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
+            <div
+              style={{ animationDelay: "500ms" }}
+              className="animate-maccalos-fade-up flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1"
+            >
               <a
                 href={getRegisterUrl("starter", "yearly")}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] font-extrabold text-sm shadow-lg shadow-[#F4B840]/20 hover:-translate-y-0.5 transition"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] font-extrabold text-sm shadow-lg shadow-[#F4B840]/20 hover:-translate-y-1 transition-all duration-500"
               >
                 <span>Daftar Sekarang</span>
                 <ArrowRight size={16} />
               </a>
               <a
                 href="#harga"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/20 font-bold text-sm backdrop-blur-sm hover:-translate-y-0.5 transition"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/20 font-bold text-sm backdrop-blur-sm hover:-translate-y-1 transition-all duration-500"
               >
                 <span>Lihat Paket Langganan</span>
               </a>
             </div>
 
             {/* Micro-copy below CTA */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs font-medium text-slate-300">
+            <div
+              style={{ animationDelay: "640ms" }}
+              className="animate-maccalos-fade-up flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs font-medium text-slate-300"
+            >
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-[#F4B840]" />
                 Mulai dari Rp 40.000/bln (tahunan)
@@ -104,8 +119,11 @@ export default function HeroSection() {
           </div>
 
           {/* Right: Interactive 3-Tab Preview */}
-          <div className="lg:col-span-6">
-            <div className="rounded-3xl bg-[#222630]/90 backdrop-blur-md text-white p-5 sm:p-6 shadow-2xl border border-white/10 relative overflow-hidden">
+          <div
+            style={{ animationDelay: "360ms" }}
+            className="lg:col-span-6 animate-maccalos-fade-scale"
+          >
+            <div className="animate-maccalos-float-slow rounded-3xl bg-[#222630]/90 backdrop-blur-md text-white p-5 sm:p-6 shadow-2xl border border-white/10 relative overflow-hidden">
               {/* Window Top Bar */}
               <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
                 <div className="flex items-center gap-2 min-w-0">
@@ -130,7 +148,7 @@ export default function HeroSection() {
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveTab(tab.id)}
-                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all duration-500 cursor-pointer ${
                         active
                           ? "bg-[#F4B840] text-[#191C23] shadow-xs"
                           : "bg-white/5 text-slate-300 hover:text-white hover:bg-white/10"
@@ -144,7 +162,7 @@ export default function HeroSection() {
 
               {/* Tab 1: Dashboard Mentor */}
               {activeTab === "mentor" && (
-                <div className="space-y-3.5">
+                <div key="mentor" className="space-y-3.5 animate-maccalos-tab-in">
                   <div className="grid grid-cols-3 gap-2.5">
                     <div className="p-3.5 rounded-2xl bg-[#191C23]/80 border border-white/10">
                       <span className="text-[10px] text-slate-400 flex items-center gap-1">
@@ -188,7 +206,7 @@ export default function HeroSection() {
 
               {/* Tab 2: Ruang Belajar Mentee */}
               {activeTab === "mentee" && (
-                <div className="space-y-3.5">
+                <div key="mentee" className="space-y-3.5 animate-maccalos-tab-in">
                   <div className="p-4 rounded-2xl bg-[#191C23]/80 border border-white/10">
                     <div className="flex items-center justify-between text-xs mb-2">
                       <span className="font-bold text-slate-100 flex items-center gap-2">
@@ -230,7 +248,7 @@ export default function HeroSection() {
 
               {/* Tab 3: Jadwal & Laporan Progres */}
               {activeTab === "reports" && (
-                <div className="space-y-3.5">
+                <div key="reports" className="space-y-3.5 animate-maccalos-tab-in">
                   <div className="p-4 rounded-2xl bg-[#191C23]/80 border border-[#F4B840]/25 flex items-start gap-3">
                     <Calendar size={18} className="text-[#F4B840] shrink-0 mt-0.5" />
                     <div className="space-y-1">

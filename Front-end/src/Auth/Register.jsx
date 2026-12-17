@@ -188,7 +188,7 @@ export default function Register() {
             </div>
             <a
               href={pricingUrl}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] text-[11px] font-bold shadow-2xs transition shrink-0"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] text-[11px] font-bold shadow-2xs transition-all duration-400 hover:-translate-y-0.5 shrink-0"
             >
               <span>Ubah Paket</span>
               <ArrowUpRight size={12} />
@@ -201,7 +201,7 @@ export default function Register() {
           <button
             type="button"
             onClick={() => setSelectedRole("Mentor")}
-            className={`px-3 py-2 rounded-xl border text-left transition cursor-pointer flex items-center gap-2.5 ${
+            className={`px-3 py-2 rounded-xl border text-left transition-all duration-400 cursor-pointer flex items-center gap-2.5 ${
               selectedRole === "Mentor"
                 ? "bg-[#191C23] text-white border-[#191C23] shadow-xs"
                 : "bg-white text-slate-700 border-stone-200 hover:border-stone-300"
@@ -228,7 +228,7 @@ export default function Register() {
           <button
             type="button"
             onClick={() => setSelectedRole("Mentee")}
-            className={`px-3 py-2 rounded-xl border text-left transition cursor-pointer flex items-center gap-2.5 ${
+            className={`px-3 py-2 rounded-xl border text-left transition-all duration-400 cursor-pointer flex items-center gap-2.5 ${
               selectedRole === "Mentee"
                 ? "bg-[#191C23] text-white border-[#191C23] shadow-xs"
                 : "bg-white text-slate-700 border-stone-200 hover:border-stone-300"
@@ -445,7 +445,7 @@ export default function Register() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-2.5 px-4 rounded-xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-500 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
           >
             {isLoading ? (
               <>

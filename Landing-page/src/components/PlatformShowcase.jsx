@@ -19,6 +19,7 @@ import {
   WORKFLOW_STEPS,
   getRegisterUrl,
 } from "../data/maccalosData";
+import Reveal from "./Reveal";
 
 const FEATURE_ICONS = {
   workspace: LayoutDashboard,
@@ -49,7 +50,7 @@ export default function PlatformShowcase() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
         {/* 1. 6 PILAR FITUR UTAMA */}
         <div className="space-y-12">
-          <div className="max-w-2xl mx-auto text-center space-y-3">
+          <Reveal duration={950} className="max-w-2xl mx-auto text-center space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-[#b38867]/30 text-[#7B5E4A] text-xs font-bold">
               <Layers size={13} />
               <span>6 Pilar Fitur Utama</span>
@@ -60,50 +61,55 @@ export default function PlatformShowcase() {
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
               Tinggalkan cara lama yang tersebar di Google Drive, WhatsApp, dan spreadsheet. Berikan pengalaman belajar yang terstruktur dan eksklusif untuk setiap mentee Anda.
             </p>
-          </div>
+          </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Selector List */}
             <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
-              {PLATFORM_FEATURES.map((feat) => {
+              {PLATFORM_FEATURES.map((feat, idx) => {
                 const Icon = FEATURE_ICONS[feat.id] || Layers;
                 const isActive = feat.id === activeId;
                 return (
-                  <button
-                    key={feat.id}
-                    type="button"
-                    onClick={() => setActiveId(feat.id)}
-                    className={`text-left p-4 rounded-2xl border transition-all flex items-start gap-3.5 cursor-pointer ${
-                      isActive
-                        ? "bg-[#FAF8F5] border-[#191C23] shadow-sm"
-                        : "bg-white border-stone-200 hover:border-stone-300 hover:bg-stone-50"
-                    }`}
-                  >
-                    <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition ${
+                  <Reveal key={feat.id} delay={idx * 75} duration={850}>
+                    <button
+                      type="button"
+                      onClick={() => setActiveId(feat.id)}
+                      className={`w-full text-left p-4 rounded-2xl border transition-all duration-500 flex items-start gap-3.5 cursor-pointer ${
                         isActive
-                          ? "bg-[#191C23] text-[#F4B840]"
-                          : "bg-stone-100 text-stone-600"
+                          ? "bg-[#FAF8F5] border-[#191C23] shadow-sm translate-x-1"
+                          : "bg-white border-stone-200 hover:border-stone-300 hover:bg-stone-50"
                       }`}
                     >
-                      <Icon size={18} />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#7B5E4A]">
-                        {feat.badge}
-                      </span>
-                      <h3 className="text-sm font-extrabold text-stone-900 leading-snug">
-                        {feat.title}
-                      </h3>
-                    </div>
-                  </button>
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-500 ${
+                          isActive
+                            ? "bg-[#191C23] text-[#F4B840]"
+                            : "bg-stone-100 text-stone-600"
+                        }`}
+                      >
+                        <Icon size={18} />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#7B5E4A]">
+                          {feat.badge}
+                        </span>
+                        <h3 className="text-sm font-extrabold text-stone-900 leading-snug">
+                          {feat.title}
+                        </h3>
+                      </div>
+                    </button>
+                  </Reveal>
                 );
               })}
             </div>
 
             {/* Right Spotlight Detail */}
-            <div className="lg:col-span-7 rounded-3xl bg-[#191C23] text-white p-7 sm:p-9 border border-white/10 shadow-xl space-y-6 relative overflow-hidden">
-              <div className="absolute -bottom-20 -right-20 w-72 h-72 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none" />
+            <Reveal delay={180} duration={950} className="lg:col-span-7">
+              <div
+                key={activeFeature.id}
+                className="rounded-3xl bg-[#191C23] text-white p-7 sm:p-9 border border-white/10 shadow-xl space-y-6 relative overflow-hidden animate-maccalos-tab-in"
+              >
+                <div className="absolute -bottom-20 -right-20 w-72 h-72 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none animate-maccalos-glow-slow" />
 
               <div className="flex items-center justify-between gap-4 flex-wrap relative z-10">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -170,34 +176,35 @@ export default function PlatformShowcase() {
                   ))}
                 </div>
               </div>
-            </div>
+              </div>
+            </Reveal>
           </div>
         </div>
 
         {/* 2. SECTION 3 RUANG KERJA TERPISAH (ROLE ARCHITECTURE) */}
         <div className="space-y-8 pt-4 border-t border-stone-200/80">
-          <div className="max-w-2xl mx-auto text-center space-y-2.5">
+          <Reveal duration={900} className="max-w-2xl mx-auto text-center space-y-2.5">
             <h3 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
               3 Ruang Kerja Terpisah dalam Satu Akun
             </h3>
             <p className="text-sm text-stone-600">
               Setiap peran mendapatkan tampilan dan hak akses yang fokus pada kebutuhannya masing-masing:
             </p>
-          </div>
+          </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {ROLE_WORKSPACES.map((ws) => {
+            {ROLE_WORKSPACES.map((ws, idx) => {
               const Icon = ROLE_ICONS[ws.id] || LayoutDashboard;
               const isStudio = ws.id === "admin";
               return (
-                <div
-                  key={ws.id}
-                  className={`rounded-3xl p-6 border flex flex-col justify-between gap-5 transition ${
-                    isStudio
-                      ? "bg-[#191C23] text-white border-white/10 shadow-lg"
-                      : "bg-[#FAF8F5] text-stone-900 border-stone-200/90"
-                  }`}
-                >
+                <Reveal key={ws.id} delay={idx * 130} duration={950} className="flex">
+                  <div
+                    className={`w-full rounded-3xl p-6 border flex flex-col justify-between gap-5 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-xl ${
+                      isStudio
+                        ? "bg-[#191C23] text-white border-white/10 shadow-lg"
+                        : "bg-[#FAF8F5] text-stone-900 border-stone-200/90"
+                    }`}
+                  >
                   <div className="space-y-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <div
@@ -248,7 +255,8 @@ export default function PlatformShowcase() {
                       ))}
                     </ul>
                   </div>
-                </div>
+                  </div>
+                </Reveal>
               );
             })}
           </div>
@@ -256,30 +264,29 @@ export default function PlatformShowcase() {
 
         {/* 3. CARA KERJA (4 LANGKAH) */}
         <div className="pt-4 border-t border-stone-200/80">
-          <div className="text-center mb-8">
+          <Reveal duration={900} className="text-center mb-8">
             <h3 className="text-xl sm:text-2xl font-black text-stone-900">
               Cara Mulai Menggunakan Platform Maccalos
             </h3>
             <p className="text-xs sm:text-sm text-stone-500 mt-1">
               Alur ringkas dari daftar gratis hingga menerima mentee pertama Anda.
             </p>
-          </div>
+          </Reveal>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {WORKFLOW_STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="p-5 rounded-2xl bg-[#FAF8F5] border border-stone-200/80 hover:border-[#b38867]/40 transition space-y-2.5"
-              >
-                <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-stone-900 text-amber-300 font-black text-xs">
-                  {item.step}
-                </span>
-                <h4 className="font-extrabold text-stone-900 text-sm">
-                  {item.title}
-                </h4>
-                <p className="text-xs text-stone-600 leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
+            {WORKFLOW_STEPS.map((item, idx) => (
+              <Reveal key={item.step} delay={idx * 110} duration={900} className="flex">
+                <div className="w-full p-5 rounded-2xl bg-[#FAF8F5] border border-stone-200/80 hover:border-[#b38867]/50 hover:-translate-y-1 hover:shadow-md transition-all duration-500 space-y-2.5">
+                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-stone-900 text-amber-300 font-black text-xs">
+                    {item.step}
+                  </span>
+                  <h4 className="font-extrabold text-stone-900 text-sm">
+                    {item.title}
+                  </h4>
+                  <p className="text-xs text-stone-600 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>
