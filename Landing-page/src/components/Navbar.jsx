@@ -15,7 +15,7 @@ import { getLoginUrl, getRegisterUrl } from "../data/maccalosData";
 const NAV_ITEMS = [
   { id: "ekosistem", label: "Fitur Platform", href: "#ekosistem", icon: Layers },
   { id: "program", label: "Cocok Untuk", href: "#program", icon: Users },
-  { id: "harga", label: "Harga", href: "#harga", icon: Tag, badge: "Hemat 20%" },
+  { id: "harga", label: "Harga", href: "#harga", icon: Tag, badge: "Gratis 2 Bln" },
   { id: "faq", label: "FAQ", href: "#faq", icon: HelpCircle },
 ];
 
@@ -69,7 +69,7 @@ export default function Navbar() {
               className="truncate hover:text-white transition text-center"
             >
               <strong className="text-[#F4B840]">Promo Langganan Tahunan:</strong>{" "}
-              Hemat 20% (mulai Rp 40.000/bln) • 0% Potongan Komisi{" "}
+              Bayar 10 bulan untuk 12 bulan (Gratis 2 bulan • mulai Rp 500.000/thn) • 0% Potongan Komisi{" "}
               <span className="underline underline-offset-2 font-bold text-[#F4B840] ml-1 hidden sm:inline">
                 Lihat Paket →
               </span>

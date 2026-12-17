@@ -73,7 +73,7 @@ export default function FaqSection() {
                 Ingin melihat langsung tampilan dashboard belajarnya?
               </p>
               <p className="text-xs text-stone-500 mt-0.5">
-                Buat akun Starter (mulai Rp 40.000/bln) dan jelajahi portal Maccalos sekarang.
+                Buat akun Starter (Rp 50.000/bln atau Rp 500.000/tahun) dan jelajahi portal Maccalos sekarang.
               </p>
             </div>
             <a

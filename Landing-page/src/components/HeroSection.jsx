@@ -94,7 +94,7 @@ export default function HeroSection() {
             >
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-[#F4B840]" />
-                Mulai dari Rp 40.000/bln (tahunan)
+                Mulai Rp 50.000/bln atau Rp 500.000/thn
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-[#F4B840]" />

@@ -22,7 +22,7 @@ export default function Footer() {
               Siap Membimbing Mentee Lebih Terarah di Maccalos?
             </h3>
             <p className="text-sm text-slate-400">
-              Mulai dari paket Starter (Rp 50.000/bln atau Rp 40.000/bln tahunan), atau langsung pilih paket Pro &amp; Studio dengan 0% potongan komisi.
+              Mulai dari paket Starter (Rp 50.000/bln atau Rp 500.000/tahun — gratis 2 bulan), atau langsung pilih paket Pro &amp; Studio dengan 0% potongan komisi.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">

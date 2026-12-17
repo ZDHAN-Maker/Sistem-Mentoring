@@ -15,7 +15,8 @@ const PLAN_OPTIONS = [
     code: "pro",
     name: "Pro",
     monthly: "Rp 99.000",
-    yearly: "Rp 79.000",
+    yearly: "Rp 990.000",
+    yearlyEquiv: "Setara Rp 82.500/bln (Gratis 2 bulan)",
     highlights: [
       "Hingga 100 mentee aktif",
       "Unlimited kelas & program",
@@ -27,7 +28,8 @@ const PLAN_OPTIONS = [
     code: "studio",
     name: "Studio",
     monthly: "Rp 299.000",
-    yearly: "Rp 239.000",
+    yearly: "Rp 2.990.000",
+    yearlyEquiv: "Setara Rp 249.167/bln (Gratis 2 bulan)",
     highlights: [
       "Unlimited mentee aktif",
       "Hingga 10 akun mentor dalam 1 workspace",
@@ -173,7 +175,7 @@ export default function QuotaUpgradeModal() {
                     : "text-stone-600 hover:text-stone-900"
                 }`}
               >
-                Tahunan (Hemat 20%)
+                Tahunan (Gratis 2 Bln)
               </button>
               <button
                 type="button"
@@ -222,8 +224,15 @@ export default function QuotaUpgradeModal() {
                     </div>
                     <p className="text-xl font-black text-stone-900 mt-2">
                       {price}
-                      <span className="text-xs font-medium text-stone-500"> / bulan</span>
+                      <span className="text-xs font-medium text-stone-500">
+                        {billingCycle === "yearly" ? " / tahun" : " / bulan"}
+                      </span>
                     </p>
+                    {billingCycle === "yearly" && (
+                      <p className="text-[11px] font-semibold text-amber-700 mt-0.5">
+                        {plan.yearlyEquiv}
+                      </p>
+                    )}
                     <ul className="mt-3 space-y-1.5">
                       {plan.highlights.map((item) => (
                         <li

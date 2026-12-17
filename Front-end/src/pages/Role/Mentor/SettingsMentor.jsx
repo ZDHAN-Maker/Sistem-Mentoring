@@ -24,21 +24,24 @@ const WORKSPACE_PLANS = [
     code: "starter",
     name: "Starter",
     monthly: "Rp 50.000",
-    yearly: "Rp 40.000",
+    yearly: "Rp 500.000",
+    yearlyEquiv: "Setara Rp 41.667/bln • Gratis 2 bulan",
     summary: "Maks. 10 mentee aktif, maks. 2 kelas, 1 mentor.",
   },
   {
     code: "pro",
     name: "Pro",
     monthly: "Rp 99.000",
-    yearly: "Rp 79.000",
+    yearly: "Rp 990.000",
+    yearlyEquiv: "Setara Rp 82.500/bln • Gratis 2 bulan",
     summary: "Hingga 100 mentee, unlimited kelas, kalender 1-on-1 & export PDF/Excel.",
   },
   {
     code: "studio",
     name: "Studio",
     monthly: "Rp 299.000",
-    yearly: "Rp 239.000",
+    yearly: "Rp 2.990.000",
+    yearlyEquiv: "Setara Rp 249.167/bln • Gratis 2 bulan",
     summary: "Unlimited mentee & kelas, hingga 10 akun mentor, broadcast Web Push.",
   },
 ];
@@ -551,7 +554,7 @@ export default function SettingsMentor() {
                     billingCycle === "yearly" ? "bg-[#191C23] text-[#F4B840]" : "text-gray-600"
                   }`}
                 >
-                  Tahunan (-20%)
+                  Tahunan (Gratis 2 Bln)
                 </button>
                 <button
                   type="button"
@@ -612,8 +615,15 @@ export default function SettingsMentor() {
                       </div>
                       <p className="text-lg font-black text-gray-900 mt-1.5">
                         {price}
-                        <span className="text-xs font-normal text-gray-500">/bln</span>
+                        <span className="text-xs font-normal text-gray-500">
+                          {billingCycle === "yearly" ? " /tahun" : " /bln"}
+                        </span>
                       </p>
+                      {billingCycle === "yearly" && (
+                        <p className="text-[11px] font-semibold text-[#8a5d05] mt-0.5">
+                          {plan.yearlyEquiv}
+                        </p>
+                      )}
                       <p className="text-xs text-gray-600 mt-2">{plan.summary}</p>
                     </div>
                     <button

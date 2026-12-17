@@ -10,12 +10,12 @@ Dokumen ini merangkum model bisnis **Maccalos** (*Macca* [Bugis: cerdas/mahir] �
 
 Maccalos menggunakan model **3 Tier Berlangganan (`Starter`, `Pro`, `Studio`)** dengan dua siklus penagihan:
 - **Bulanan** (harga normal)
-- **Tahunan** (diskon **20%** dari harga bulanan — default di UI Landing Page)
+- **Tahunan** (**Bayar 10 bulan, pakai 12 bulan — Gratis 2 bulan**, dibayar sekaligus di muka — default di UI Landing Page)
 
 | Aspek | **Starter** (`starter`) | **Pro** (`pro`) — *Paling Populer* | **Studio** (`mentorship`) |
 | :--- | :---: | :---: | :---: |
 | **Harga Bulanan** | **Rp 50.000** / bulan | **Rp 99.000** / bulan | **Rp 299.000** / bulan |
-| **Harga Tahunan (-20%)** | **Rp 40.000** / bulan *(Rp 480.000/tahun)* | **Rp 79.000** / bulan *(Rp 948.000/tahun)* | **Rp 239.000** / bulan *(Rp 2.868.000/tahun)* |
+| **Harga Tahunan (Gratis 2 Bulan)** | **Rp 500.000** / tahun *(~Rp 41.667/bln, hemat Rp 100.000)* | **Rp 990.000** / tahun *(~Rp 82.500/bln, hemat Rp 198.000)* | **Rp 2.990.000** / tahun *(~Rp 249.167/bln, hemat Rp 598.000)* |
 | **Mentee Aktif** | Maks. 10 mentee | Hingga 100 mentee | Unlimited |
 | **Jumlah Kelas / Modul** | Maks. 2 kelas | Unlimited | Unlimited |
 | **Jumlah Akun Mentor** | 1 mentor | 1 mentor | Hingga 10 mentor |

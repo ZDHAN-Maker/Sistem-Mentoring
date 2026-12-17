@@ -26,16 +26,16 @@ function inferSubtitle(slug) {
   return "Untuk mentor, tutor & coach aktif yang ingin tampil profesional";
 }
 
-function getYearlyMonthlyEquivalent(numericPrice) {
-  if (numericPrice === 50000) return 40000;
-  if (numericPrice === 99000) return 79000;
-  if (numericPrice === 299000) return 239000;
-  return Math.round(numericPrice * 0.8);
+function getYearlyTotalPrice(numericPrice) {
+  if (numericPrice === 50000) return 500000;
+  if (numericPrice === 99000) return 990000;
+  if (numericPrice === 299000) return 2990000;
+  return numericPrice * 10;
 }
 
 export default function PricingSection() {
   const [plans, setPlans] = useState(FALLBACK_PLANS);
-  // Default UI Toggle: Tagihan Tahunan (Hemat 20%) sesuai blueprint
+  // Default UI Toggle: Tagihan Tahunan (Bayar 10 bulan = 12 bulan / Gratis 2 bulan)
   const [billingCycle, setBillingCycle] = useState("yearly");
 
   useEffect(() => {
@@ -71,11 +71,11 @@ export default function PricingSection() {
     };
   }, []);
 
-  const getActiveMonthlyPrice = (plan) => {
+  const getDisplayedPrice = (plan) => {
     const numeric = Number(plan.numeric_price || 0);
     if (numeric === 0) return 0;
     if (billingCycle === "yearly") {
-      return plan.yearly_monthly_price ?? getYearlyMonthlyEquivalent(numeric);
+      return plan.yearly_total_price ?? getYearlyTotalPrice(numeric);
     }
     return numeric;
   };
@@ -140,7 +140,7 @@ export default function PricingSection() {
             >
               <span>Tagihan Tahunan</span>
               <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">
-                Hemat 20%
+                Gratis 2 Bulan
               </span>
             </button>
           </div>
@@ -175,7 +175,10 @@ export default function PricingSection() {
             const slug = inferPlanSlug(plan, idx);
             const isPopular = Boolean(plan.is_popular);
             const baseNumeric = Number(plan.numeric_price || 0);
-            const activePrice = getActiveMonthlyPrice(plan);
+            const normalYearly = baseNumeric * 12;
+            const activePrice = getDisplayedPrice(plan);
+            const monthlyEquivalent = Math.round(activePrice / 12);
+            const yearlySavings = Math.max(0, normalYearly - activePrice);
             const registerHref = getRegisterUrl(slug, billingCycle);
             const featuresList = plan.features || [];
 
@@ -215,12 +218,8 @@ export default function PricingSection() {
                   <div className="pb-5 border-b border-current/10">
                     <div className="flex items-baseline gap-2 flex-wrap">
                       {baseNumeric > 0 && billingCycle === "yearly" && (
-                        <span
-                          className={`text-sm font-bold line-through ${
-                            isPopular ? "text-stone-400" : "text-stone-400"
-                          }`}
-                        >
-                          Rp {baseNumeric.toLocaleString("id-ID")}
+                        <span className="text-sm font-bold line-through text-stone-400">
+                          Rp {normalYearly.toLocaleString("id-ID")}
                         </span>
                       )}
                       <span className="text-3xl sm:text-4xl font-black tracking-tight">
@@ -231,19 +230,41 @@ export default function PricingSection() {
                           isPopular ? "text-stone-400" : "text-stone-500"
                         }`}
                       >
-                        {baseNumeric === 0 ? "/ selamanya" : "/ bulan"}
+                        {baseNumeric === 0
+                          ? "/ selamanya"
+                          : billingCycle === "yearly"
+                          ? "/ tahun"
+                          : "/ bulan"}
                       </span>
                     </div>
-                    {baseNumeric > 0 && billingCycle === "yearly" && (
-                      <p
-                        className={`text-[11px] mt-1.5 font-medium ${
-                          isPopular ? "text-amber-300" : "text-[#7B5E4A]"
-                        }`}
-                      >
-                        Bayar tahunan • Hemat Rp{" "}
-                        {((baseNumeric - activePrice) * 12).toLocaleString("id-ID")}{" "}
-                        / tahun
-                      </p>
+                    {baseNumeric > 0 && billingCycle === "yearly" ? (
+                      <div className="mt-1.5 space-y-0.5">
+                        <p
+                          className={`text-[11px] font-bold ${
+                            isPopular ? "text-amber-300" : "text-[#7B5E4A]"
+                          }`}
+                        >
+                          Bayar 10 bulan untuk 12 bulan &bull; Gratis 2 bulan (Hemat Rp{" "}
+                          {yearlySavings.toLocaleString("id-ID")})
+                        </p>
+                        <p
+                          className={`text-[11px] font-medium ${
+                            isPopular ? "text-stone-400" : "text-stone-500"
+                          }`}
+                        >
+                          Setara ~Rp {monthlyEquivalent.toLocaleString("id-ID")} / bulan
+                        </p>
+                      </div>
+                    ) : (
+                      baseNumeric > 0 && (
+                        <p
+                          className={`text-[11px] mt-1.5 font-medium ${
+                            isPopular ? "text-stone-400" : "text-stone-500"
+                          }`}
+                        >
+                          Atau Rp {getYearlyTotalPrice(baseNumeric).toLocaleString("id-ID")} / tahun (Gratis 2 bulan)
+                        </p>
+                      )
                     )}
                   </div>
 
@@ -322,12 +343,14 @@ export default function PricingSection() {
               <thead>
                 <tr className="border-b border-stone-200 bg-[#FAF8F5] text-xs uppercase tracking-wider text-stone-500">
                   <th className="py-4 px-5 font-extrabold">Fitur &amp; Kapasitas</th>
-                  <th className="py-4 px-4 text-center font-extrabold">Starter (Rp 50 rb/bln)</th>
+                  <th className="py-4 px-4 text-center font-extrabold">
+                    {billingCycle === "yearly" ? "Starter (Rp 500 rb/thn)" : "Starter (Rp 50 rb/bln)"}
+                  </th>
                   <th className="py-4 px-4 text-center font-extrabold text-[#7B5E4A]">
-                    Pro (Rp 99 rb/bln)
+                    {billingCycle === "yearly" ? "Pro (Rp 990 rb/thn)" : "Pro (Rp 99 rb/bln)"}
                   </th>
                   <th className="py-4 px-4 text-center font-extrabold text-stone-900">
-                    Studio (Rp 299 rb/bln)
+                    {billingCycle === "yearly" ? "Studio (Rp 2,99 jt/thn)" : "Studio (Rp 299 rb/bln)"}
                   </th>
                 </tr>
               </thead>

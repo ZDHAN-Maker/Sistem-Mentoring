@@ -157,7 +157,7 @@ erDiagram
         string code "starter, pro, studio"
         string name
         integer price_monthly "50000, 99000, 299000"
-        integer price_yearly "480000, 948000, 2868000"
+        integer price_yearly "500000, 990000, 2990000"
         jsonb entitlements "Kuota & feature flags fleksibel per produk"
         boolean is_active
         integer sort_order
@@ -261,7 +261,7 @@ sequenceDiagram
     Hub->>Hub: Buat record Tenant (external_tenant_id) + Invoice (unpaid)
     Hub->>PG: Buat Invoice / Snap Payment Link (QRIS / VA)
     PG-->>User: Halaman Pembayaran
-    User->>PG: Bayar Rp 948.000
+    User->>PG: Bayar Rp 990.000
     PG->>Hub: Payment Callback (PAID)
     Hub->>Hub: Tandai Invoice PAID & Subscription ACTIVE
     Hub->>App: POST /api/internal/tenants/provision (HMAC Signed)
