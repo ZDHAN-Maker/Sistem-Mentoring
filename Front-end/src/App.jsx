@@ -8,6 +8,7 @@ import DashboardMentor from './pages/Role/Mentor/DashboardMentor';
 import DashboardMentee from './pages/Role/Mentee/DashboardMentee';
 import ProtectedRoute from './components/PrivateRoute';
 import VerifyCertificate from './pages/VerifyCertificate';
+import QuotaUpgradeModal from './components/QuotaUpgradeModal';
 
 const AppContent = () => {
   const { isAuthenticated, role, loading } = useAuth();
@@ -99,6 +100,7 @@ const AppContent = () => {
 
 const App = () => (
   <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <QuotaUpgradeModal />
     <AppContent />
   </Router>
 );

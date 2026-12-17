@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\QuotaExceededException;
 use App\Models\Schedule;
 use App\Models\Pairing;
 use App\Events\ScheduleCreated;
@@ -12,6 +13,10 @@ use Illuminate\Auth\Access\AuthorizationException;
 
 class ScheduleService
 {
+    public function __construct(protected QuotaService $quotaService)
+    {
+    }
+
     /**
      * Mentor membuat jadwal baru
      */
@@ -23,6 +28,11 @@ class ScheduleService
 
         if (!$pairing) {
             throw new AuthorizationException('Sesi pairing tidak valid atau bukan milik Anda.');
+        }
+
+        $workspace = $this->quotaService->resolveWorkspaceForUser($mentor);
+        if ($workspace) {
+            $this->quotaService->assertHasFeature($workspace, 'schedule_1on1', 'Kalender Sesi 1-on-1');
         }
 
         $schedule = Schedule::create($data);

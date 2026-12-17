@@ -13,6 +13,7 @@ import ReviewReportsAndFeedback from "./Review Reports & Feedback";
 import UploadMaterials from "./UploadMaterials";
 import AnnouncementsMentor from "./AnnouncementsMentor";
 import SettingsMentor from "./SettingsMentor";
+import MentorClasses from "./MentorClasses";
 import MentorChat from "./MentorChat";
 
 const DashboardMentor = () => {
@@ -31,6 +32,7 @@ const DashboardMentor = () => {
           <Routes>
             <Route path="/" element={<DashboardHome />} />
             <Route path="/mentees" element={<ListOfMentees />} />
+            <Route path="/classes" element={<MentorClasses />} />
             <Route path="/tasks" element={<GiveTask />} />
             <Route path="/schedules" element={<MentoringSchedule />} />
             <Route path="/reports" element={<ReviewReportsAndFeedback />} />

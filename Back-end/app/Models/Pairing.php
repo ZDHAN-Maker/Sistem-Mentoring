@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Pairing extends Model
 {
     protected $fillable = [
+        'workspace_id',
+        'class_id',
         'mentor_id', 
         'mentee_id', 
         'subscription_plan_id', 
@@ -31,6 +33,16 @@ class Pairing extends Model
         'duration_months' => 'integer',
         'certificate_eligible' => 'boolean',
     ];
+
+    public function workspace(): BelongsTo
+    {
+        return $this->belongsTo(Workspace::class);
+    }
+
+    public function mentoringClass(): BelongsTo
+    {
+        return $this->belongsTo(MentoringClass::class, 'class_id');
+    }
 
     public function subscriptionPlan(): BelongsTo
     {

@@ -77,6 +77,14 @@ api.interceptors.response.use(
       localStorage.removeItem("auth_token");
     }
 
+    if (status === 403 && error.response?.data?.code === "QUOTA_EXCEEDED") {
+      window.dispatchEvent(
+        new CustomEvent("maccalos:quota-exceeded", {
+          detail: error.response.data,
+        })
+      );
+    }
+
     if (status === 419 && !error.config?._retriedCsrf) {
       error.config._retriedCsrf = true;
       try {

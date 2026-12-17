@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\QuotaExceededException;
 use App\Http\Requests\StorePairingRequest;
 use App\Services\PairingService;
 use App\Models\Pairing;
@@ -54,6 +55,8 @@ class PairingController extends Controller
                 'data' => $pairing->load(['mentor:id,name', 'mentee:id,name'])
             ], 201);
 
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -77,6 +80,8 @@ class PairingController extends Controller
                 'data' => $completedPairing
             ], 200);
 
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -106,6 +111,8 @@ class PairingController extends Controller
                 'data'    => $extendedPairing->load(['mentor:id,name,email,phone', 'mentee:id,name,email,phone', 'subscriptionPlan'])
             ], 200);
 
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',

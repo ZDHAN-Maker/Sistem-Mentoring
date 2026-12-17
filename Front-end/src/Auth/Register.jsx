@@ -23,16 +23,21 @@ import {
   CreditCard,
   GraduationCap,
   Briefcase,
+  KeyRound,
 } from 'lucide-react';
 
 export default function Register() {
   const [searchParams] = useSearchParams();
   const planParam = (searchParams.get('plan') || '').toLowerCase();
   const billingParam = (searchParams.get('billing') || 'yearly').toLowerCase();
+  const inviteCodeParam = (searchParams.get('code') || '').trim().toUpperCase();
   const selectedPlan = PLAN_META[planParam] || null;
 
   // Jika datang dari Landing Page memilih paket langganan, default role adalah Mentor
-  const [selectedRole, setSelectedRole] = useState(selectedPlan ? 'Mentor' : 'Mentee');
+  const [selectedRole, setSelectedRole] = useState(
+    inviteCodeParam ? 'Mentee' : selectedPlan ? 'Mentor' : 'Mentee'
+  );
+  const [inviteCode, setInviteCode] = useState(inviteCodeParam);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -76,17 +81,23 @@ export default function Register() {
     try {
       await getCsrfCookie();
 
-      await api.post(
-        '/register',
-        {
-          name: name.trim(),
-          email: email.trim(),
-          password,
-          password_confirmation: passwordConfirmation,
-          role: selectedRole, // 'Mentor' atau 'Mentee' (case-sensitive sesuai backend)
-        },
-        { withCredentials: true }
-      );
+      const payload = {
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        password_confirmation: passwordConfirmation,
+        role: selectedRole, // 'Mentor' atau 'Mentee' (case-sensitive sesuai backend)
+      };
+
+      if (selectedRole === 'Mentor') {
+        const rawPlan = selectedPlan ? selectedPlan.key : 'starter';
+        payload.plan_code = rawPlan === 'mentorship' ? 'studio' : rawPlan;
+        payload.billing_cycle = billingParam === 'monthly' ? 'monthly' : 'yearly';
+      } else if (inviteCode.trim()) {
+        payload.invite_code = inviteCode.trim().toUpperCase();
+      }
+
+      await api.post('/register', payload, { withCredentials: true });
 
       if (selectedPlan && selectedRole === 'Mentor') {
         localStorage.setItem('pending_subscription_plan', selectedPlan.key);
@@ -461,6 +472,27 @@ export default function Register() {
                   </div>
                 </div>
               </div>
+
+              {selectedRole === 'Mentee' && (
+                <div className="space-y-1">
+                  <label htmlFor="reg-invite-code" className="block text-xs font-semibold text-slate-700">
+                    Kode Undangan Kelas{' '}
+                    <span className="text-slate-400 font-normal">(Opsional, jika diberikan Mentor)</span>
+                  </label>
+                  <div className="relative">
+                    <KeyRound size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                    <input
+                      id="reg-invite-code"
+                      type="text"
+                      value={inviteCode}
+                      onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+                      placeholder="Contoh: MCLS-AB12CD"
+                      disabled={isLoading}
+                      className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 uppercase tracking-wider focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 font-semibold transition disabled:bg-slate-50"
+                    />
+                  </div>
+                </div>
+              )}
 
               <div className="flex items-start pt-1">
                 <input

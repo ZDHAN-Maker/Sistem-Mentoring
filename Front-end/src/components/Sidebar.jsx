@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import {
@@ -17,13 +17,21 @@ import {
   Sparkles,
   ChevronRight,
   Settings,
-  MessageSquare
+  MessageSquare,
+  KeyRound,
+  Menu,
+  X
 } from "lucide-react";
 
 export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { role, user, logout } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
 
   const handleLogout = async () => {
     await logout();
@@ -73,6 +81,7 @@ export default function Sidebar() {
         section: "Utama",
         items: [
           { name: "Dashboard", path: "/mentor-dashboard", icon: LayoutDashboard },
+          { name: "Kelas & Undangan", path: "/mentor-dashboard/classes", icon: KeyRound },
           { name: "Daftar Mentee", path: "/mentor-dashboard/mentees", icon: Users },
         ],
       },
@@ -157,10 +166,38 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-68 bg-white border-r border-gray-200 flex flex-col justify-between h-screen sticky top-0 z-20 select-none shadow-xs">
-      {/* Top Header / Logo Section */}
-      <div>
-        <div className="p-6 border-b border-gray-100 flex items-center gap-3.5 group cursor-pointer" onClick={() => navigate(`/${role}-dashboard`)}>
+    <>
+      {/* Mobile Drawer Trigger */}
+      <button
+        type="button"
+        onClick={() => setMobileOpen(true)}
+        aria-label="Buka menu navigasi"
+        className="lg:hidden fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#191C23] text-[#F4B840] shadow-lg border border-white/10 text-xs font-bold"
+      >
+        <Menu size={16} />
+        <span>Menu</span>
+      </button>
+
+      {/* Mobile Backdrop */}
+      {mobileOpen && (
+        <div
+          onClick={() => setMobileOpen(false)}
+          className="lg:hidden fixed inset-0 bg-black/45 backdrop-blur-xs z-40"
+        />
+      )}
+
+      <aside
+        className={`w-68 bg-white border-r border-gray-200 flex flex-col justify-between h-screen fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:z-20 select-none shadow-xs transform transition-transform duration-200 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        }`}
+      >
+        {/* Top Header / Logo Section */}
+        <div>
+          <div className="p-6 border-b border-gray-100 flex items-center justify-between gap-2">
+            <div
+              className="flex items-center gap-3.5 group cursor-pointer min-w-0"
+              onClick={() => navigate(`/${role}-dashboard`)}
+            >
           <img
             src="/assets/maccalos-logo.svg"
             alt="Maccalos"
@@ -175,7 +212,16 @@ export default function Sidebar() {
               <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                 {getRoleDisplayName(role)}
               </span>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Tutup menu navigasi"
+              className="lg:hidden p-1.5 text-gray-400 hover:text-gray-700 rounded-lg"
+            >
+              <X size={18} />
+            </button>
           </div>
         </div>
 
@@ -261,6 +307,7 @@ export default function Sidebar() {
           </button>
         </div>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }

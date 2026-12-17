@@ -92,6 +92,16 @@ class User extends Authenticatable
         return $this->hasMany(MaterialProgress::class, 'mentee_id');
     }
 
+    public function ownedWorkspaces(): HasMany
+    {
+        return $this->hasMany(Workspace::class, 'owner_id');
+    }
+
+    public function workspaceMemberships(): HasMany
+    {
+        return $this->hasMany(WorkspaceMember::class, 'user_id');
+    }
+
     public function hasrole(string $role): bool
     {
         return $this->roles()->where('name', $role)->exists();

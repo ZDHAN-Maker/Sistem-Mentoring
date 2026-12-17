@@ -15,7 +15,8 @@ import {
   Video,
   ExternalLink,
   RefreshCw,
-  Bell
+  Bell,
+  KeyRound
 } from "lucide-react";
 
 export default function DashboardHome() {
@@ -25,6 +26,30 @@ export default function DashboardHome() {
   const [schedules, setSchedules] = useState([]);
   const [mentorData, setMentorData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [inviteCode, setInviteCode] = useState("");
+  const [joiningClass, setJoiningClass] = useState(false);
+  const [joinError, setJoinError] = useState("");
+
+  const handleJoinByCode = async (e) => {
+    e.preventDefault();
+    if (!inviteCode.trim()) return;
+    setJoiningClass(true);
+    setJoinError("");
+    try {
+      await api.post("/classes/join", {
+        invite_code: inviteCode.trim().toUpperCase(),
+      });
+      setInviteCode("");
+      await fetchDashboard();
+    } catch (err) {
+      setJoinError(
+        err.response?.data?.message ||
+          "Kode undangan tidak ditemukan atau kuota kelas penuh."
+      );
+    } finally {
+      setJoiningClass(false);
+    }
+  };
 
   const fetchDashboard = async () => {
     setLoading(true);
@@ -227,14 +252,36 @@ export default function DashboardHome() {
               </Link>
             </div>
           ) : (
-            <div className="text-center py-8">
-              <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto text-gray-400 mb-3">
-                <UserCheck size={24} />
+            <div className="text-center py-6 space-y-3">
+              <div className="w-12 h-12 rounded-full bg-amber-50 flex items-center justify-center mx-auto text-[#b38867]">
+                <KeyRound size={22} />
               </div>
-              <p className="text-sm font-semibold text-gray-700">Belum Ada Mentor</p>
-              <p className="text-xs text-gray-400 mt-1">
-                Admin sedang memproses pasangan mentor terbaik untuk Anda.
-              </p>
+              <div>
+                <p className="text-sm font-semibold text-gray-700">Belum Ada Mentor</p>
+                <p className="text-xs text-gray-400 mt-1">
+                  Masukkan kode undangan kelas dari mentor Anda untuk langsung bergabung.
+                </p>
+              </div>
+              <form onSubmit={handleJoinByCode} className="space-y-2 pt-1">
+                <input
+                  type="text"
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+                  placeholder="Kode: MCLS-XXXX"
+                  disabled={joiningClass}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs font-bold uppercase tracking-wider text-center focus:ring-2 focus:ring-[#F4B840] focus:outline-none"
+                />
+                {joinError && (
+                  <p className="text-[11px] text-red-600 font-medium">{joinError}</p>
+                )}
+                <button
+                  type="submit"
+                  disabled={joiningClass || !inviteCode.trim()}
+                  className="w-full py-2 bg-[#191C23] hover:bg-black text-[#F4B840] text-xs font-bold rounded-xl transition disabled:opacity-50"
+                >
+                  {joiningClass ? "Memproses..." : "Gabung Kelas"}
+                </button>
+              </form>
             </div>
           )}
         </div>

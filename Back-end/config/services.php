@@ -41,4 +41,8 @@ return [
         'subject'     => env('VAPID_SUBJECT', 'mailto:support@maccalos.com'),
     ],
 
+    'parent_saas' => [
+        'webhook_secret' => env('PARENT_SAAS_WEBHOOK_SECRET', ''),
+    ],
+
 ];

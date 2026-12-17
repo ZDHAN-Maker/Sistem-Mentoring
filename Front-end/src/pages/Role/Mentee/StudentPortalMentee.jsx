@@ -182,38 +182,64 @@ export default function StudentPortalMentee() {
           )}
         </div>
 
-        {/* Subscription Plan Card */}
+        {/* Subscription / Class Membership Card */}
         <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-gray-800 text-base flex items-center gap-2">
               <CreditCard size={18} className="text-indigo-600" />
-              Paket Langganan Mentoring
+              Status Keanggotaan Kelas
             </h3>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-              Active Member
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                mentorData?.mentor
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  : "bg-amber-50 text-amber-700 border-amber-200"
+              }`}
+            >
+              {mentorData?.mentor
+                ? mentorData.status === "active"
+                  ? "Aktif di Kelas"
+                  : mentorData.status || "Terdaftar"
+                : "Belum Gabung Kelas"}
             </span>
           </div>
+          {mentorData?.mentor ? (
+            <p className="text-xs text-gray-600 leading-relaxed">
+              Anda terhubung pada{" "}
+              <strong className="text-gray-900">
+                {mentorData.mentoring_class?.title || "Kelas Mentoring Privat"}
+              </strong>{" "}
+              bersama mentor{" "}
+              <strong className="text-gray-900">{mentorData.mentor.name}</strong>.
+            </p>
+          ) : (
+            <p className="text-xs text-gray-600 leading-relaxed">
+              Anda belum bergabung ke kelas mentor mana pun. Gunakan kode undangan dari mentor Anda di halaman Mentor Saya.
+            </p>
+          )}
+          <div className="pt-1">
+            <Link
+              to="/mentee-dashboard/mentor"
+              className="text-xs font-bold text-[#9a6f4d] hover:underline"
+            >
+              {mentorData?.mentor ? "Lihat Detail Mentor &rarr;" : "Masukkan Kode Undangan Kelas &rarr;"}
+            </Link>
+          </div>
 
-          <p className="text-xs text-gray-600 leading-relaxed">
-            Akses tak terbatas ke seluruh materi pembelajaran, review tugas langsung dari praktisi industri, dan sesi konsultasi intensif 1-on-1.
-          </p>
-
-          <div className="p-3.5 bg-indigo-50/50 rounded-xl border border-indigo-100/70 text-xs space-y-1">
-            <span className="font-semibold text-indigo-900">Perlu sesi mentoring tambahan atau ganti mentor?</span>
-            <p className="text-indigo-700 text-[11px]">
-              Tingkatkan paket langganan Anda untuk mendapatkan kuota sesi lebih banyak dan fleksibilitas jadwal.
+          <div className="p-3.5 bg-stone-50 rounded-xl border border-stone-200/80 text-xs space-y-1">
+            <span className="font-semibold text-gray-800">Butuh jadwal konsultasi atau pindah kelas?</span>
+            <p className="text-gray-500 text-[11px]">
+              Hubungi mentor pembimbing Anda lewat chat atau masukkan kode undangan kelas baru di menu Mentor Saya.
             </p>
           </div>
 
-          <div className="pt-2 flex gap-2">
-            <a
-              href={`${import.meta.env.VITE_LANDING_URL || "http://localhost:5174"}#harga`}
-              target="_blank"
-              rel="noreferrer"
+          <div className="pt-1 flex gap-2">
+            <Link
+              to="/mentee-dashboard/mentor"
               className="w-full text-center py-2.5 text-xs font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl shadow-xs transition"
             >
-              Lihat Pilihan Paket Langganan
-            </a>
+              {mentorData?.mentor ? "Kelola Bimbingan & Mentor" : "Gabung dengan Kode Undangan"}
+            </Link>
           </div>
         </div>
       </div>

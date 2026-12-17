@@ -11,13 +11,40 @@ import {
   RefreshCw, 
   AlertCircle,
   Clock,
-  Sparkles
+  Sparkles,
+  KeyRound
 } from "lucide-react";
 
 export default function MyMentor() {
   const [pairing, setPairing] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
+  const [joining, setJoining] = useState(false);
+  const [joinSuccess, setJoinSuccess] = useState("");
+
+  const handleJoinClass = async (e) => {
+    e.preventDefault();
+    if (!inviteCode.trim()) return;
+    setJoining(true);
+    setError("");
+    setJoinSuccess("");
+    try {
+      const res = await api.post("/classes/join", {
+        invite_code: inviteCode.trim().toUpperCase(),
+      });
+      setJoinSuccess(res.data?.message || "Berhasil bergabung ke kelas mentoring.");
+      setInviteCode("");
+      await fetchMentor();
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Kode undangan tidak valid atau kuota kelas sudah penuh."
+      );
+    } finally {
+      setJoining(false);
+    }
+  };
 
   const fetchMentor = async () => {
     setLoading(true);
@@ -75,15 +102,49 @@ export default function MyMentor() {
         </div>
       )}
 
+      {joinSuccess && (
+        <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl flex items-center gap-3">
+          <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
+          <span className="text-sm font-medium">{joinSuccess}</span>
+        </div>
+      )}
+
       {!mentor ? (
-        <div className="text-center py-20 bg-white rounded-2xl border border-dashed border-gray-300 p-8">
-          <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-4 text-[#b38867]">
-            <UserCheck className="w-8 h-8 opacity-60" />
+        <div className="text-center py-14 bg-white rounded-2xl border border-dashed border-gray-300 p-8 space-y-5">
+          <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto text-[#b38867]">
+            <UserCheck className="w-8 h-8 opacity-75" />
           </div>
-          <h3 className="text-lg font-bold text-gray-800">Belum Memiliki Mentor</h3>
-          <p className="text-gray-500 text-sm mt-2 max-w-md mx-auto">
-            Anda belum dipasangkan dengan mentor. Admin sistem akan segera memasangkan Anda dengan mentor yang sesuai dengan program belajar yang Anda pilih.
-          </p>
+          <div>
+            <h3 className="text-lg font-bold text-gray-800">Belum Terhubung dengan Mentor</h3>
+            <p className="text-gray-500 text-sm mt-2 max-w-md mx-auto">
+              Masukkan <strong>Kode Undangan Kelas</strong> dari mentor Anda untuk langsung bergabung ke kelas mentoring.
+            </p>
+          </div>
+
+          <form
+            onSubmit={handleJoinClass}
+            className="max-w-sm mx-auto flex flex-col sm:flex-row gap-2.5 pt-1"
+          >
+            <div className="relative flex-1">
+              <KeyRound size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                value={inviteCode}
+                onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+                placeholder="Contoh: MCLS-AB12CD"
+                required
+                disabled={joining}
+                className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider focus:ring-2 focus:ring-[#F4B840] focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={joining || !inviteCode.trim()}
+              className="px-5 py-2.5 bg-[#191C23] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-bold rounded-xl transition disabled:opacity-50"
+            >
+              {joining ? "Memproses..." : "Gabung Kelas"}
+            </button>
+          </form>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

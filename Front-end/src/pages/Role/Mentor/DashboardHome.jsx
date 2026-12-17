@@ -39,6 +39,7 @@ const DashboardHome = () => {
   const [schedules, setSchedules] = useState([]);
   const [mentees, setMentees] = useState([]);
   const [submissions, setSubmissions] = useState([]);
+  const [workspaceData, setWorkspaceData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [copiedPhone, setCopiedPhone] = useState(null);
   const [selectedMentee, setSelectedMentee] = useState(null);
@@ -46,17 +47,19 @@ const DashboardHome = () => {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [dashRes, schRes, menteeRes, subRes] = await Promise.all([
+      const [dashRes, schRes, menteeRes, subRes, wsRes] = await Promise.all([
         api.get("/dashboard"),
         api.get("/schedules"),
         api.get("/my-mentees"),
-        api.get("/submissions?per_page=6").catch(() => ({ data: { data: [] } }))
+        api.get("/submissions?per_page=6").catch(() => ({ data: { data: [] } })),
+        api.get("/workspace/me").catch(() => ({ data: { data: null } }))
       ]);
 
       setStats(dashRes.data?.cards || {});
       setSchedules(schRes.data?.data || schRes.data || []);
       setMentees(menteeRes.data?.data || menteeRes.data || []);
       setSubmissions(subRes.data?.data || []);
+      setWorkspaceData(wsRes.data?.data || null);
     } catch (err) {
       console.error("Gagal mengambil data dashboard mentor:", err);
     } finally {
@@ -66,6 +69,9 @@ const DashboardHome = () => {
 
   useEffect(() => {
     fetchDashboardData();
+    const onWorkspaceUpdated = () => fetchDashboardData();
+    window.addEventListener("maccalos:workspace-updated", onWorkspaceUpdated);
+    return () => window.removeEventListener("maccalos:workspace-updated", onWorkspaceUpdated);
   }, []);
 
   // Format nomor WA
@@ -260,6 +266,85 @@ const DashboardHome = () => {
             <Award size={14} />
             <span>Review Tugas Sekarang</span>
           </Link>
+        </div>
+      )}
+
+      {/* Kuota Paket Workspace */}
+      {workspaceData && (
+        <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="px-3 py-1 rounded-xl bg-[#191C23] text-[#F4B840] text-xs font-extrabold uppercase tracking-wider">
+                Paket {workspaceData.subscription?.plan_title || "Starter"}
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-gray-900">
+                  {workspaceData.workspace?.name || "Workspace Mentoring"}
+                </h3>
+                <p className="text-[11px] text-gray-500">
+                  Siklus {workspaceData.subscription?.billing_cycle === "yearly" ? "Tahunan" : "Bulanan"} &bull; 0% Komisi Platform
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Link
+                to="/mentor-dashboard/classes"
+                className="px-3 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-semibold text-gray-700"
+              >
+                Kelola Kelas &amp; Kode
+              </Link>
+              <Link
+                to="/mentor-dashboard/settings?tab=workspace"
+                className="px-3 py-1.5 rounded-xl bg-[#191C23] hover:bg-black text-[#F4B840] text-xs font-bold"
+              >
+                Upgrade / Paket
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+            {[
+              {
+                label: "Mentee Aktif",
+                used: workspaceData.usage?.mentees ?? 0,
+                limit: workspaceData.limits?.max_mentees,
+              },
+              {
+                label: "Kelas Mentoring",
+                used: workspaceData.usage?.classes ?? 0,
+                limit: workspaceData.limits?.max_classes,
+              },
+              {
+                label: "Akun Mentor",
+                used: workspaceData.usage?.mentors ?? 1,
+                limit: workspaceData.limits?.max_mentors,
+              },
+            ].map((item) => {
+              const pct = item.limit ? Math.min(100, Math.round((item.used / item.limit) * 100)) : 0;
+              return (
+                <div key={item.label} className="bg-stone-50 rounded-xl p-3 border border-stone-200/80">
+                  <div className="flex items-center justify-between text-xs mb-1.5">
+                    <span className="font-semibold text-gray-600">{item.label}</span>
+                    <span className="font-extrabold text-gray-900">
+                      {item.used} / {item.limit ?? "Unlimited"}
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        item.limit && pct >= 100
+                          ? "bg-red-500"
+                          : item.limit && pct >= 80
+                          ? "bg-amber-500"
+                          : "bg-emerald-500"
+                      }`}
+                      style={{ width: item.limit ? `${pct}%` : "25%" }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 

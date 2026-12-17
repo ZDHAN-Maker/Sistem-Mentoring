@@ -21,12 +21,17 @@ use App\Http\Controllers\SubscriptionPlanController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\PushSubscriptionController;
+use App\Http\Controllers\WorkspaceController;
+use App\Http\Controllers\MentoringClassController;
+use App\Http\Controllers\SystemSettingController;
+use App\Http\Controllers\InternalWebhookController;
 
 // ✅ Route tanpa middleware dulu (untuk login/register/publik)
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::get('/subscription-plans', [SubscriptionPlanController::class, 'index']);
 Route::get('/public/verify-certificate/{code}', [CertificateController::class, 'verify'])->middleware('throttle:30,1');
+Route::post('/internal/webhooks/subscription', [InternalWebhookController::class, 'handleSubscription']);
 
 // ✅ Route yang memerlukan autentikasi
 Route::middleware('auth:sanctum')->group(function () {
@@ -78,6 +83,25 @@ Route::middleware(['auth:sanctum', 'role:Admin'])->group(function () {
 
     // Siaran Pengumuman oleh Admin
     Route::post('/notifications/broadcast', [NotificationController::class, 'broadcast']);
+
+    // Pengaturan Sistem (Admin)
+    Route::get('/admin/settings', [SystemSettingController::class, 'index']);
+    Route::put('/admin/settings', [SystemSettingController::class, 'update']);
+});
+
+// ==========================================
+// SAAS WORKSPACE, KUOTA PAKET & KELAS MENTORING
+// ==========================================
+Route::middleware(['auth:sanctum'])->group(function () {
+    Route::get('/workspace/me', [WorkspaceController::class, 'me']);
+    Route::post('/workspace/subscription', [WorkspaceController::class, 'updateSubscription']);
+    Route::post('/workspace/mentors', [WorkspaceController::class, 'addMentor'])->middleware('role:Mentor,Admin');
+
+    Route::get('/classes', [MentoringClassController::class, 'index']);
+    Route::post('/classes', [MentoringClassController::class, 'store'])->middleware('role:Mentor,Admin');
+    Route::put('/classes/{mentoringClass}', [MentoringClassController::class, 'update'])->middleware('role:Mentor,Admin');
+    Route::post('/classes/{mentoringClass}/regenerate-code', [MentoringClassController::class, 'regenerateCode'])->middleware('role:Mentor,Admin');
+    Route::post('/classes/join', [MentoringClassController::class, 'joinByCode'])->middleware('role:Mentee');
 });
 
 Route::middleware(['auth:sanctum'])->group(function () {

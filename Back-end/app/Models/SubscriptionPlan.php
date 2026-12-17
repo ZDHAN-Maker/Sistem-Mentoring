@@ -10,12 +10,17 @@ class SubscriptionPlan extends Model
     use HasFactory;
 
     protected $fillable = [
+        'code',
         'title',
         'price',
         'numeric_price',
+        'max_mentees',
+        'max_mentors',
+        'max_classes',
         'period',
         'icon',
         'features',
+        'feature_flags',
         'button_text',
         'button_style',
         'card_style',
@@ -25,10 +30,14 @@ class SubscriptionPlan extends Model
     ];
 
     protected $casts = [
-        'features'   => 'array',
-        'is_popular' => 'boolean',
-        'is_active'  => 'boolean',
+        'features'      => 'array',
+        'feature_flags' => 'array',
+        'is_popular'    => 'boolean',
+        'is_active'     => 'boolean',
         'numeric_price' => 'integer',
-        'sort_order' => 'integer',
+        'max_mentees'   => 'integer',
+        'max_mentors'   => 'integer',
+        'max_classes'   => 'integer',
+        'sort_order'    => 'integer',
     ];
 }

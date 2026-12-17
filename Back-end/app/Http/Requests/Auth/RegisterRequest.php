@@ -15,10 +15,14 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'confirmed', Password::defaults()],
-            'role' => ['required', 'string', 'in:Mentor,Mentee'],
+            'name'           => ['required', 'string', 'max:255'],
+            'email'          => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'password'       => ['required', 'confirmed', Password::defaults()],
+            'role'           => ['required', 'string', 'in:Mentor,Mentee'],
+            'plan_code'      => ['nullable', 'string', 'in:starter,pro,studio,mentorship'],
+            'billing_cycle'  => ['nullable', 'string', 'in:monthly,yearly'],
+            'workspace_name' => ['nullable', 'string', 'max:150'],
+            'invite_code'    => ['nullable', 'string', 'max:32'],
         ];
     }
 }

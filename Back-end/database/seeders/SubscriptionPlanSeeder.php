@@ -11,9 +11,13 @@ class SubscriptionPlanSeeder extends Seeder
     {
         $plans = [
             [
+                'code' => 'starter',
                 'title' => 'Starter',
                 'price' => 'Rp 50.000 / bulan',
                 'numeric_price' => 50000,
+                'max_mentees' => 10,
+                'max_mentors' => 1,
+                'max_classes' => 2,
                 'period' => 'bulan',
                 'icon' => '📦',
                 'features' => [
@@ -23,6 +27,13 @@ class SubscriptionPlanSeeder extends Seeder
                     ['text' => 'Sistem penugasan proyek, skor & review feedback', 'available' => true],
                     ['text' => 'Chat diskusi dasar di dalam kelas', 'available' => true],
                 ],
+                'feature_flags' => [
+                    'schedule_1on1'  => false,
+                    'export_reports' => false,
+                    'broadcast_push' => false,
+                    'admin_panel'    => false,
+                    'custom_profile' => false,
+                ],
                 'button_text' => 'Pilih Paket Starter',
                 'button_style' => 'bg-stone-800 hover:bg-stone-900',
                 'card_style' => 'bg-white border border-stone-200',
@@ -31,9 +42,13 @@ class SubscriptionPlanSeeder extends Seeder
                 'sort_order' => 1,
             ],
             [
+                'code' => 'pro',
                 'title' => 'Pro',
                 'price' => 'Rp 99.000 / bulan',
                 'numeric_price' => 99000,
+                'max_mentees' => 100,
+                'max_mentors' => 1,
+                'max_classes' => null,
                 'period' => 'bulan',
                 'icon' => '👑',
                 'features' => [
@@ -44,6 +59,13 @@ class SubscriptionPlanSeeder extends Seeder
                     ['text' => 'Notifikasi Web Push otomatis untuk jadwal & tugas', 'available' => true],
                     ['text' => '0% Potongan Komisi dari biaya mentoring Anda', 'available' => true],
                 ],
+                'feature_flags' => [
+                    'schedule_1on1'  => true,
+                    'export_reports' => true,
+                    'broadcast_push' => false,
+                    'admin_panel'    => false,
+                    'custom_profile' => true,
+                ],
                 'button_text' => 'Pilih Paket Pro',
                 'button_style' => 'bg-[#b38867] hover:bg-[#9c7253]',
                 'card_style' => 'bg-white border-2 border-[#b38867] shadow-xl',
@@ -52,9 +74,13 @@ class SubscriptionPlanSeeder extends Seeder
                 'sort_order' => 2,
             ],
             [
+                'code' => 'studio',
                 'title' => 'Studio',
                 'price' => 'Rp 299.000 / bulan',
                 'numeric_price' => 299000,
+                'max_mentees' => null,
+                'max_mentors' => 10,
+                'max_classes' => null,
                 'period' => 'bulan',
                 'icon' => '💎',
                 'features' => [
@@ -64,6 +90,13 @@ class SubscriptionPlanSeeder extends Seeder
                     ['text' => 'Broadcast Pengumuman & notifikasi Web Push ke peserta', 'available' => true],
                     ['text' => 'Export Rekap Nilai Massal dalam satu klik', 'available' => true],
                     ['text' => 'Prioritas bantuan teknis & sesi onboarding', 'available' => true],
+                ],
+                'feature_flags' => [
+                    'schedule_1on1'  => true,
+                    'export_reports' => true,
+                    'broadcast_push' => true,
+                    'admin_panel'    => true,
+                    'custom_profile' => true,
                 ],
                 'button_text' => 'Pilih Paket Studio',
                 'button_style' => 'bg-stone-900 hover:bg-black',

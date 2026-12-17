@@ -48,6 +48,7 @@ export default function SettingsMentee() {
     on_schedule_reminder: true,
   });
 
+  const [mentorData, setMentorData] = useState(null);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
@@ -61,6 +62,10 @@ export default function SettingsMentee() {
         bio: user.bio || "",
       }));
     }
+    api
+      .get("/my-mentor")
+      .then((res) => setMentorData(res.data?.data || null))
+      .catch(() => setMentorData(null));
   }, [user]);
 
   const handleProfileSubmit = async (e) => {
@@ -311,32 +316,50 @@ export default function SettingsMentee() {
       {/* Tab 2: Langganan & Minat Karir */}
       {activeTab === "subscription" && (
         <div className="space-y-6 max-w-2xl">
-          {/* Subscription Status Card */}
+          {/* Class Membership Status Card */}
           <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-gray-800 text-base flex items-center gap-2">
                 <CreditCard size={18} className="text-indigo-600" />
-                Status Paket Langganan
+                Status Kelas &amp; Bimbingan
               </h3>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                Active Member
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                  mentorData?.mentor
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-amber-50 text-amber-700 border-amber-200"
+                }`}
+              >
+                {mentorData?.mentor
+                  ? mentorData.status === "active"
+                    ? "Aktif di Kelas"
+                    : mentorData.status || "Terdaftar"
+                  : "Belum Gabung Kelas"}
               </span>
             </div>
 
-            <p className="text-xs text-gray-600 leading-relaxed">
-              Anda saat ini memiliki akses penuh ke sesi bimbingan 1-on-1 dengan mentor, tugas praktis berbobot industri, dan seluruh materi e-learning.
-            </p>
+            {mentorData?.mentor ? (
+              <p className="text-xs text-gray-600 leading-relaxed">
+                Anda terdaftar pada{" "}
+                <strong className="text-gray-900">
+                  {mentorData.mentoring_class?.title || "Kelas Mentoring Privat"}
+                </strong>{" "}
+                bersama mentor <strong className="text-gray-900">{mentorData.mentor.name}</strong>.
+              </p>
+            ) : (
+              <p className="text-xs text-gray-600 leading-relaxed">
+                Anda belum terhubung dengan kelas mentor mana pun. Gunakan kode undangan kelas dari mentor Anda untuk langsung bergabung.
+              </p>
+            )}
 
             <div className="pt-2">
-              <a
-                href={`${import.meta.env.VITE_LANDING_URL || "http://localhost:5174"}#harga`}
-                target="_blank"
-                rel="noreferrer"
+              <Link
+                to="/mentee-dashboard/mentor"
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs font-semibold rounded-xl shadow-xs transition"
               >
-                Upgrade / Perpanjang Paket Langganan
+                {mentorData?.mentor ? "Lihat Mentor & Kelas Saya" : "Gabung Kelas via Kode Undangan"}
                 <ExternalLink size={14} />
-              </a>
+              </Link>
             </div>
           </div>
 

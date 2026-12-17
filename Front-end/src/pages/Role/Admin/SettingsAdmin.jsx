@@ -56,6 +56,26 @@ export default function SettingsAdmin() {
     }
   }, [user]);
 
+  useEffect(() => {
+    const loadSystemSettings = async () => {
+      try {
+        const res = await api.get("/admin/settings");
+        const data = res.data?.data;
+        if (data) {
+          setSystemConfig({
+            platform_name: data.platform_name ?? "Maccalos",
+            support_email: data.support_email ?? "support@maccalos.com",
+            max_mentees_per_mentor: Number(data.max_mentees_per_mentor ?? 5),
+            allow_registration: Boolean(data.allow_registration),
+          });
+        }
+      } catch (err) {
+        console.error("Gagal memuat pengaturan sistem:", err);
+      }
+    };
+    loadSystemSettings();
+  }, []);
+
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -100,14 +120,37 @@ export default function SettingsAdmin() {
     }
   };
 
-  const handleSystemSubmit = (e) => {
+  const handleSystemSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
     setFeedback(null);
-    setTimeout(() => {
+    try {
+      const res = await api.put("/admin/settings", {
+        platform_name: systemConfig.platform_name,
+        support_email: systemConfig.support_email,
+        max_mentees_per_mentor: Number(systemConfig.max_mentees_per_mentor),
+        allow_registration: Boolean(systemConfig.allow_registration),
+      });
+      if (res.data?.data) {
+        setSystemConfig({
+          platform_name: res.data.data.platform_name ?? systemConfig.platform_name,
+          support_email: res.data.data.support_email ?? systemConfig.support_email,
+          max_mentees_per_mentor: Number(res.data.data.max_mentees_per_mentor ?? systemConfig.max_mentees_per_mentor),
+          allow_registration: Boolean(res.data.data.allow_registration),
+        });
+      }
+      setFeedback({
+        type: "success",
+        message: res.data?.message || "Konfigurasi sistem berhasil disimpan ke database.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err.response?.data?.message || "Gagal menyimpan konfigurasi sistem.",
+      });
+    } finally {
       setSaving(false);
-      setFeedback({ type: "success", message: "Konfigurasi sistem berhasil disimpan." });
-    }, 600);
+    }
   };
 
   return (

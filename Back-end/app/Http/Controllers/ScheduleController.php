@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\QuotaExceededException;
 use App\Http\Requests\StoreScheduleRequest;
 use App\Models\Schedule;
 use App\Services\ScheduleService;
@@ -62,6 +63,8 @@ class ScheduleController extends Controller
                 'message' => 'Jadwal mentoring berhasil dibuat.',
                 'data' => $schedule
             ], 201);
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         } catch (AuthorizationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -90,6 +93,8 @@ class ScheduleController extends Controller
                 'message' => 'Jadwal mentoring berhasil diperbarui.',
                 'data' => $updatedSchedule
             ], 200);
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         } catch (AuthorizationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -130,6 +135,8 @@ class ScheduleController extends Controller
                 'message' => 'Status jadwal dan catatan bimbingan berhasil diperbarui.',
                 'data' => $updatedSchedule
             ], 200);
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         } catch (AuthorizationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -157,6 +164,8 @@ class ScheduleController extends Controller
                 'status' => 'success',
                 'message' => 'Jadwal mentoring berhasil dihapus.'
             ], 200);
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         } catch (AuthorizationException $e) {
             return response()->json([
                 'status' => 'error',
