@@ -85,33 +85,53 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-stone-50 via-slate-50 to-stone-100 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-10">
-      <div className="w-full max-w-5xl mb-4 flex items-center justify-between">
+    <div className="min-h-screen relative overflow-hidden bg-[#191C23] flex flex-col items-center justify-center p-4 sm:p-6 lg:p-10">
+      {/* Full-page Atmospheric Background */}
+      <img
+        src="/assets/maccalos-bg.jpg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[#191C23]/65 backdrop-blur-[2px] pointer-events-none"
+      />
+
+      {/* Top Navigation Bar */}
+      <div className="w-full max-w-5xl mb-4 flex items-center justify-between relative z-10">
         <a
           href={LANDING_URL}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-stone-900 transition"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-200 hover:text-white backdrop-blur-sm transition"
         >
-          <ArrowLeft size={14} />
+          <ArrowLeft size={14} className="text-[#F4B840]" />
           <span>Kembali ke Beranda {BRAND_NAME}</span>
         </a>
         <Link
-          to="/verify-certificate"
-          className="text-xs font-semibold text-[#7B5E4A] hover:underline"
+          to="/register"
+          className="text-xs font-bold text-[#F4B840] hover:underline"
         >
-          Verifikasi Sertifikat
+          Daftar Akun Baru →
         </Link>
       </div>
 
       {/* Centered Modern Enterprise Card Container */}
-      <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl shadow-stone-900/5 border border-stone-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <div className="w-full max-w-5xl bg-white rounded-3xl shadow-2xl shadow-black/40 border border-white/15 overflow-hidden grid grid-cols-1 lg:grid-cols-12 relative z-10">
         
         {/* ============================================================== */}
         {/* 1. SISI KIRI: BRAND SHOWCASE (DESKTOP)                         */}
         {/* ============================================================== */}
-        <div className="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#191C23] via-[#20242E] to-[#12141A] text-white p-8 lg:p-10 flex-col justify-between relative overflow-hidden">
-          {/* Subtle Ambient Radial Glow */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#F4B840]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="hidden lg:flex lg:col-span-5 bg-[#191C23] text-white p-8 lg:p-10 flex-col justify-between relative overflow-hidden">
+          <img
+            src="/assets/maccalos-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-right opacity-65 pointer-events-none select-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-[#191C23]/80 via-[#191C23]/70 to-[#12141A]/90 pointer-events-none"
+          />
 
           {/* Header Brand */}
           <div className="relative z-10">
@@ -119,18 +139,18 @@ export default function Login() {
               <img
                 src={BRAND_LOGO}
                 alt={BRAND_NAME}
-                className="w-10 h-10 object-contain group-hover:scale-105 transition"
+                className="w-10 h-10 object-contain rounded-xl group-hover:scale-105 transition"
               />
               <div className="text-left">
                 <div className="flex items-center gap-1.5">
                   <span className="font-extrabold text-white text-base tracking-tight">
                     {BRAND_NAME}
                   </span>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#b38867]/40 text-amber-300 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#F4B840]/20 text-[#F4B840] border border-[#F4B840]/30 uppercase tracking-wider">
                     Portal
                   </span>
                 </div>
-                <p className="text-[11px] text-stone-300 font-medium">
+                <p className="text-[11px] text-slate-300 font-medium">
                   {BRAND_TAGLINE}
                 </p>
               </div>
@@ -139,41 +159,41 @@ export default function Login() {
 
           {/* Center Showcase Message */}
           <div className="relative z-10 space-y-5 my-8">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold">
-              <Sparkles size={13} className="text-[#b38867]" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-[#F4B840]/30 text-[#F4B840] text-xs font-semibold backdrop-blur-sm">
+              <Sparkles size={13} />
               <span>Workspace Mentoring Terpadu</span>
             </div>
 
             <h2 className="text-2xl xl:text-3xl font-extrabold text-white tracking-tight leading-snug">
-              Kelola Progres Belajar & Sesi Mentoring dalam Satu Portal
+              Kelola Progres Belajar &amp; Sesi Mentoring dalam Satu Portal
             </h2>
 
-            <p className="text-stone-300 text-xs xl:text-sm leading-relaxed font-medium">
-              Akses modul pembelajaran terstruktur, jadwal sesi 1-on-1, penugasan proyek, chat konsultasi mentor, hingga sertifikat digital terverifikasi.
+            <p className="text-slate-300 text-xs xl:text-sm leading-relaxed font-medium">
+              Akses modul pembelajaran terstruktur, jadwal sesi 1-on-1, penugasan proyek, chat konsultasi mentor, hingga laporan perkembangan PDF/Excel.
             </p>
 
             {/* Real Platform Highlights */}
-            <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-2.5 mt-4 shadow-sm">
-              <div className="flex items-center gap-2.5 text-xs text-stone-200">
-                <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                <span>Tracking progres modul & laporan evaluasi berkala</span>
+            <div className="p-4 rounded-2xl bg-[#191C23]/75 backdrop-blur-md border border-white/15 space-y-2.5 mt-4 shadow-sm">
+              <div className="flex items-center gap-2.5 text-xs text-slate-200">
+                <CheckCircle2 size={15} className="text-[#F4B840] shrink-0" />
+                <span>Tracking progres modul &amp; laporan evaluasi berkala</span>
               </div>
-              <div className="flex items-center gap-2.5 text-xs text-stone-200">
-                <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                <span>Penjadwalan sesi mentoring & notulensi tersimpan</span>
+              <div className="flex items-center gap-2.5 text-xs text-slate-200">
+                <CheckCircle2 size={15} className="text-[#F4B840] shrink-0" />
+                <span>Penjadwalan sesi mentoring &amp; notulensi tersimpan</span>
               </div>
-              <div className="flex items-center gap-2.5 text-xs text-stone-200">
-                <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                <span>Chat langsung & notifikasi push real-time</span>
+              <div className="flex items-center gap-2.5 text-xs text-slate-200">
+                <CheckCircle2 size={15} className="text-[#F4B840] shrink-0" />
+                <span>Chat langsung &amp; notifikasi push real-time</span>
               </div>
             </div>
           </div>
 
           {/* Footer Sisi Kiri */}
-          <div className="relative z-10 flex items-center justify-between text-xs text-stone-400 pt-3 border-t border-white/10">
-            <span className="flex items-center gap-1.5 text-stone-300">
-              <ShieldCheck size={14} className="text-emerald-400" />
-              <span>Akses Aman & Terenkripsi</span>
+          <div className="relative z-10 flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-white/10">
+            <span className="flex items-center gap-1.5 text-slate-300">
+              <ShieldCheck size={14} className="text-[#F4B840]" />
+              <span>Akses Aman &amp; Terenkripsi</span>
             </span>
             <span>© 2026 {BRAND_NAME}</span>
           </div>
@@ -184,11 +204,22 @@ export default function Login() {
         {/* ============================================================== */}
         <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center bg-white">
           <div className="w-full max-w-md mx-auto space-y-5">
+            {/* Mobile Brand Header */}
+            <div className="flex lg:hidden items-center justify-center gap-2.5 pb-2">
+              <img
+                src={BRAND_LOGO}
+                alt={BRAND_NAME}
+                className="w-9 h-9 object-contain rounded-xl"
+              />
+              <span className="font-black text-lg text-[#191C23] tracking-tight">
+                {BRAND_NAME}
+              </span>
+            </div>
             
             {/* Form Title & Greeting */}
             <div className="space-y-1 text-center sm:text-left">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-[#7B5E4A] text-[11px] font-bold border border-amber-200 mb-1">
-                <Sparkles size={11} className="text-[#b38867]" />
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#191C23] text-[#F4B840] text-[11px] font-bold mb-1">
+                <Sparkles size={11} />
                 <span>Portal Masuk {BRAND_NAME}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -320,7 +351,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#b38867] hover:bg-[#a27355] text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isLoading ? (
                   <>
