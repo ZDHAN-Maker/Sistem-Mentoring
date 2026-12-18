@@ -19,7 +19,7 @@ const PLAN_OPTIONS = [
     yearlyEquiv: "Setara Rp 82.500/bln (Gratis 2 bulan)",
     highlights: [
       "Hingga 100 mentee aktif",
-      "Unlimited kelas & program",
+      "Unlimited kelas, Bank Soal & Ujian CBT",
       "Kalender sesi 1-on-1 & notulensi",
       "Export laporan PDF & Excel",
     ],
@@ -31,7 +31,7 @@ const PLAN_OPTIONS = [
     yearly: "Rp 2.990.000",
     yearlyEquiv: "Setara Rp 249.167/bln (Gratis 2 bulan)",
     highlights: [
-      "Unlimited mentee aktif",
+      "Unlimited mentee, kelas, Bank Soal & Ujian",
       "Hingga 10 akun mentor dalam 1 workspace",
       "Panel admin pairing & broadcast Web Push",
       "Prioritas onboarding & rekap massal",

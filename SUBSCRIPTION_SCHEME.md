@@ -18,6 +18,7 @@ Maccalos menggunakan model **3 Tier Berlangganan (`Starter`, `Pro`, `Studio`)** 
 | **Harga Tahunan (Gratis 2 Bulan)** | **Rp 500.000** / tahun *(~Rp 41.667/bln, hemat Rp 100.000)* | **Rp 990.000** / tahun *(~Rp 82.500/bln, hemat Rp 198.000)* | **Rp 2.990.000** / tahun *(~Rp 249.167/bln, hemat Rp 598.000)* |
 | **Mentee Aktif** | Maks. 10 mentee | Hingga 100 mentee | Unlimited |
 | **Jumlah Kelas / Modul** | Maks. 2 kelas | Unlimited | Unlimited |
+| **Bank Soal & Ujian Online (CBT)** | Maks. 30 soal & 3 ujian | Unlimited | Unlimited |
 | **Jumlah Akun Mentor** | 1 mentor | 1 mentor | Hingga 10 mentor |
 | **Potongan Komisi Platform** | **0%** | **0%** | **0%** |
 | **Portal Belajar Mentee & Penugasan** | Termasuk | Termasuk | Termasuk |

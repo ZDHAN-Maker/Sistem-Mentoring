@@ -26,6 +26,9 @@ use App\Http\Controllers\MentoringClassController;
 use App\Http\Controllers\SystemSettingController;
 use App\Http\Controllers\InternalWebhookController;
 use App\Http\Controllers\TwoFactorController;
+use App\Http\Controllers\QuestionBankController;
+use App\Http\Controllers\ExamController;
+use App\Http\Controllers\MenteeExamController;
 
 // ✅ Route tanpa middleware dulu (untuk login/register/publik)
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -291,6 +294,38 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
     Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy']);
     Route::post('/push-subscriptions/test', [PushSubscriptionController::class, 'sendTestPush'])->middleware('throttle:10,1');
+
+    // Bank Soal & Ujian Online (Mentor / Admin)
+    Route::middleware('role:Mentor,Admin')->group(function () {
+        Route::get('/question-categories', [QuestionBankController::class, 'categories']);
+        Route::post('/question-categories', [QuestionBankController::class, 'storeCategory']);
+        Route::delete('/question-categories/{id}', [QuestionBankController::class, 'destroyCategory']);
+
+        Route::get('/questions', [QuestionBankController::class, 'index']);
+        Route::post('/questions', [QuestionBankController::class, 'store']);
+        Route::put('/questions/{id}', [QuestionBankController::class, 'update']);
+        Route::delete('/questions/{id}', [QuestionBankController::class, 'destroy']);
+
+        Route::get('/exams', [ExamController::class, 'index']);
+        Route::get('/exams/{id}', [ExamController::class, 'show']);
+        Route::post('/exams', [ExamController::class, 'store']);
+        Route::put('/exams/{id}', [ExamController::class, 'update']);
+        Route::patch('/exams/{id}/status', [ExamController::class, 'updateStatus']);
+        Route::delete('/exams/{id}', [ExamController::class, 'destroy']);
+
+        Route::get('/exams/{id}/attempts', [ExamController::class, 'attempts']);
+        Route::get('/exam-attempts/{attemptId}', [ExamController::class, 'showAttempt']);
+        Route::post('/exam-attempts/{attemptId}/grade', [ExamController::class, 'gradeAttempt']);
+    });
+
+    // Ruang Ujian CBT (Mentee)
+    Route::middleware('role:Mentee')->group(function () {
+        Route::get('/mentee/exams', [MenteeExamController::class, 'index']);
+        Route::post('/mentee/exams/{examId}/start', [MenteeExamController::class, 'start']);
+        Route::get('/mentee/exam-attempts/{attemptId}', [MenteeExamController::class, 'showAttempt']);
+        Route::post('/mentee/exam-attempts/{attemptId}/answer', [MenteeExamController::class, 'saveAnswer']);
+        Route::post('/mentee/exam-attempts/{attemptId}/submit', [MenteeExamController::class, 'submit']);
+    });
 });
 
 // VAPID Public Key (Akses Publik untuk Inisialisasi Service Worker)

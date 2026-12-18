@@ -46,6 +46,7 @@ const ROUTE_TITLES = {
   "/mentor-dashboard/classes": "Kelas & Kode Undangan",
   "/mentor-dashboard/mentees": "Daftar Mentee",
   "/mentor-dashboard/schedules": "Jadwal Mentoring",
+  "/mentor-dashboard/exams": "Bank Soal & Ujian",
   "/mentor-dashboard/tasks": "Beri Tugas",
   "/mentor-dashboard/reports": "Review & Feedback",
   "/mentor-dashboard/materials": "Upload Materi",
@@ -55,6 +56,7 @@ const ROUTE_TITLES = {
   "/mentee-dashboard": "Dashboard Mentee",
   "/mentee-dashboard/student-portal": "Student Portal",
   "/mentee-dashboard/learning-activities": "Materi & Aktivitas",
+  "/mentee-dashboard/exams": "Ujian & Kuis CBT",
   "/mentee-dashboard/tasks": "Tugas Saya",
   "/mentee-dashboard/reports": "Laporan Perkembangan",
   "/mentee-dashboard/certificates": "Sertifikat Saya",
@@ -112,7 +114,7 @@ const Navbar = () => {
 
       setNotifications(items);
       setUnreadCount(count);
-    } catch (err) {
+    } catch {
       // Ignore if not authenticated yet
     } finally {
       if (!silent) setIsRefreshing(false);

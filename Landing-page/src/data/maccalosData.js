@@ -255,6 +255,7 @@ export const FALLBACK_PLANS = [
       { text: "Hingga 10 mentee aktif & 2 kelas mentoring", available: true },
       { text: "1 akun mentor dengan Portal Mentor & Mentee", available: true },
       { text: "Upload materi belajar & progress tracker otomatis", available: true },
+      { text: "Bank Soal & Ujian CBT (Maks. 30 soal & 3 ujian)", available: true },
       { text: "Sistem penugasan proyek, skor & review feedback", available: true },
       { text: "Chat diskusi dasar di dalam kelas", available: true },
     ],
@@ -271,6 +272,7 @@ export const FALLBACK_PLANS = [
     features: [
       { text: "Semua fitur Starter, ditambah:", available: true },
       { text: "Hingga 100 mentee aktif & Unlimited kelas mentoring", available: true },
+      { text: "Unlimited Bank Soal & Ujian CBT (PG, B/S & Esai)", available: true },
       { text: "Link Profil & Katalog Publik (maccalos.id/nama-anda)", available: true },
       { text: "Kalender Sesi 1-on-1 lengkap dengan catatan notulensi", available: true },
       { text: "Export Laporan Progres mentee ke PDF & Excel", available: true },
@@ -302,6 +304,7 @@ export const FALLBACK_PLANS = [
 export const COMPARISON_ROWS = [
   { label: "Mentee Aktif", starter: "Maks. 10 mentee", pro: "Hingga 100 mentee", studio: "Unlimited" },
   { label: "Jumlah Kelas / Modul", starter: "Maks. 2 kelas", pro: "Unlimited", studio: "Unlimited" },
+  { label: "Bank Soal & Ujian Online (CBT)", starter: "30 soal & 3 ujian", pro: "Unlimited", studio: "Unlimited" },
   { label: "Jumlah Akun Mentor", starter: "1 mentor", pro: "1 mentor", studio: "Hingga 10 mentor" },
   { label: "Potongan Komisi Platform", starter: "0%", pro: "0%", studio: "0%" },
   { label: "Portal Belajar Mentee & Penugasan", starter: "Termasuk", pro: "Termasuk", studio: "Termasuk" },

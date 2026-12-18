@@ -17,6 +17,7 @@ import LearningActivities from "./LearningActivities";
 import SettingsMentee from "./SettingsMentee";
 import MyCertificates from "./MyCertificates";
 import MenteeChat from "./MenteeChat";
+import MenteeExams from "./MenteeExams";
 
 const DashboardMentee = () => {
   return (
@@ -35,6 +36,7 @@ const DashboardMentee = () => {
             <Routes>
               <Route path="/" element={<DashboardHome />} />
               <Route path="/tasks" element={<MyTasks />} />
+              <Route path="/exams" element={<MenteeExams />} />
               <Route path="/reports" element={<MyReports />} />
               <Route path="/certificates" element={<MyCertificates />} />
               <Route path="/schedule" element={<TutoringSchedule />} />

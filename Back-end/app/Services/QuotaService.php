@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Exceptions\QuotaExceededException;
+use App\Models\Exam;
 use App\Models\MentoringClass;
 use App\Models\Pairing;
+use App\Models\Question;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Models\Workspace;
@@ -111,6 +113,8 @@ class QuotaService
                 'max_mentees'   => $plan->max_mentees,
                 'max_mentors'   => $plan->max_mentors ?? 1,
                 'max_classes'   => $plan->max_classes,
+                'max_questions' => $plan->max_questions,
+                'max_exams'     => $plan->max_exams,
                 'feature_flags' => $plan->feature_flags ?? [],
             ],
         ]);
@@ -159,10 +163,15 @@ class QuotaService
 
         $planCode = $snapshot['plan_code'] ?? $plan?->code ?? 'starter';
         $planTitle = $snapshot['plan_title'] ?? $plan?->title ?? 'Starter';
-        $maxMentees = array_key_exists('max_mentees', $snapshot) ? $snapshot['max_mentees'] : ($plan?->max_mentees ?? 10);
-        $maxMentors = array_key_exists('max_mentors', $snapshot) ? $snapshot['max_mentors'] : ($plan?->max_mentors ?? 1);
-        $maxClasses = array_key_exists('max_classes', $snapshot) ? $snapshot['max_classes'] : ($plan?->max_classes ?? 2);
-        $features   = $snapshot['feature_flags'] ?? $plan?->feature_flags ?? [];
+        $defaultMaxQuestions = $planCode === 'starter' ? 30 : null;
+        $defaultMaxExams     = $planCode === 'starter' ? 3 : null;
+
+        $maxMentees   = array_key_exists('max_mentees', $snapshot) ? $snapshot['max_mentees'] : ($plan?->max_mentees ?? 10);
+        $maxMentors   = array_key_exists('max_mentors', $snapshot) ? $snapshot['max_mentors'] : ($plan?->max_mentors ?? 1);
+        $maxClasses   = array_key_exists('max_classes', $snapshot) ? $snapshot['max_classes'] : ($plan?->max_classes ?? 2);
+        $maxQuestions = array_key_exists('max_questions', $snapshot) ? $snapshot['max_questions'] : ($plan?->max_questions ?? $defaultMaxQuestions);
+        $maxExams     = array_key_exists('max_exams', $snapshot) ? $snapshot['max_exams'] : ($plan?->max_exams ?? $defaultMaxExams);
+        $features     = $snapshot['feature_flags'] ?? $plan?->feature_flags ?? [];
 
         // Hitung penggunaan aktual
         $mentorsCount = WorkspaceMember::where('workspace_id', $workspace->id)
@@ -186,6 +195,9 @@ class QuotaService
             ->where('status', 'active')
             ->count();
 
+        $questionsCount = Question::where('workspace_id', $workspace->id)->count();
+        $examsCount     = Exam::where('workspace_id', $workspace->id)->count();
+
         return [
             'workspace' => [
                 'id'     => $workspace->id,
@@ -202,15 +214,19 @@ class QuotaService
                 'ends_at'       => $sub?->ends_at?->toIso8601String(),
             ],
             'limits' => [
-                'max_mentees' => $maxMentees,
-                'max_mentors' => $maxMentors,
-                'max_classes' => $maxClasses,
-                'features'    => $features,
+                'max_mentees'   => $maxMentees,
+                'max_mentors'   => $maxMentors,
+                'max_classes'   => $maxClasses,
+                'max_questions' => $maxQuestions,
+                'max_exams'     => $maxExams,
+                'features'      => $features,
             ],
             'usage' => [
-                'mentees' => $menteesCount,
-                'mentors' => max($mentorsCount, 1),
-                'classes' => $classesCount,
+                'mentees'   => $menteesCount,
+                'mentors'   => max($mentorsCount, 1),
+                'classes'   => $classesCount,
+                'questions' => $questionsCount,
+                'exams'     => $examsCount,
             ],
         ];
     }
@@ -283,6 +299,46 @@ class QuotaService
                 $limit,
                 $info['subscription']['plan_code'],
                 "Kuota kelas paket {$info['subscription']['plan_title']} sudah penuh ({$used}/{$limit}). Upgrade ke paket Pro atau Studio untuk membuat kelas tanpa batas."
+            );
+        }
+    }
+
+    /**
+     * Cek apakah workspace masih boleh menambah soal ke Bank Soal.
+     */
+    public function assertCanCreateQuestion(Workspace $workspace, int $addingCount = 1): void
+    {
+        $info  = $this->getUsageAndLimits($workspace);
+        $limit = $info['limits']['max_questions'];
+        $used  = $info['usage']['questions'];
+
+        if ($limit !== null && ($used + $addingCount) > $limit) {
+            throw new QuotaExceededException(
+                'questions',
+                $used,
+                $limit,
+                $info['subscription']['plan_code'],
+                "Kuota Bank Soal paket {$info['subscription']['plan_title']} sudah mencapai batas ({$used}/{$limit} soal). Upgrade ke paket Pro atau Studio untuk Bank Soal tanpa batas."
+            );
+        }
+    }
+
+    /**
+     * Cek apakah workspace masih boleh membuat Paket Ujian baru.
+     */
+    public function assertCanCreateExam(Workspace $workspace): void
+    {
+        $info  = $this->getUsageAndLimits($workspace);
+        $limit = $info['limits']['max_exams'];
+        $used  = $info['usage']['exams'];
+
+        if ($limit !== null && $used >= $limit) {
+            throw new QuotaExceededException(
+                'exams',
+                $used,
+                $limit,
+                $info['subscription']['plan_code'],
+                "Kuota Ujian paket {$info['subscription']['plan_title']} sudah penuh ({$used}/{$limit} ujian). Upgrade ke paket Pro atau Studio untuk membuat ujian tanpa batas."
             );
         }
     }

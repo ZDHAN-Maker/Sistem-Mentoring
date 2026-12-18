@@ -27,7 +27,7 @@ const WORKSPACE_PLANS = [
     monthly: "Rp 50.000",
     yearly: "Rp 500.000",
     yearlyEquiv: "Setara Rp 41.667/bln • Gratis 2 bulan",
-    summary: "Maks. 10 mentee aktif, maks. 2 kelas, 1 mentor.",
+    summary: "Maks. 10 mentee, 2 kelas, 30 soal & 3 ujian, 1 mentor.",
   },
   {
     code: "pro",
@@ -35,7 +35,7 @@ const WORKSPACE_PLANS = [
     monthly: "Rp 99.000",
     yearly: "Rp 990.000",
     yearlyEquiv: "Setara Rp 82.500/bln • Gratis 2 bulan",
-    summary: "Hingga 100 mentee, unlimited kelas, kalender 1-on-1 & export PDF/Excel.",
+    summary: "Hingga 100 mentee, unlimited kelas, unlimited Bank Soal & Ujian, export PDF/Excel.",
   },
   {
     code: "studio",
@@ -43,7 +43,7 @@ const WORKSPACE_PLANS = [
     monthly: "Rp 299.000",
     yearly: "Rp 2.990.000",
     yearlyEquiv: "Setara Rp 249.167/bln • Gratis 2 bulan",
-    summary: "Unlimited mentee & kelas, hingga 10 akun mentor, broadcast Web Push.",
+    summary: "Unlimited mentee, kelas & Bank Soal/Ujian, hingga 10 mentor, broadcast Web Push.",
   },
 ];
 
@@ -85,7 +85,7 @@ export default function SettingsMentor() {
   const [billingCycle, setBillingCycle] = useState("yearly");
   const [newMentorForm, setNewMentorForm] = useState({ name: "", email: "", password: "" });
 
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
@@ -570,23 +570,35 @@ export default function SettingsMentor() {
             </div>
 
             {workspaceData && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
                   <span className="text-xs text-gray-500 block">Mentee Aktif</span>
-                  <span className="text-lg font-extrabold text-gray-900">
-                    {workspaceData.usage?.mentees ?? 0} / {workspaceData.limits?.max_mentees ?? "Unlimited"}
+                  <span className="text-base font-extrabold text-gray-900">
+                    {workspaceData.usage?.mentees ?? 0} / {workspaceData.limits?.max_mentees ?? "∞"}
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
                   <span className="text-xs text-gray-500 block">Kelas Mentoring</span>
-                  <span className="text-lg font-extrabold text-gray-900">
-                    {workspaceData.usage?.classes ?? 0} / {workspaceData.limits?.max_classes ?? "Unlimited"}
+                  <span className="text-base font-extrabold text-gray-900">
+                    {workspaceData.usage?.classes ?? 0} / {workspaceData.limits?.max_classes ?? "∞"}
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                  <span className="text-xs text-gray-500 block">Bank Soal</span>
+                  <span className="text-base font-extrabold text-gray-900">
+                    {workspaceData.usage?.questions ?? 0} / {workspaceData.limits?.max_questions ?? "∞"}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                  <span className="text-xs text-gray-500 block">Paket Ujian</span>
+                  <span className="text-base font-extrabold text-gray-900">
+                    {workspaceData.usage?.exams ?? 0} / {workspaceData.limits?.max_exams ?? "∞"}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 col-span-2 sm:col-span-1">
                   <span className="text-xs text-gray-500 block">Akun Mentor</span>
-                  <span className="text-lg font-extrabold text-gray-900">
-                    {workspaceData.usage?.mentors ?? 1} / {workspaceData.limits?.max_mentors ?? "Unlimited"}
+                  <span className="text-base font-extrabold text-gray-900">
+                    {workspaceData.usage?.mentors ?? 1} / {workspaceData.limits?.max_mentors ?? "∞"}
                   </span>
                 </div>
               </div>

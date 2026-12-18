@@ -17,6 +17,7 @@ import {
   Settings,
   MessageSquare,
   KeyRound,
+  ClipboardList,
   X,
 } from "lucide-react";
 
@@ -87,6 +88,7 @@ export default function Sidebar() {
         section: "Bimbingan",
         items: [
           { name: "Jadwal Mentoring", path: "/mentor-dashboard/schedules", icon: Calendar },
+          { name: "Bank Soal & Ujian", path: "/mentor-dashboard/exams", icon: ClipboardList },
           { name: "Beri Tugas", path: "/mentor-dashboard/tasks", icon: CheckSquare },
           { name: "Review & Feedback", path: "/mentor-dashboard/reports", icon: Award },
           { name: "Upload Materi", path: "/mentor-dashboard/materials", icon: BookOpen },
@@ -113,6 +115,7 @@ export default function Sidebar() {
         section: "Pembelajaran",
         items: [
           { name: "Materi & Aktivitas", path: "/mentee-dashboard/learning-activities", icon: BookOpen },
+          { name: "Ujian & Kuis", path: "/mentee-dashboard/exams", icon: ClipboardList },
           { name: "Tugas Saya", path: "/mentee-dashboard/tasks", icon: CheckSquare },
           { name: "Laporan Progres", path: "/mentee-dashboard/reports", icon: FileText },
           { name: "Sertifikat", path: "/mentee-dashboard/certificates", icon: Award },

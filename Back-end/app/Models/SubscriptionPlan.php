@@ -17,6 +17,8 @@ class SubscriptionPlan extends Model
         'max_mentees',
         'max_mentors',
         'max_classes',
+        'max_questions',
+        'max_exams',
         'period',
         'icon',
         'features',
@@ -38,6 +40,8 @@ class SubscriptionPlan extends Model
         'max_mentees'   => 'integer',
         'max_mentors'   => 'integer',
         'max_classes'   => 'integer',
+        'max_questions' => 'integer',
+        'max_exams'     => 'integer',
         'sort_order'    => 'integer',
     ];
 }
