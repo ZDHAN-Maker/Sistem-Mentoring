@@ -40,14 +40,26 @@ class AuthService
 
             $workspace = null;
             $joinedClass = null;
+            $pendingCheckout = null;
 
             if ($data['role'] === 'Mentor') {
+                $requestedPlan = $this->quotaService->normalizePlanCode($data['plan_code'] ?? 'starter');
+                $requestedCycle = ($data['billing_cycle'] ?? 'yearly') === 'monthly' ? 'monthly' : 'yearly';
+
+                // Workspace baru selalu dimulai aman di kuota Starter sampai pembayaran terverifikasi
                 $workspace = $this->quotaService->provisionWorkspaceForMentor(
                     $user,
-                    $data['plan_code'] ?? 'starter',
-                    $data['billing_cycle'] ?? 'monthly',
+                    'starter',
+                    $requestedCycle,
                     $data['workspace_name'] ?? null
                 );
+
+                if (in_array($requestedPlan, ['pro', 'studio'], true)) {
+                    $pendingCheckout = [
+                        'plan_code'     => $requestedPlan,
+                        'billing_cycle' => $requestedCycle,
+                    ];
+                }
             } elseif ($data['role'] === 'Mentee' && !empty($data['invite_code'])) {
                 $code = strtoupper(trim($data['invite_code']));
                 $class = MentoringClass::where('invite_code', $code)
@@ -84,10 +96,11 @@ class AuthService
             $token = $user->createToken('auth_token')->plainTextToken;
 
             return [
-                'user'         => $user,
-                'token'        => $token,
-                'workspace'    => $workspace,
-                'joined_class' => $joinedClass,
+                'user'             => $user,
+                'token'            => $token,
+                'workspace'        => $workspace,
+                'joined_class'     => $joinedClass,
+                'pending_checkout' => $pendingCheckout,
             ];
         });
     }

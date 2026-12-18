@@ -45,4 +45,11 @@ return [
         'webhook_secret' => env('PARENT_SAAS_WEBHOOK_SECRET', ''),
     ],
 
+    'midtrans' => [
+        'server_key'          => env('MIDTRANS_SERVER_KEY', ''),
+        'client_key'          => env('MIDTRANS_CLIENT_KEY', ''),
+        'is_production'       => filter_var(env('MIDTRANS_IS_PRODUCTION', false), FILTER_VALIDATE_BOOLEAN),
+        'manual_payment_note' => env('PAYMENT_MANUAL_NOTE', 'Transfer / QRIS manual ke rekening resmi Maccalos lalu konfirmasi ke Admin untuk aktivasi instan.'),
+    ],
+
 ];
