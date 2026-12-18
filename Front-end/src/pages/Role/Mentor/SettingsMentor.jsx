@@ -311,7 +311,7 @@ export default function SettingsMentor() {
           onClick={() => { setActiveTab("profile"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "profile"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#14171F] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -323,7 +323,7 @@ export default function SettingsMentor() {
           onClick={() => { setActiveTab("expertises"); setSearchParams({ tab: "expertises" }); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "expertises"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#14171F] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -335,7 +335,7 @@ export default function SettingsMentor() {
           onClick={() => { setActiveTab("workspace"); setSearchParams({ tab: "workspace" }); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "workspace"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#14171F] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -347,7 +347,7 @@ export default function SettingsMentor() {
           onClick={() => { setActiveTab("security"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "security"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#14171F] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -359,7 +359,7 @@ export default function SettingsMentor() {
           onClick={() => { setActiveTab("notifications"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "notifications"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#14171F] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -373,12 +373,12 @@ export default function SettingsMentor() {
         <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
           <form onSubmit={handleProfileSubmit} className="space-y-5">
             <div className="flex items-center gap-5 pb-5 border-b border-gray-100">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#b38867] to-[#7B5E4A] text-white font-bold text-2xl flex items-center justify-center shadow-xs">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#14171F] to-[#262B3A] text-white font-bold text-2xl flex items-center justify-center shadow-xs">
                 {profileData.name?.charAt(0) || "M"}
               </div>
               <div>
                 <h3 className="font-bold text-gray-800 text-base">{profileData.name || "Mentor"}</h3>
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-[#7B5E4A] border border-amber-200 inline-block mt-1">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-[#14171F] border border-amber-200 inline-block mt-1">
                   Mentor Profesional
                 </span>
               </div>
@@ -393,7 +393,7 @@ export default function SettingsMentor() {
                 value={profileData.name}
                 onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
                 required
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -406,7 +406,7 @@ export default function SettingsMentor() {
                 value={profileData.email}
                 onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
                 required
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -419,7 +419,7 @@ export default function SettingsMentor() {
                 value={profileData.phone}
                 onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
                 placeholder="Contoh: 081234567890"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -432,7 +432,7 @@ export default function SettingsMentor() {
                 value={profileData.bio}
                 onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })}
                 placeholder="Ceritakan latar belakang industri, keahlian, dan metodologi bimbingan Anda..."
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none leading-relaxed"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none leading-relaxed"
               />
             </div>
 
@@ -447,7 +447,7 @@ export default function SettingsMentor() {
                   value={profileData.meeting_url}
                   onChange={(e) => setProfileData({ ...profileData, meeting_url: e.target.value })}
                   placeholder="https://meet.google.com/xxx-yyyy-zzz"
-                  className="w-full pl-10 pr-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                  className="w-full pl-10 pr-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
                 />
               </div>
               <span className="text-[11px] text-gray-400 mt-1 block">
@@ -459,7 +459,7 @@ export default function SettingsMentor() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
               >
                 <Save size={16} />
                 {saving ? "Menyimpan..." : "Simpan Profil Mentor"}
@@ -497,7 +497,7 @@ export default function SettingsMentor() {
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <BookOpen size={16} className={checked ? "text-[#b38867]" : "text-gray-400"} />
+                        <BookOpen size={16} className={checked ? "text-[#9a6f00]" : "text-gray-400"} />
                         <h4 className="font-bold text-xs sm:text-sm text-gray-800">{exp.title}</h4>
                       </div>
                       <p className="text-xs text-gray-500 leading-relaxed">
@@ -509,7 +509,7 @@ export default function SettingsMentor() {
                       type="checkbox"
                       checked={checked}
                       onChange={() => {}}
-                      className="mt-1 w-4 h-4 text-[#b38867] rounded focus:ring-[#b38867] pointer-events-none"
+                      className="mt-1 w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40 pointer-events-none"
                     />
                   </div>
                 );
@@ -521,7 +521,7 @@ export default function SettingsMentor() {
             <button
               onClick={handleSaveExpertises}
               disabled={saving}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
             >
               <Save size={16} />
               {saving ? "Menyimpan..." : "Simpan Pilihan Keahlian"}
@@ -650,7 +650,7 @@ export default function SettingsMentor() {
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div>
                 <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
-                  <Users size={18} className="text-[#b38867]" />
+                  <Users size={18} className="text-[#9a6f00]" />
                   Tim Mentor Workspace
                 </h3>
                 <p className="text-xs text-gray-500">
@@ -682,7 +682,7 @@ export default function SettingsMentor() {
                 value={newMentorForm.name}
                 onChange={(e) => setNewMentorForm({ ...newMentorForm, name: e.target.value })}
                 required
-                className="px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
               <input
                 type="email"
@@ -690,7 +690,7 @@ export default function SettingsMentor() {
                 value={newMentorForm.email}
                 onChange={(e) => setNewMentorForm({ ...newMentorForm, email: e.target.value })}
                 required
-                className="px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
               <button
                 type="submit"
@@ -727,7 +727,7 @@ export default function SettingsMentor() {
                 onChange={(e) => setPasswordData({ ...passwordData, old_password: e.target.value })}
                 required
                 placeholder="Masukkan kata sandi lama Anda"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -741,7 +741,7 @@ export default function SettingsMentor() {
                 onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
                 required
                 placeholder="Masukkan kata sandi baru"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -755,7 +755,7 @@ export default function SettingsMentor() {
                 onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
                 required
                 placeholder="Ketik ulang kata sandi baru"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -763,7 +763,7 @@ export default function SettingsMentor() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
               >
                 <Key size={16} />
                 {saving ? "Memproses..." : "Perbarui Kata Sandi"}
@@ -795,7 +795,7 @@ export default function SettingsMentor() {
                 type="checkbox"
                 checked={notifPrefs.email_on_submission}
                 onChange={(e) => setNotifPrefs({ ...notifPrefs, email_on_submission: e.target.checked })}
-                className="w-4 h-4 text-[#b38867] rounded focus:ring-[#b38867]"
+                className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
 
@@ -808,7 +808,7 @@ export default function SettingsMentor() {
                 type="checkbox"
                 checked={notifPrefs.email_on_schedule}
                 onChange={(e) => setNotifPrefs({ ...notifPrefs, email_on_schedule: e.target.checked })}
-                className="w-4 h-4 text-[#b38867] rounded focus:ring-[#b38867]"
+                className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
           </div>
@@ -816,7 +816,7 @@ export default function SettingsMentor() {
           <div className="pt-3">
             <button
               onClick={() => setFeedback({ type: "success", message: "Preferensi notifikasi berhasil disimpan." })}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition"
             >
               <Save size={16} />
               Simpan Preferensi

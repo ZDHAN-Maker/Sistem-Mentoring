@@ -307,11 +307,11 @@ export default function UploadMaterials() {
             className="p-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition shadow-sm"
             title="Muat Ulang Data"
           >
-            <RefreshCw size={18} className={loading ? "animate-spin text-[#b38867]" : ""} />
+            <RefreshCw size={18} className={loading ? "animate-spin text-[#9a6f00]" : ""} />
           </button>
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-sm font-semibold rounded-xl shadow-sm transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-sm font-semibold rounded-xl shadow-sm transition"
           >
             <Plus size={18} />
             <span>Upload Materi Baru</span>
@@ -341,7 +341,7 @@ export default function UploadMaterials() {
       {/* KPI Cards Ringkasan */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs flex items-center gap-3">
-          <div className="p-3 bg-amber-50 text-[#b38867] rounded-xl">
+          <div className="p-3 bg-amber-50 text-[#9a6f00] rounded-xl">
             <BookOpen size={22} />
           </div>
           <div>
@@ -393,7 +393,7 @@ export default function UploadMaterials() {
             placeholder="Cari judul materi atau mentee..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:border-[#b38867] focus:ring-1 focus:ring-[#b38867]"
+            className="w-full pl-9 pr-4 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:border-[#F4B840] focus:ring-1 focus:ring-[#F4B840]/40"
           />
         </div>
 
@@ -433,7 +433,7 @@ export default function UploadMaterials() {
                 onClick={() => setTargetFilter(btn.id)}
                 className={`px-3 py-1.5 rounded-lg transition ${
                   targetFilter === btn.id
-                    ? "bg-[#b38867] text-white shadow-2xs font-bold"
+                    ? "bg-[#14171F] text-[#F4B840] shadow-2xs font-bold"
                     : "text-gray-500 hover:text-gray-800"
                 }`}
               >
@@ -447,7 +447,7 @@ export default function UploadMaterials() {
       {/* Grid Kartu Materi */}
       {loading ? (
         <div className="p-16 flex flex-col items-center justify-center text-gray-500 bg-white rounded-2xl border border-gray-200 shadow-xs">
-          <RefreshCw className="animate-spin text-[#b38867] mb-3" size={28} />
+          <RefreshCw className="animate-spin text-[#9a6f00] mb-3" size={28} />
           <span className="text-sm font-medium">Memuat data materi pembelajaran...</span>
         </div>
       ) : filteredMaterials.length > 0 ? (
@@ -484,7 +484,7 @@ export default function UploadMaterials() {
                         </div>
                       ) : mat.file_path ? (
                         <div className="absolute inset-0 bg-indigo-950/70 flex items-center justify-center">
-                          <div className="w-14 h-14 rounded-full bg-[#b38867] text-white flex items-center justify-center shadow-lg group-hover/preview:scale-110 transition">
+                          <div className="w-14 h-14 rounded-full bg-[#14171F] text-[#F4B840] flex items-center justify-center shadow-lg group-hover/preview:scale-110 transition">
                             <Play size={24} className="fill-white ml-0.5" />
                           </div>
                           <span className="absolute bottom-3 text-[11px] text-white/90 bg-black/60 px-2 py-0.5 rounded flex items-center gap-1">
@@ -567,13 +567,13 @@ export default function UploadMaterials() {
                         </div>
                       ) : (
                         <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
-                          <User size={13} className="text-[#b38867]" />
+                          <User size={13} className="text-[#9a6f00]" />
                           <span>Mentee: <strong>{mentee?.name || "Spesifik"}</strong></span>
                         </div>
                       )}
                     </div>
 
-                    <h3 className="font-bold text-gray-900 text-base line-clamp-2 hover:text-[#b38867] transition">
+                    <h3 className="font-bold text-gray-900 text-base line-clamp-2 hover:text-[#14171F] transition">
                       {mat.title}
                     </h3>
                     <p className="text-xs text-gray-500 mt-2 line-clamp-3 leading-relaxed">
@@ -585,7 +585,7 @@ export default function UploadMaterials() {
                   <div className="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between">
                     <button
                       onClick={() => setPreviewMaterial(mat)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#b38867] hover:text-[#a27355] bg-amber-50/80 hover:bg-amber-100 px-3 py-1.5 rounded-xl transition"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9a6f00] hover:text-[#14171F] bg-amber-50/80 hover:bg-amber-100 px-3 py-1.5 rounded-xl transition"
                     >
                       <Eye size={14} />
                       <span>Lihat Preview</span>
@@ -628,7 +628,7 @@ export default function UploadMaterials() {
           </p>
           <button
             onClick={openCreateModal}
-            className="mt-4 px-4 py-2 bg-[#b38867] hover:bg-[#a27355] text-white text-xs font-semibold rounded-xl transition shadow-sm"
+            className="mt-4 px-4 py-2 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs font-semibold rounded-xl transition shadow-sm"
           >
             + Upload Materi Baru
           </button>
@@ -812,7 +812,7 @@ export default function UploadMaterials() {
                         href={previewMaterial.external_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs font-bold rounded-xl transition shadow-sm"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs font-bold rounded-xl transition shadow-sm"
                       >
                         <ExternalLink size={15} /> Buka Tautan Sekarang
                       </a>
@@ -859,7 +859,7 @@ export default function UploadMaterials() {
             {/* Modal Title */}
             <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/60">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-[#b38867]/15 text-[#b38867] rounded-xl">
+                <div className="p-2 bg-[#F4B840]/15 text-[#9a6f00] rounded-xl">
                   <Upload size={20} />
                 </div>
                 <div>
@@ -886,7 +886,7 @@ export default function UploadMaterials() {
                   placeholder="Misal: Modul 02 - State Management & REST API Integration"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                 />
               </div>
 
@@ -916,7 +916,7 @@ export default function UploadMaterials() {
                         }}
                         className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1.5 transition ${
                           active
-                            ? "bg-[#b38867] text-white border-[#b38867] shadow-xs"
+                            ? "bg-[#14171F] text-[#F4B840] border-[#14171F] shadow-xs"
                             : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
                         }`}
                       >
@@ -931,7 +931,7 @@ export default function UploadMaterials() {
               {/* TARGET PEMBAGIAN MENTEE (USER REQUEST: BISA DIBAGIKAN ANTAR MENTEE ATAU 1 MENTEE) */}
               <div className="space-y-3 pt-2 border-t border-gray-100">
                 <label className="block text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
-                  <Users size={14} className="text-[#b38867]" />
+                  <Users size={14} className="text-[#9a6f00]" />
                   <span>Target Pembagian Materi</span>
                   <span className="text-red-500">*</span>
                 </label>
@@ -943,11 +943,11 @@ export default function UploadMaterials() {
                     onClick={() => setTargetMode("all")}
                     className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left ${
                       targetMode === "all"
-                        ? "bg-amber-50/80 border-[#b38867] text-[#b38867] font-bold shadow-2xs"
+                        ? "bg-amber-50/80 border-[#14171F] text-[#9a6f00] font-bold shadow-2xs"
                         : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
                     }`}
                   >
-                    <Globe size={16} className={targetMode === "all" ? "text-[#b38867]" : "text-gray-400"} />
+                    <Globe size={16} className={targetMode === "all" ? "text-[#9a6f00]" : "text-gray-400"} />
                     <div>
                       <p>Semua Mentee</p>
                       <p className="text-[10px] font-normal text-gray-400">Materi umum publik</p>
@@ -959,11 +959,11 @@ export default function UploadMaterials() {
                     onClick={() => setTargetMode("custom")}
                     className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left ${
                       targetMode === "custom"
-                        ? "bg-amber-50/80 border-[#b38867] text-[#b38867] font-bold shadow-2xs"
+                        ? "bg-amber-50/80 border-[#14171F] text-[#9a6f00] font-bold shadow-2xs"
                         : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
                     }`}
                   >
-                    <Users size={16} className={targetMode === "custom" ? "text-[#b38867]" : "text-gray-400"} />
+                    <Users size={16} className={targetMode === "custom" ? "text-[#9a6f00]" : "text-gray-400"} />
                     <div>
                       <p>Beberapa Mentee</p>
                       <p className="text-[10px] font-normal text-gray-400">Pilih via checklist</p>
@@ -975,11 +975,11 @@ export default function UploadMaterials() {
                     onClick={() => setTargetMode("single")}
                     className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left ${
                       targetMode === "single"
-                        ? "bg-amber-50/80 border-[#b38867] text-[#b38867] font-bold shadow-2xs"
+                        ? "bg-amber-50/80 border-[#14171F] text-[#9a6f00] font-bold shadow-2xs"
                         : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
                     }`}
                   >
-                    <User size={16} className={targetMode === "single" ? "text-[#b38867]" : "text-gray-400"} />
+                    <User size={16} className={targetMode === "single" ? "text-[#9a6f00]" : "text-gray-400"} />
                     <div>
                       <p>1 Mentee Khusus</p>
                       <p className="text-[10px] font-normal text-gray-400">Materi privat 1-on-1</p>
@@ -1005,7 +1005,7 @@ export default function UploadMaterials() {
                     <select
                       value={selectedPairingId}
                       onChange={(e) => setSelectedPairingId(e.target.value)}
-                      className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none bg-white font-medium"
+                      className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none bg-white font-medium"
                     >
                       {mentees.map((m) => (
                         <option key={m.pairing_id} value={m.pairing_id}>
@@ -1024,7 +1024,7 @@ export default function UploadMaterials() {
                         <button
                           type="button"
                           onClick={handleSelectAllMentees}
-                          className="text-[#b38867] hover:underline font-semibold"
+                          className="text-[#9a6f00] hover:underline font-semibold"
                         >
                           Pilih Semua ({mentees.length})
                         </button>
@@ -1054,7 +1054,7 @@ export default function UploadMaterials() {
                               }`}
                             >
                               <div className="flex items-center gap-2 min-w-0">
-                                <div className={`p-0.5 rounded ${isChecked ? "text-[#b38867]" : "text-gray-400"}`}>
+                                <div className={`p-0.5 rounded ${isChecked ? "text-[#9a6f00]" : "text-gray-400"}`}>
                                   {isChecked ? <CheckSquare size={16} /> : <Square size={16} />}
                                 </div>
                                 <div className="min-w-0">
@@ -1098,7 +1098,7 @@ export default function UploadMaterials() {
                         type="file"
                         accept="video/mp4,video/webm,video/quicktime,video/avi"
                         onChange={handleFileChange}
-                        className="w-full p-2 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                        className="w-full p-2 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                       />
                     </div>
 
@@ -1117,7 +1117,7 @@ export default function UploadMaterials() {
                         placeholder="https://www.youtube.com/watch?v=..."
                         value={formData.external_url}
                         onChange={(e) => setFormData({ ...formData, external_url: e.target.value })}
-                        className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none font-mono"
+                        className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none font-mono"
                       />
                     </div>
 
@@ -1125,7 +1125,7 @@ export default function UploadMaterials() {
                     {filePreviewUrl && (
                       <div className="p-3 bg-black/95 rounded-xl border border-gray-700">
                         <p className="text-[10px] font-bold text-gray-300 mb-1.5 flex items-center gap-1">
-                          <Eye size={12} className="text-[#b38867]" /> Live Preview Video Lokal:
+                          <Eye size={12} className="text-[#9a6f00]" /> Live Preview Video Lokal:
                         </p>
                         <video
                           controls
@@ -1165,7 +1165,7 @@ export default function UploadMaterials() {
                         type="file"
                         accept=".pdf"
                         onChange={handleFileChange}
-                        className="w-full p-2 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                        className="w-full p-2 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                       />
                     </div>
 
@@ -1195,7 +1195,7 @@ export default function UploadMaterials() {
                         placeholder="https://drive.google.com/file/d/..."
                         value={formData.external_url}
                         onChange={(e) => setFormData({ ...formData, external_url: e.target.value })}
-                        className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none font-mono"
+                        className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none font-mono"
                       />
                     </div>
                   </div>
@@ -1213,7 +1213,7 @@ export default function UploadMaterials() {
                       placeholder="https://figma.com/@guideline atau https://notion.so/..."
                       value={formData.external_url}
                       onChange={(e) => setFormData({ ...formData, external_url: e.target.value })}
-                      className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none font-mono"
+                      className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none font-mono"
                     />
 
                     {formData.external_url && getYouTubeEmbedUrl(formData.external_url) && (
@@ -1245,7 +1245,7 @@ export default function UploadMaterials() {
                   placeholder="Jelaskan ringkasan materi atau petunjuk bagaimana mentee sebaiknya mempelajari materi ini..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none resize-none leading-relaxed"
+                  className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none resize-none leading-relaxed"
                 />
               </div>
 
@@ -1261,7 +1261,7 @@ export default function UploadMaterials() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 text-xs font-bold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl transition shadow-sm disabled:opacity-50 flex items-center gap-2"
+                  className="px-5 py-2.5 text-xs font-bold text-[#F4B840] bg-[#14171F] hover:bg-black rounded-xl transition shadow-sm disabled:opacity-50 flex items-center gap-2"
                 >
                   {submitting && <RefreshCw size={14} className="animate-spin" />}
                   <span>{submitting ? "Mengunggah Materi..." : "Simpan & Bagikan Materi"}</span>

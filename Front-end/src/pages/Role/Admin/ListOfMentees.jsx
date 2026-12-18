@@ -176,7 +176,7 @@ const ListOfMentees = () => {
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 flex items-center justify-center text-gray-500">
-            <RefreshCw className="animate-spin text-[#b38867] mr-3" size={20} />
+            <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={20} />
             <span>Memuat data pengguna...</span>
           </div>
         ) : (

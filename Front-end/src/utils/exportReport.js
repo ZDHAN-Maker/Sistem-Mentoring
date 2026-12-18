@@ -80,7 +80,7 @@ export function exportToPDF({
   const pageHeight = doc.internal.pageSize.getHeight();
 
   // 1. Header Dokumen Resmi
-  doc.setFillColor(179, 136, 103); // #b38867
+  doc.setFillColor(179, 136, 103); // #14171F
   doc.rect(0, 0, pageWidth, 5, "F"); // Top accent bar
 
   doc.setFont("helvetica", "bold");
@@ -111,7 +111,7 @@ export function exportToPDF({
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8.5);
-    doc.setTextColor(123, 94, 74); // #7B5E4A
+    doc.setTextColor(123, 94, 74); // #14171F
 
     const metaText = metaKeys.map((k) => `${k}: ${metadata[k]}`).join("   |   ");
     doc.text(metaText, 18, currentY + 7.5);
@@ -127,7 +127,7 @@ export function exportToPDF({
     body: rows,
     theme: "striped",
     headStyles: {
-      fillColor: [179, 136, 103], // #b38867
+      fillColor: [179, 136, 103], // #14171F
       textColor: [255, 255, 255],
       fontStyle: "bold",
       fontSize: 8.5,

@@ -106,13 +106,13 @@ export default function VerifyCertificate() {
                 onChange={(e) => setInputCode(e.target.value)}
                 placeholder="Contoh: CERT-MCLS-2026-XXXXXX"
                 required
-                className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#b38867] focus:ring-2 focus:ring-[#b38867]/20 font-mono transition"
+                className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/40 font-mono transition"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full sm:w-auto px-6 py-3 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-bold rounded-2xl shadow-md transition flex items-center justify-center gap-2 shrink-0 disabled:opacity-70"
+              className="w-full sm:w-auto px-6 py-3 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-bold rounded-2xl shadow-md transition flex items-center justify-center gap-2 shrink-0 disabled:opacity-70"
             >
               {loading ? (
                 <>
@@ -177,19 +177,19 @@ export default function VerifyCertificate() {
 
                     <div className="space-y-2 text-xs">
                       <div className="flex items-center gap-2 text-slate-600">
-                        <BookOpen size={14} className="text-[#b38867]" />
+                        <BookOpen size={14} className="text-[#9a6f00]" />
                         <span>Program: <strong>{certData.title}</strong></span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-600">
-                        <Award size={14} className="text-[#b38867]" />
+                        <Award size={14} className="text-[#9a6f00]" />
                         <span>Keminatan / Track: <strong>{certData.program_track}</strong></span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-600">
-                        <Calendar size={14} className="text-[#b38867]" />
+                        <Calendar size={14} className="text-[#9a6f00]" />
                         <span>Tanggal Terbit: <strong>{certData.issue_date}</strong></span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-600">
-                        <User size={14} className="text-[#b38867]" />
+                        <User size={14} className="text-[#9a6f00]" />
                         <span>Mentor Penguji: <strong>{certData.mentor_name}</strong></span>
                       </div>
                     </div>
@@ -201,7 +201,7 @@ export default function VerifyCertificate() {
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                         Predikat Kelulusan
                       </span>
-                      <span className="text-base font-extrabold text-[#7B5E4A] block mt-0.5">
+                      <span className="text-base font-extrabold text-[#14171F] block mt-0.5">
                         {certData.grade}
                       </span>
                     </div>

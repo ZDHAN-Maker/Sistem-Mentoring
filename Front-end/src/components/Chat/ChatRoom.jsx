@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langsung" }) {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const [contacts, setContacts] = useState([]);
   const [activeContact, setActiveContact] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -202,8 +202,8 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
       {/* Top Banner Header */}
       <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-[#7B5E4A] text-xs font-bold border border-amber-200 mb-1">
-            <Sparkles size={12} className="text-[#b38867]" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-[#14171F] text-xs font-bold border border-amber-200 mb-1">
+            <Sparkles size={12} className="text-[#9a6f00]" />
             <span>Direct Messaging & Konsultasi Langsung</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
@@ -237,7 +237,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
           <div className="p-3.5 border-b border-slate-200 bg-white space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-slate-900 tracking-tight flex items-center gap-1.5">
-                <Users size={14} className="text-[#b38867]" />
+                <Users size={14} className="text-[#9a6f00]" />
                 <span>Daftar Kontak ({contacts.length})</span>
               </span>
               <button
@@ -247,7 +247,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                 className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition"
                 title="Segarkan daftar kontak"
               >
-                <RefreshCw size={13} className={loadingContacts ? "animate-spin text-[#b38867]" : ""} />
+                <RefreshCw size={13} className={loadingContacts ? "animate-spin text-[#9a6f00]" : ""} />
               </button>
             </div>
 
@@ -259,7 +259,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama atau email..."
-                className="w-full pl-8 pr-7 py-2 bg-slate-100 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#b38867] border border-transparent focus:border-[#b38867] transition"
+                className="w-full pl-8 pr-7 py-2 bg-slate-100 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#F4B840]/40 border border-transparent focus:border-[#F4B840] transition"
               />
               {searchQuery && (
                 <button
@@ -289,7 +289,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                 onClick={() => setFilterTab("paired")}
                 className={`flex-1 py-1 rounded-lg transition text-center ${
                   filterTab === "paired"
-                    ? "bg-white text-[#7B5E4A] shadow-2xs"
+                    ? "bg-white text-[#14171F] shadow-2xs"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
                 title="Kontak mentor/mentee bimbingan resmi"
@@ -317,7 +317,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
           <div className="flex-1 overflow-y-auto divide-y divide-slate-100/80">
             {loadingContacts ? (
               <div className="p-8 text-center text-slate-400 text-xs">
-                <RefreshCw size={18} className="animate-spin mx-auto mb-2 text-[#b38867]" />
+                <RefreshCw size={18} className="animate-spin mx-auto mb-2 text-[#9a6f00]" />
                 <span>Memuat kontak percakapan...</span>
               </div>
             ) : filteredContacts.length > 0 ? (
@@ -329,7 +329,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                     onClick={() => handleSelectContact(contact)}
                     className={`w-full p-3.5 text-left transition flex items-start gap-3 relative cursor-pointer ${
                       isActive
-                        ? "bg-amber-50/90 border-r-3 border-[#b38867]"
+                        ? "bg-amber-50/90 border-r-3 border-[#14171F]"
                         : "hover:bg-slate-100/80 bg-white"
                     }`}
                   >
@@ -339,8 +339,8 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                         className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-sm shadow-2xs ${
                           contact.is_paired
                             ? isActive
-                              ? "bg-[#b38867] text-white"
-                              : "bg-amber-100 text-[#7B5E4A] border border-amber-300/60"
+                              ? "bg-[#14171F] text-[#F4B840]"
+                              : "bg-amber-100 text-[#14171F] border border-amber-300/60"
                             : isActive
                             ? "bg-slate-800 text-white"
                             : "bg-slate-200 text-slate-700"
@@ -370,8 +370,8 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                       {/* Lencana Peran / Bimbingan */}
                       <div className="flex items-center gap-1.5 mt-0.5">
                         {contact.is_paired ? (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md bg-amber-100 text-[#7B5E4A] text-[9.5px] font-extrabold border border-amber-300/60">
-                            <Star size={9} className="fill-[#b38867] text-[#b38867]" />
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md bg-amber-100 text-[#14171F] text-[9.5px] font-extrabold border border-amber-300/60">
+                            <Star size={9} className="fill-[#14171F] text-[#9a6f00]" />
                             <span>{contact.paired_label || "Bimbingan Resmi"}</span>
                           </span>
                         ) : (
@@ -436,7 +436,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                     <div
                       className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-sm shadow-2xs ${
                         activeContact.is_paired
-                          ? "bg-amber-100 text-[#7B5E4A] border border-amber-300/80"
+                          ? "bg-amber-100 text-[#14171F] border border-amber-300/80"
                           : "bg-slate-100 text-slate-700 border border-slate-200"
                       }`}
                     >
@@ -452,8 +452,8 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                         {activeContact.name}
                       </h3>
                       {activeContact.is_paired && (
-                        <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-[#7B5E4A] text-[10px] font-bold border border-amber-300/60 shrink-0">
-                          <Star size={9} className="fill-[#b38867] text-[#b38867]" />
+                        <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-[#14171F] text-[10px] font-bold border border-amber-300/60 shrink-0">
+                          <Star size={9} className="fill-[#14171F] text-[#9a6f00]" />
                           <span>{activeContact.paired_label || "Bimbingan"}</span>
                         </span>
                       )}
@@ -482,7 +482,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
               <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-3.5 bg-[#FAF8F5]/60">
                 {loadingMessages ? (
                   <div className="p-12 text-center text-slate-400 text-xs">
-                    <RefreshCw size={20} className="animate-spin mx-auto mb-2 text-[#b38867]" />
+                    <RefreshCw size={20} className="animate-spin mx-auto mb-2 text-[#9a6f00]" />
                     <span>Memuat riwayat percakapan...</span>
                   </div>
                 ) : messages.length > 0 ? (
@@ -501,7 +501,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                         <div
                           className={`max-w-[85%] sm:max-w-[72%] rounded-2xl px-4 py-2.5 shadow-2xs text-xs sm:text-sm leading-relaxed transition ${
                             isMe
-                              ? "bg-gradient-to-r from-[#b38867] to-[#9d7353] text-white rounded-br-xs"
+                              ? "bg-gradient-to-r from-[#14171F] to-[#9d7353] text-white rounded-br-xs"
                               : "bg-white text-slate-800 border border-slate-200/90 rounded-bl-xs"
                           }`}
                         >
@@ -525,7 +525,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                   })
                 ) : (
                   <div className="p-12 text-center text-slate-400 text-xs space-y-2">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-50 text-[#b38867] border border-amber-200 flex items-center justify-center mx-auto mb-2">
+                    <div className="w-12 h-12 rounded-2xl bg-amber-50 text-[#9a6f00] border border-amber-200 flex items-center justify-center mx-auto mb-2">
                       <MessageSquare size={24} />
                     </div>
                     <p className="font-extrabold text-slate-800 text-sm">Mulai Percakapan Baru</p>
@@ -546,7 +546,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                     key={idx}
                     type="button"
                     onClick={() => setInputText(q)}
-                    className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-[#7B5E4A] hover:border-amber-200 border border-slate-200 text-slate-600 font-medium transition shrink-0 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-[#14171F] hover:border-amber-200 border border-slate-200 text-slate-600 font-medium transition shrink-0 cursor-pointer"
                   >
                     {q}
                   </button>
@@ -562,12 +562,12 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                     onChange={(e) => setInputText(e.target.value)}
                     onKeyDown={handleKeyPress}
                     placeholder={`Ketik pesan untuk ${activeContact.name}... (Enter untuk kirim)`}
-                    className="flex-1 py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#b38867] focus:ring-1 focus:ring-[#b38867] resize-none font-medium max-h-24 transition"
+                    className="flex-1 py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#F4B840] focus:ring-1 focus:ring-[#F4B840]/40 resize-none font-medium max-h-24 transition"
                   />
                   <button
                     type="submit"
                     disabled={!inputText.trim() || sending}
-                    className="p-3 bg-[#b38867] hover:bg-[#a27355] text-white rounded-2xl shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed shrink-0 flex items-center justify-center cursor-pointer"
+                    className="p-3 bg-[#14171F] hover:bg-black text-[#F4B840] rounded-2xl shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed shrink-0 flex items-center justify-center cursor-pointer"
                     title="Kirim pesan (Enter)"
                   >
                     <Send size={16} />

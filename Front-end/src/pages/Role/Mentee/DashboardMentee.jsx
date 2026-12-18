@@ -19,7 +19,7 @@ import MenteeChat from "./MenteeChat";
 
 const DashboardMentee = () => {
   return (
-    <div className="flex min-h-screen bg-[#f8fafc]">
+    <div className="flex min-h-screen bg-[#F5F4F0] text-stone-900">
       {/* Sidebar */}
       <Sidebar />
 
@@ -29,7 +29,7 @@ const DashboardMentee = () => {
         <Navbar />
 
         {/* Content Area */}
-        <main className="flex-1 p-8">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0 max-w-[1440px] mx-auto animate-maccalos-page-in">
           <Routes>
             <Route path="/" element={<DashboardHome />} />
             <Route path="/tasks" element={<MyTasks />} />

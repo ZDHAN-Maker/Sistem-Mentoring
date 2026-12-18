@@ -14,7 +14,7 @@ export default function MentorCard({
   const progress = totalSession ? (sessionCount / totalSession) * 100 : 0;
 
   return (
-    <div className="w-72 bg-[#E9D8C5] rounded-xl p-4 shadow-md relative">
+    <div className="w-72 bg-white border border-stone-200 rounded-2xl p-5 shadow-xs hover:shadow-md transition relative">
       {/* Download Button */}
       <button
         className="absolute top-3 right-3 hover:opacity-70 transition"

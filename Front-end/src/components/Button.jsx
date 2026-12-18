@@ -10,10 +10,9 @@ export default function Button({
   full = false,
 }) {
   const base =
-    "px-5 py-2 rounded-full font-medium transition-all duration-200 flex items-center justify-center gap-2";
+    "px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer";
 
-  // Warna tombol sesuai gambar (coklat soft)
-  const style = "bg-[#c9ad96] text-black hover:bg-[#b89a84]";
+  const style = "bg-[#14171F] text-[#F4B840] hover:bg-black shadow-xs";
 
   return (
     <button

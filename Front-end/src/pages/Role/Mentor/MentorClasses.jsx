@@ -217,7 +217,7 @@ export default function MentorClasses() {
 
           <Link
             to="/mentor-dashboard/settings?tab=workspace"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9a6f4d] hover:text-[#7B5E4A] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#14171F] hover:text-[#14171F] whitespace-nowrap"
           >
             <Sparkles size={14} />
             Kelola Paket &amp; Upgrade Kuota &rarr;
@@ -310,7 +310,7 @@ export default function MentorClasses() {
       {/* Class Cards */}
       {loading ? (
         <div className="flex items-center justify-center p-16 text-gray-500">
-          <RefreshCw className="animate-spin text-[#b38867] mr-3" size={22} />
+          <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={22} />
           <span className="text-sm font-medium">Memuat daftar kelas...</span>
         </div>
       ) : classes.length === 0 ? (

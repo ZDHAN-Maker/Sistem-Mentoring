@@ -230,11 +230,11 @@ export default function GiveTask() {
             className="p-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition shadow-sm"
             title="Refresh Data"
           >
-            <RefreshCw size={18} className={loading ? "animate-spin text-[#b38867]" : ""} />
+            <RefreshCw size={18} className={loading ? "animate-spin text-[#9a6f00]" : ""} />
           </button>
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-sm font-semibold rounded-xl shadow-sm transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-sm font-semibold rounded-xl shadow-sm transition"
           >
             <Plus size={18} />
             <span>Beri Tugas Baru</span>
@@ -288,9 +288,9 @@ export default function GiveTask() {
         <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Mentee Bimbingan</p>
-            <p className="text-2xl font-extrabold text-[#b38867] mt-1">{mentees.length}</p>
+            <p className="text-2xl font-extrabold text-[#9a6f00] mt-1">{mentees.length}</p>
           </div>
-          <div className="p-3 bg-amber-50 text-[#b38867] rounded-xl">
+          <div className="p-3 bg-amber-50 text-[#9a6f00] rounded-xl">
             <Users size={20} />
           </div>
         </div>
@@ -305,7 +305,7 @@ export default function GiveTask() {
             placeholder="Cari judul tugas atau nama mentee..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-xs md:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+            className="w-full pl-10 pr-4 py-2 text-xs md:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
           />
         </div>
 
@@ -314,7 +314,7 @@ export default function GiveTask() {
           <select
             value={menteeFilter}
             onChange={(e) => setMenteeFilter(e.target.value)}
-            className="p-2 text-xs border border-gray-200 rounded-xl bg-white text-gray-700 outline-none focus:ring-1 focus:ring-[#b38867]"
+            className="p-2 text-xs border border-gray-200 rounded-xl bg-white text-gray-700 outline-none focus:ring-1 focus:ring-[#F4B840]/40"
           >
             <option value="all">Semua Mentee ({tasks.length})</option>
             {mentees.map((m) => (
@@ -357,7 +357,7 @@ export default function GiveTask() {
       {/* Grid Daftar Tugas */}
       {loading ? (
         <div className="p-16 flex items-center justify-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-          <RefreshCw className="animate-spin text-[#b38867] mr-3" size={24} />
+          <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={24} />
           <span>Memuat data tugas...</span>
         </div>
       ) : filteredTasks.length > 0 ? (
@@ -393,7 +393,7 @@ export default function GiveTask() {
                   <div className="mt-4 pt-3 border-t border-gray-100 space-y-2 text-xs">
                     {/* Info Mentee Penerima Tugas */}
                     <div className="flex items-center gap-2 p-2 bg-gray-50 rounded-xl border border-gray-100">
-                      <div className="w-7 h-7 rounded-full bg-[#b38867]/20 text-[#b38867] font-bold text-xs flex items-center justify-center shrink-0">
+                      <div className="w-7 h-7 rounded-full bg-[#F4B840]/15 text-[#9a6f00] font-bold text-xs flex items-center justify-center shrink-0">
                         {task.pairing?.mentee?.name ? task.pairing.mentee.name.charAt(0) : "M"}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -407,7 +407,7 @@ export default function GiveTask() {
                     {/* Info Tenggat Waktu */}
                     <div className="flex items-center justify-between text-xs text-gray-500 pt-1">
                       <span className="flex items-center gap-1">
-                        <Clock size={13} className={isOverdue ? "text-rose-500" : "text-[#b38867]"} />
+                        <Clock size={13} className={isOverdue ? "text-rose-500" : "text-[#9a6f00]"} />
                         <span>Tenggat:</span>
                       </span>
                       <span className={`font-semibold ${isOverdue ? "text-rose-600 font-bold" : "text-gray-800"}`}>
@@ -423,7 +423,7 @@ export default function GiveTask() {
                 <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-end gap-2">
                   <button
                     onClick={() => openEditModal(task)}
-                    className="p-2 text-gray-600 hover:text-[#b38867] hover:bg-amber-50 rounded-xl transition"
+                    className="p-2 text-gray-600 hover:text-[#14171F] hover:bg-amber-50 rounded-xl transition"
                     title="Ubah Rincian Tugas"
                   >
                     <Edit size={16} />
@@ -453,7 +453,7 @@ export default function GiveTask() {
           </p>
           <button
             onClick={openCreateModal}
-            className="mt-4 px-4 py-2 bg-[#b38867] hover:bg-[#a27355] text-white text-xs font-semibold rounded-xl transition"
+            className="mt-4 px-4 py-2 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs font-semibold rounded-xl transition"
           >
             + Buat Tugas Pertama
           </button>
@@ -466,7 +466,7 @@ export default function GiveTask() {
           <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
             <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-[#b38867]/20 text-[#b38867] rounded-xl">
+                <div className="p-2 bg-[#F4B840]/15 text-[#9a6f00] rounded-xl">
                   <FileText size={20} />
                 </div>
                 <div>
@@ -491,7 +491,7 @@ export default function GiveTask() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
-                      <Users size={14} className="text-[#b38867]" />
+                      <Users size={14} className="text-[#9a6f00]" />
                       <span>Target Penerima Tugas</span>
                       <span className="text-red-500">*</span>
                     </label>
@@ -501,7 +501,7 @@ export default function GiveTask() {
                       <button
                         type="button"
                         onClick={handleSelectAllMentees}
-                        className="text-[#b38867] hover:underline font-semibold"
+                        className="text-[#9a6f00] hover:underline font-semibold"
                       >
                         Pilih Semua ({mentees.length})
                       </button>
@@ -532,11 +532,11 @@ export default function GiveTask() {
                             }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className={`p-1 rounded-md transition ${isSelected ? "text-[#b38867]" : "text-gray-400"}`}>
+                              <div className={`p-1 rounded-md transition ${isSelected ? "text-[#9a6f00]" : "text-gray-400"}`}>
                                 {isSelected ? <CheckSquare size={18} /> : <Square size={18} />}
                               </div>
 
-                              <div className="w-7 h-7 rounded-full bg-[#b38867]/20 text-[#b38867] font-bold text-xs flex items-center justify-center shrink-0">
+                              <div className="w-7 h-7 rounded-full bg-[#F4B840]/15 text-[#9a6f00] font-bold text-xs flex items-center justify-center shrink-0">
                                 {m.mentee?.name ? m.mentee.name.charAt(0) : "M"}
                               </div>
 
@@ -566,7 +566,7 @@ export default function GiveTask() {
                   {/* Keterangan Counter Mentee Terpilih */}
                   <div className="flex items-center justify-between text-xs bg-amber-50 text-amber-900 p-2.5 rounded-xl border border-amber-200 font-medium">
                     <span className="flex items-center gap-1.5">
-                      <UserCheck size={14} className="text-[#b38867]" />
+                      <UserCheck size={14} className="text-[#9a6f00]" />
                       <span>Mentee yang akan menerima tugas ini:</span>
                     </span>
                     <span className="font-bold bg-white px-2 py-0.5 rounded-md border border-amber-300">
@@ -595,7 +595,7 @@ export default function GiveTask() {
                   placeholder="Misal: Latihan Pembuatan Wireframe & User Flow"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                 />
               </div>
 
@@ -609,7 +609,7 @@ export default function GiveTask() {
                   placeholder="Tuliskan petunjuk pengerjaan, format pengumpulan (link figma / github / file dokumen), serta kriteria penilaian..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none resize-none leading-relaxed"
+                  className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none resize-none leading-relaxed"
                 />
               </div>
 
@@ -623,7 +623,7 @@ export default function GiveTask() {
                     type="date"
                     value={formData.due_date}
                     onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
-                    className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                    className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                   />
                 </div>
                 <div>
@@ -633,7 +633,7 @@ export default function GiveTask() {
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                    className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                   >
                     <option value="published">Langsung Terbitkan</option>
                     <option value="draft">Simpan sebagai Draft</option>
@@ -653,7 +653,7 @@ export default function GiveTask() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 text-xs font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl transition disabled:opacity-50 flex items-center gap-1.5 shadow-sm"
+                  className="px-5 py-2.5 text-xs font-semibold text-[#F4B840] bg-[#14171F] hover:bg-black rounded-xl transition disabled:opacity-50 flex items-center gap-1.5 shadow-sm"
                 >
                   <Send size={13} />
                   <span>

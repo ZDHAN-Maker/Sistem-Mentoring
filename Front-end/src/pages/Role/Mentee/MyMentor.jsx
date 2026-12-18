@@ -67,7 +67,7 @@ export default function MyMentor() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-16 text-gray-500">
-        <RefreshCw className="animate-spin text-[#b38867] mr-3" size={24} />
+        <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={24} />
         <span className="font-medium">Memuat data mentor...</span>
       </div>
     );
@@ -111,7 +111,7 @@ export default function MyMentor() {
 
       {!mentor ? (
         <div className="text-center py-14 bg-white rounded-2xl border border-dashed border-gray-300 p-8 space-y-5">
-          <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto text-[#b38867]">
+          <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto text-[#9a6f00]">
             <UserCheck className="w-8 h-8 opacity-75" />
           </div>
           <div>
@@ -151,7 +151,7 @@ export default function MyMentor() {
           {/* Main Profile Card */}
           <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
-              <div className="w-24 h-24 rounded-2xl bg-gradient-to-tr from-[#b38867] to-[#7B5E4A] text-white flex items-center justify-center font-bold text-3xl shadow-md border-2 border-white">
+              <div className="w-24 h-24 rounded-2xl bg-gradient-to-tr from-[#14171F] to-[#262B3A] text-white flex items-center justify-center font-bold text-3xl shadow-md border-2 border-white">
                 {mentor.name?.charAt(0) || "M"}
               </div>
               <div className="space-y-2 flex-1">
@@ -174,7 +174,7 @@ export default function MyMentor() {
             {/* Expertises / Learning Activities */}
             <div className="pt-6 border-t border-gray-100 space-y-3">
               <h3 className="text-sm font-bold text-gray-800 flex items-center gap-2">
-                <Sparkles size={16} className="text-[#b38867]" />
+                <Sparkles size={16} className="text-[#9a6f00]" />
                 Keahlian & Bidang Mentoring
               </h3>
               {mentor.learning_activities?.length > 0 ? (
@@ -207,7 +207,7 @@ export default function MyMentor() {
               </Link>
               <a
                 href={`mailto:${mentor.email}?subject=Konsultasi%20Program%20Mentoring`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs font-semibold rounded-xl shadow-xs transition"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs font-semibold rounded-xl shadow-xs transition"
               >
                 <Mail size={14} />
                 Kirim Email Konsultasi
@@ -253,7 +253,7 @@ export default function MyMentor() {
               <div className="pt-3 border-t border-gray-100 flex flex-col gap-2">
                 <Link
                   to="/mentee-dashboard/tasks"
-                  className="w-full text-center py-2 px-3 text-xs font-semibold rounded-xl bg-amber-50 text-[#7B5E4A] hover:bg-amber-100 transition"
+                  className="w-full text-center py-2 px-3 text-xs font-semibold rounded-xl bg-amber-50 text-[#14171F] hover:bg-amber-100 transition"
                 >
                   Tugas dari Mentor
                 </Link>

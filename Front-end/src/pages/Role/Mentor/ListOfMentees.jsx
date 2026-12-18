@@ -128,10 +128,10 @@ const ListOfMentees = () => {
             className="p-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition shadow-sm"
             title="Refresh Data"
           >
-            <RefreshCw size={18} className={loading ? "animate-spin text-[#b38867]" : ""} />
+            <RefreshCw size={18} className={loading ? "animate-spin text-[#9a6f00]" : ""} />
           </button>
           <span className="text-xs font-semibold px-3 py-2 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl flex items-center gap-1.5 shadow-sm">
-            <Users size={14} className="text-[#b38867]" />
+            <Users size={14} className="text-[#9a6f00]" />
             Total Mentee: {pairings.length}
           </span>
         </div>
@@ -189,7 +189,7 @@ const ListOfMentees = () => {
             placeholder="Cari nama, email, no HP mentee..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-xs md:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#b38867] focus:border-[#b38867] outline-none"
+            className="w-full pl-10 pr-4 py-2 text-xs md:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 focus:border-[#F4B840] outline-none"
           />
         </div>
 
@@ -236,7 +236,7 @@ const ListOfMentees = () => {
       {/* Grid Mentee Cards */}
       {loading ? (
         <div className="p-16 flex items-center justify-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-          <RefreshCw className="animate-spin text-[#b38867] mr-3" size={24} />
+          <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={24} />
           <span>Memuat data mentee bimbingan...</span>
         </div>
       ) : filteredPairings.length > 0 ? (
@@ -279,7 +279,7 @@ const ListOfMentees = () => {
 
                   {/* Profile Mentee Header */}
                   <div className="flex items-start gap-3.5 mb-4">
-                    <div className="w-12 h-12 rounded-full bg-[#b38867]/15 text-[#b38867] font-bold text-lg flex items-center justify-center border border-[#b38867]/30 shrink-0">
+                    <div className="w-12 h-12 rounded-full bg-[#F4B840]/15 text-[#9a6f00] font-bold text-lg flex items-center justify-center border border-[#F4B840]/40 shrink-0">
                       {mentee?.name ? mentee.name.charAt(0).toUpperCase() : "M"}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -387,7 +387,7 @@ const ListOfMentees = () => {
                       </div>
                       <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#b38867] rounded-full transition-all duration-300"
+                          className="h-full bg-[#14171F] rounded-full transition-all duration-300"
                           style={{ width: `${stats.task_progress_pct}%` }}
                         />
                       </div>
@@ -402,7 +402,7 @@ const ListOfMentees = () => {
                     className="py-2 text-center text-xs font-semibold bg-white hover:bg-gray-100 border border-gray-200 text-gray-700 rounded-xl transition flex items-center justify-center gap-1 shadow-2xs"
                     title="Lihat Detail Mentee"
                   >
-                    <Eye size={13} className="text-[#b38867]" />
+                    <Eye size={13} className="text-[#9a6f00]" />
                     <span>Detail</span>
                   </button>
 
@@ -467,7 +467,7 @@ const ListOfMentees = () => {
             <div className="p-6 space-y-5">
               {/* Profil Card */}
               <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                <div className="w-14 h-14 rounded-full bg-[#b38867]/20 text-[#b38867] font-bold text-xl flex items-center justify-center border border-[#b38867]/30 shrink-0">
+                <div className="w-14 h-14 rounded-full bg-[#F4B840]/15 text-[#9a6f00] font-bold text-xl flex items-center justify-center border border-[#F4B840]/40 shrink-0">
                   {selectedMentee.mentee?.name ? selectedMentee.mentee.name.charAt(0).toUpperCase() : "M"}
                 </div>
                 <div className="min-w-0 flex-1">

@@ -90,7 +90,13 @@ export default function Login() {
       if (error.response?.status === 401) msg = "Email atau kata sandi tidak sesuai.";
       else if (error.response?.status === 419) msg = "Sesi telah berakhir. Silakan muat ulang halaman.";
       else if (error.response?.status === 422)
-        msg = error.response.data.message || "Data yang dimasukkan tidak valid.";
+        msg = error.response.data?.message || "Data yang dimasukkan tidak valid.";
+      else if (error.response?.status === 429)
+        msg = "Terlalu banyak percobaan login. Silakan tunggu sebentar.";
+      else if (error.response)
+        msg =
+          error.response.data?.message ||
+          `Server backend mengalami error (HTTP ${error.response.status}).`;
       else if (error.request) msg = "Tidak dapat terhubung ke server backend.";
 
       setErrorMessage(msg);

@@ -72,7 +72,7 @@ export default function TutoringSchedule() {
           onClick={() => setFilter("all")}
           className={`pb-3 text-sm font-semibold border-b-2 transition-all ${
             filter === "all"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#14171F] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -82,7 +82,7 @@ export default function TutoringSchedule() {
           onClick={() => setFilter("upcoming")}
           className={`pb-3 text-sm font-semibold border-b-2 transition-all ${
             filter === "upcoming"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#14171F] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -92,7 +92,7 @@ export default function TutoringSchedule() {
           onClick={() => setFilter("past")}
           className={`pb-3 text-sm font-semibold border-b-2 transition-all ${
             filter === "past"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#14171F] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -159,7 +159,7 @@ export default function TutoringSchedule() {
 
                   <div className="space-y-1.5 pt-2 border-t border-gray-100 text-xs text-gray-600">
                     <div className="flex items-center gap-2">
-                      <Clock size={14} className="text-[#b38867]" />
+                      <Clock size={14} className="text-[#9a6f00]" />
                       <span>
                         {new Date(sch.start_time).toLocaleString("id-ID", {
                           weekday: "long",
@@ -190,7 +190,7 @@ export default function TutoringSchedule() {
 
                   {sch.session_notes && (
                     <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs space-y-1">
-                      <div className="flex items-center justify-between gap-2 font-bold text-[#7B5E4A]">
+                      <div className="flex items-center justify-between gap-2 font-bold text-[#14171F]">
                         <span className="inline-flex items-center gap-1.5">
                           <FileText size={13} />
                           Notulensi Sesi Mentor

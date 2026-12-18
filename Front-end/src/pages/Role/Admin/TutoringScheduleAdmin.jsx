@@ -87,7 +87,7 @@ const TutoringScheduleAdmin = () => {
       {/* Grid Kartu Jadwal */}
       {loading ? (
         <div className="p-12 flex items-center justify-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-          <RefreshCw className="animate-spin text-[#b38867] mr-3" size={20} />
+          <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={20} />
           <span>Memuat jadwal bimbingan...</span>
         </div>
       ) : filteredSchedules.length > 0 ? (
@@ -112,7 +112,7 @@ const TutoringScheduleAdmin = () => {
 
                 <div className="mt-4 space-y-2 text-xs text-gray-600">
                   <div className="flex items-center gap-2">
-                    <CalendarIcon size={15} className="text-[#b38867]" />
+                    <CalendarIcon size={15} className="text-[#9a6f00]" />
                     <span>
                       {sch.start_time || sch.schedule_date
                         ? new Date(sch.start_time || sch.schedule_date).toLocaleDateString("id-ID", {
@@ -127,7 +127,7 @@ const TutoringScheduleAdmin = () => {
 
                   {sch.start_time && (
                     <div className="flex items-center gap-2">
-                      <Clock size={15} className="text-[#b38867]" />
+                      <Clock size={15} className="text-[#9a6f00]" />
                       <span>
                         {new Date(sch.start_time).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
                         {" - "}

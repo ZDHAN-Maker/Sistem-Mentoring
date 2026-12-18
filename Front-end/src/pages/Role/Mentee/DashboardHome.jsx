@@ -79,7 +79,7 @@ export default function DashboardHome() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-16 text-gray-500">
-        <RefreshCw className="animate-spin text-[#b38867] mr-3" size={24} />
+        <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={24} />
         <span className="font-medium">Memuat data dashboard mentee...</span>
       </div>
     );
@@ -127,59 +127,60 @@ export default function DashboardHome() {
   const pendingTasks = tasks.slice(0, 3);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-[#b38867] to-[#7B5E4A] rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+      <div className="bg-[#14171F] rounded-3xl p-6 sm:p-7 text-white border border-white/10 shadow-xl relative overflow-hidden">
+        <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 max-w-2xl">
-          <span className="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-semibold uppercase tracking-wider mb-3">
-            Portal Mentee
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F4B840]/15 border border-[#F4B840]/30 text-[#F4B840] rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-3">
+            Portal Belajar Mentee
           </span>
-          <h1 className="text-2xl sm:text-3xl font-bold">
-            Semangat Belajar, {user?.name || "Mentee"}! 👋
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Semangat Belajar, {user?.name || "Mentee"}!
           </h1>
-          <p className="mt-2 text-white/90 text-sm sm:text-base leading-relaxed">
+          <p className="mt-2 text-slate-400 text-xs sm:text-sm leading-relaxed">
             Pantau materi pembelajaran, selesaikan tugas tepat waktu, dan jangan lewatkan sesi mentoring bersama pembimbing Anda.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
             <Link
               to="/mentee-dashboard/tasks"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#7B5E4A] font-semibold text-sm rounded-xl hover:bg-amber-50 shadow transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F4B840] hover:bg-[#e5a82e] text-[#14171F] font-extrabold text-xs rounded-xl shadow-md transition"
             >
-              Lihat Tugas Saya
-              <ArrowRight size={16} />
+              <span>Lihat Tugas Saya</span>
+              <ArrowRight size={15} />
             </Link>
             <Link
               to="/mentee-dashboard/schedule"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium text-sm rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white font-bold text-xs rounded-xl transition"
             >
-              Jadwal Sesi Mentoring
+              <span>Jadwal Sesi Mentoring</span>
             </Link>
           </div>
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((c, i) => {
           const Icon = c.icon;
           return (
             <div
               key={i}
-              className={`bg-white p-5 rounded-2xl border ${c.border} shadow-sm hover:shadow-md transition-shadow`}
+              className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 hover:-translate-y-0.5 transition-all duration-300 group"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
                     {c.title}
                   </p>
-                  <h3 className="text-2xl font-bold text-gray-800 mt-1">
+                  <h3 className="font-display text-2xl font-extrabold text-stone-900 mt-1.5">
                     {c.value}
                   </h3>
-                  <p className="text-xs text-gray-400 mt-1">{c.subtitle}</p>
+                  <p className="text-xs text-stone-500 mt-1 font-medium">{c.subtitle}</p>
                 </div>
-                <div className={`p-3 rounded-2xl ${c.color}`}>
-                  <Icon size={24} />
+                <div className="w-11 h-11 rounded-xl bg-[#F5F4F0] text-[#14171F] group-hover:bg-[#14171F] group-hover:text-[#F4B840] transition-colors flex items-center justify-center shrink-0">
+                  <Icon size={20} />
                 </div>
               </div>
             </div>
@@ -193,12 +194,12 @@ export default function DashboardHome() {
         <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-bold text-gray-800 flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-[#b38867]" />
+              <UserCheck className="w-5 h-5 text-[#9a6f00]" />
               Mentor Pembimbing
             </h3>
             <Link
               to="/mentee-dashboard/mentor"
-              className="text-xs font-semibold text-[#b38867] hover:underline"
+              className="text-xs font-semibold text-[#9a6f00] hover:underline"
             >
               Detail
             </Link>
@@ -207,7 +208,7 @@ export default function DashboardHome() {
           {mentorData?.mentor ? (
             <div className="space-y-4">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-amber-100 text-[#b38867] flex items-center justify-center font-bold text-xl uppercase border-2 border-[#b38867]/20">
+                <div className="w-14 h-14 rounded-full bg-amber-100 text-[#9a6f00] flex items-center justify-center font-bold text-xl uppercase border-2 border-[#F4B840]/40">
                   {mentorData.mentor.name?.charAt(0) || "M"}
                 </div>
                 <div>
@@ -235,7 +236,7 @@ export default function DashboardHome() {
                     {mentorData.mentor.learning_activities.map((act) => (
                       <span
                         key={act.id}
-                        className="px-2 py-0.5 rounded-lg text-xs bg-amber-50 text-[#7B5E4A] font-medium border border-amber-200/60"
+                        className="px-2 py-0.5 rounded-lg text-xs bg-amber-50 text-[#14171F] font-medium border border-amber-200/60"
                       >
                         {act.title}
                       </span>
@@ -253,7 +254,7 @@ export default function DashboardHome() {
             </div>
           ) : (
             <div className="text-center py-6 space-y-3">
-              <div className="w-12 h-12 rounded-full bg-amber-50 flex items-center justify-center mx-auto text-[#b38867]">
+              <div className="w-12 h-12 rounded-full bg-amber-50 flex items-center justify-center mx-auto text-[#9a6f00]">
                 <KeyRound size={22} />
               </div>
               <div>
@@ -295,7 +296,7 @@ export default function DashboardHome() {
             </h3>
             <Link
               to="/mentee-dashboard/schedule"
-              className="text-xs font-semibold text-[#b38867] hover:underline"
+              className="text-xs font-semibold text-[#9a6f00] hover:underline"
             >
               Semua
             </Link>
@@ -363,7 +364,7 @@ export default function DashboardHome() {
             </h3>
             <Link
               to="/mentee-dashboard/tasks"
-              className="text-xs font-semibold text-[#b38867] hover:underline"
+              className="text-xs font-semibold text-[#9a6f00] hover:underline"
             >
               Buka Semua
             </Link>
@@ -406,7 +407,7 @@ export default function DashboardHome() {
                   )}
                   <Link
                     to="/mentee-dashboard/tasks"
-                    className="mt-2 text-xs font-medium text-[#b38867] hover:underline inline-flex items-center gap-1"
+                    className="mt-2 text-xs font-medium text-[#9a6f00] hover:underline inline-flex items-center gap-1"
                   >
                     Kerjakan / Kumpulkan &rarr;
                   </Link>

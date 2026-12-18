@@ -14,13 +14,10 @@ import {
   CreditCard,
   FileText,
   LogOut,
-  Sparkles,
-  ChevronRight,
   Settings,
   MessageSquare,
   KeyRound,
-  Menu,
-  X
+  X,
 } from "lucide-react";
 
 export default function Sidebar() {
@@ -33,6 +30,12 @@ export default function Sidebar() {
     setMobileOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    const handleToggle = () => setMobileOpen((prev) => !prev);
+    window.addEventListener("maccalos:toggle-sidebar", handleToggle);
+    return () => window.removeEventListener("maccalos:toggle-sidebar", handleToggle);
+  }, []);
+
   const handleLogout = async () => {
     await logout();
     navigate("/login");
@@ -42,7 +45,7 @@ export default function Sidebar() {
   const menuConfig = {
     admin: [
       {
-        section: "Utama",
+        section: "Ringkasan",
         items: [
           { name: "Dashboard", path: "/admin-dashboard", icon: LayoutDashboard },
         ],
@@ -55,7 +58,7 @@ export default function Sidebar() {
         ],
       },
       {
-        section: "Master Data & Akademik",
+        section: "Akademik & Paket",
         items: [
           { name: "Learning Activities", path: "/admin-dashboard/learning-activities", icon: BookOpen },
           { name: "Paket Langganan", path: "/admin-dashboard/plans", icon: CreditCard },
@@ -64,21 +67,16 @@ export default function Sidebar() {
         ],
       },
       {
-        section: "Komunikasi",
+        section: "Komunikasi & Sistem",
         items: [
-          { name: "Notifikasi & Pengumuman", path: "/admin-dashboard/announcements", icon: Bell },
-        ],
-      },
-      {
-        section: "Pengaturan",
-        items: [
-          { name: "Pengaturan Akun", path: "/admin-dashboard/settings", icon: Settings },
+          { name: "Pengumuman", path: "/admin-dashboard/announcements", icon: Bell },
+          { name: "Pengaturan", path: "/admin-dashboard/settings", icon: Settings },
         ],
       },
     ],
     mentor: [
       {
-        section: "Utama",
+        section: "Workspace",
         items: [
           { name: "Dashboard", path: "/mentor-dashboard", icon: LayoutDashboard },
           { name: "Kelas & Undangan", path: "/mentor-dashboard/classes", icon: KeyRound },
@@ -86,7 +84,7 @@ export default function Sidebar() {
         ],
       },
       {
-        section: "Aktivitas Bimbingan",
+        section: "Bimbingan",
         items: [
           { name: "Jadwal Mentoring", path: "/mentor-dashboard/schedules", icon: Calendar },
           { name: "Beri Tugas", path: "/mentor-dashboard/tasks", icon: CheckSquare },
@@ -95,16 +93,11 @@ export default function Sidebar() {
         ],
       },
       {
-        section: "Komunikasi",
+        section: "Komunikasi & Akun",
         items: [
-          { name: "Pesan & Chat Mentee", path: "/mentor-dashboard/chat", icon: MessageSquare },
+          { name: "Chat Mentee", path: "/mentor-dashboard/chat", icon: MessageSquare },
           { name: "Pengumuman", path: "/mentor-dashboard/announcements", icon: Bell },
-        ],
-      },
-      {
-        section: "Pengaturan",
-        items: [
-          { name: "Pengaturan Akun", path: "/mentor-dashboard/settings", icon: Settings },
+          { name: "Pengaturan & Paket", path: "/mentor-dashboard/settings", icon: Settings },
         ],
       },
     ],
@@ -121,23 +114,18 @@ export default function Sidebar() {
         items: [
           { name: "Materi & Aktivitas", path: "/mentee-dashboard/learning-activities", icon: BookOpen },
           { name: "Tugas Saya", path: "/mentee-dashboard/tasks", icon: CheckSquare },
-          { name: "Laporan Perkembangan", path: "/mentee-dashboard/reports", icon: FileText },
-          { name: "Sertifikat Saya", path: "/mentee-dashboard/certificates", icon: Award },
+          { name: "Laporan Progres", path: "/mentee-dashboard/reports", icon: FileText },
+          { name: "Sertifikat", path: "/mentee-dashboard/certificates", icon: Award },
         ],
       },
       {
-        section: "Bimbingan & Mentor",
+        section: "Bimbingan & Akun",
         items: [
-          { name: "Jadwal Bimbingan", path: "/mentee-dashboard/schedule", icon: Calendar },
-          { name: "Mentor Pembimbing", path: "/mentee-dashboard/mentor", icon: UserCheck },
+          { name: "Jadwal Sesi", path: "/mentee-dashboard/schedule", icon: Calendar },
+          { name: "Mentor Saya", path: "/mentee-dashboard/mentor", icon: UserCheck },
           { name: "Chat Mentor", path: "/mentee-dashboard/chat", icon: MessageSquare },
           { name: "Pengumuman", path: "/mentee-dashboard/announcements", icon: Bell },
-        ],
-      },
-      {
-        section: "Pengaturan",
-        items: [
-          { name: "Pengaturan Akun", path: "/mentee-dashboard/settings", icon: Settings },
+          { name: "Pengaturan", path: "/mentee-dashboard/settings", icon: Settings },
         ],
       },
     ],
@@ -145,21 +133,19 @@ export default function Sidebar() {
 
   const sections = menuConfig[role] || [];
 
-  const getRoleDisplayName = (r) => {
-    switch (r) {
-      case "admin":
-        return "Admin Panel";
-      case "mentor":
-        return "Mentor Panel";
-      case "mentee":
-        return "Mentee Panel";
-      default:
-        return "Portal Mentoring";
-    }
+  const getRoleBadge = (r) => {
+    if (r === "admin") return "Admin";
+    if (r === "mentor") return "Mentor";
+    if (r === "mentee") return "Mentee";
+    return "Portal";
   };
 
   const isItemActive = (path) => {
-    if (path === "/admin-dashboard" || path === "/mentor-dashboard" || path === "/mentee-dashboard") {
+    if (
+      path === "/admin-dashboard" ||
+      path === "/mentor-dashboard" ||
+      path === "/mentee-dashboard"
+    ) {
       return location.pathname === path || location.pathname === path + "/";
     }
     return location.pathname === path || location.pathname.startsWith(path + "/");
@@ -167,75 +153,73 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Mobile Drawer Trigger */}
-      <button
-        type="button"
-        onClick={() => setMobileOpen(true)}
-        aria-label="Buka menu navigasi"
-        className="lg:hidden fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#191C23] text-[#F4B840] shadow-lg border border-white/10 text-xs font-bold"
-      >
-        <Menu size={16} />
-        <span>Menu</span>
-      </button>
-
       {/* Mobile Backdrop */}
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden fixed inset-0 bg-black/45 backdrop-blur-xs z-40"
+          className="lg:hidden fixed inset-0 bg-[#0B0D12]/65 backdrop-blur-xs z-40 transition-opacity"
         />
       )}
 
       <aside
-        className={`w-68 bg-white border-r border-gray-200 flex flex-col justify-between h-screen fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:z-20 select-none shadow-xs transform transition-transform duration-200 ${
+        className={`w-[260px] shrink-0 bg-[#12151D] text-slate-300 border-r border-white/[0.07] flex flex-col justify-between h-dvh fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:z-30 select-none transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        {/* Top Header / Logo Section */}
-        <div>
-          <div className="p-6 border-b border-gray-100 flex items-center justify-between gap-2">
-            <div
-              className="flex items-center gap-3.5 group cursor-pointer min-w-0"
-              onClick={() => navigate(`/${role}-dashboard`)}
-            >
-          <img
-            src="/assets/maccalos-logo.svg"
-            alt="Maccalos"
-            className="w-11 h-11 object-contain group-hover:scale-105 group-hover:rotate-2 transition-all duration-300 shadow-xs rounded-2xl"
-          />
-          <div className="min-w-0">
-            <h1 className="font-bold text-gray-900 text-base leading-tight tracking-tight">
-              Maccalos
-            </h1>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
-                {getRoleDisplayName(role)}
-              </span>
-              </div>
+        {/* Subtle ambient gold glow at top */}
+        <div
+          aria-hidden="true"
+          className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-[#F4B840]/[0.07] to-transparent pointer-events-none"
+        />
+
+        {/* Brand Header */}
+        <div className="relative z-10 px-5 h-16 border-b border-white/[0.07] flex items-center justify-between shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate(`/${role}-dashboard`)}
+            className="flex items-center gap-3 group cursor-pointer text-left min-w-0"
+          >
+            <div className="w-9 h-9 rounded-xl bg-[#1A1E29] border border-[#F4B840]/30 p-1.5 flex items-center justify-center shrink-0 group-hover:border-[#F4B840]/60 transition">
+              <img
+                src="/assets/maccalos-logo.svg"
+                alt="Maccalos"
+                className="w-full h-full object-contain"
+              />
             </div>
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              aria-label="Tutup menu navigasi"
-              className="lg:hidden p-1.5 text-gray-400 hover:text-gray-700 rounded-lg"
-            >
-              <X size={18} />
-            </button>
-          </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-display font-extrabold text-white text-[15px] tracking-tight leading-none">
+                  Maccalos
+                </span>
+                <span className="px-1.5 py-0.5 rounded-md bg-[#F4B840]/15 text-[#F4B840] border border-[#F4B840]/25 text-[9px] font-extrabold uppercase tracking-wider leading-none">
+                  {getRoleBadge(role)}
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-400 font-medium mt-1 truncate">
+                Workspace Mentoring
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Tutup menu navigasi"
+            className="lg:hidden p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition"
+          >
+            <X size={18} />
+          </button>
         </div>
 
-        {/* Scrollable Navigation Area */}
-        <div className="px-4 py-5 overflow-y-auto max-h-[calc(100vh-175px)] space-y-6">
+        {/* Navigation Links (Thin hidden-style scrollbar, compact spacing so all items stay visible) */}
+        <nav className="relative z-10 flex-1 overflow-y-auto maccalos-scroll-dark px-3 py-4 space-y-4">
           {sections.map((sec, sIdx) => (
-            <div key={sIdx} className="space-y-1.5">
-              {/* Section Header */}
-              <div className="px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+            <div key={sIdx} className="space-y-1">
+              <div className="px-3 pb-0.5 text-[10px] font-bold text-slate-500 uppercase tracking-[0.12em]">
                 {sec.section}
               </div>
 
-              {/* Menu Items */}
-              <ul className="space-y-1">
+              <ul className="space-y-0.5">
                 {sec.items.map((item, iIdx) => {
                   const Icon = item.icon;
                   const active = isItemActive(item.path);
@@ -243,34 +227,28 @@ export default function Sidebar() {
                   return (
                     <li key={iIdx}>
                       <button
+                        type="button"
                         onClick={() => navigate(item.path)}
-                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold group transition-all duration-200 ease-in-out relative ${
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-200 relative group cursor-pointer ${
                           active
-                            ? "bg-gradient-to-r from-[#b38867] to-[#9c7152] text-white shadow-sm shadow-[#b38867]/30 translate-x-1"
-                            : "text-gray-600 hover:text-[#7B5E4A] hover:bg-amber-50/70 hover:translate-x-1.5"
+                            ? "bg-white/[0.09] text-white font-semibold shadow-2xs"
+                            : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.045]"
                         }`}
                       >
-                        <div className="flex items-center gap-3">
-                          <Icon
-                            size={17}
-                            className={`transition-all duration-200 ${
-                              active
-                                ? "text-white scale-110"
-                                : "text-gray-400 group-hover:text-[#b38867] group-hover:scale-110 group-hover:rotate-2"
-                            }`}
-                          />
-                          <span className="truncate">{item.name}</span>
-                        </div>
-
-                        {/* Animated Arrow / Active Indicator */}
-                        {active ? (
-                          <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                        ) : (
-                          <ChevronRight
-                            size={14}
-                            className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 text-gray-400 group-hover:text-[#b38867]"
-                          />
+                        {/* Active Gold Accent Bar */}
+                        {active && (
+                          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[#F4B840]" />
                         )}
+
+                        <Icon
+                          size={16}
+                          className={`shrink-0 transition-colors duration-200 ${
+                            active
+                              ? "text-[#F4B840]"
+                              : "text-slate-500 group-hover:text-slate-300"
+                          }`}
+                        />
+                        <span className="truncate flex-1 text-left">{item.name}</span>
                       </button>
                     </li>
                   );
@@ -278,35 +256,41 @@ export default function Sidebar() {
               </ul>
             </div>
           ))}
-        </div>
-      </div>
+        </nav>
 
-      {/* Bottom User Profile & Logout Section */}
-      <div className="p-4 border-t border-gray-100 bg-gray-50/60">
-        <div className="p-3 bg-white rounded-2xl border border-gray-200/80 shadow-xs flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#b38867] to-[#7B5E4A] text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
-              {user?.name?.charAt(0) || "U"}
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-gray-800 truncate leading-none">
-                {user?.name || "Pengguna"}
-              </p>
-              <p className="text-[10px] text-gray-400 capitalize mt-1 truncate">
-                {role || "Member"}
-              </p>
-            </div>
+        {/* Compact Bottom User Card */}
+        <div className="relative z-10 p-3 border-t border-white/[0.07] shrink-0">
+          <div className="p-2.5 rounded-2xl bg-white/[0.04] border border-white/[0.07] flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => navigate(`/${role}-dashboard/settings`)}
+              className="flex items-center gap-2.5 min-w-0 flex-1 text-left group cursor-pointer"
+              title="Buka pengaturan akun"
+            >
+              <div className="w-8 h-8 rounded-xl bg-[#F4B840] text-[#12151D] font-black text-xs flex items-center justify-center shrink-0">
+                {user?.name?.charAt(0)?.toUpperCase() || "U"}
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-white truncate leading-tight group-hover:text-[#F4B840] transition">
+                  {user?.name || "Pengguna"}
+                </p>
+                <p className="text-[10px] text-slate-400 truncate mt-0.5">
+                  {user?.email || getRoleBadge(role)}
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Keluar dari akun"
+              aria-label="Keluar dari akun"
+              className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition shrink-0 cursor-pointer"
+            >
+              <LogOut size={15} />
+            </button>
           </div>
-
-          <button
-            onClick={handleLogout}
-            title="Keluar dari akun"
-            className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all duration-200 shrink-0 group"
-          >
-            <LogOut size={16} className="group-hover:rotate-12 transition-transform duration-200" />
-          </button>
         </div>
-      </div>
       </aside>
     </>
   );

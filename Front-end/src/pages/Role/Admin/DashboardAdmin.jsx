@@ -19,7 +19,7 @@ const DashboardAdmin = () => {
   const { role } = useAuth();
 
   return (
-    <div className="flex min-h-screen bg-[#f8fafc]">
+    <div className="flex min-h-screen bg-[#F5F4F0] text-stone-900">
       {/* Sidebar khusus Admin */}
       <Sidebar role={role} />
 
@@ -29,7 +29,7 @@ const DashboardAdmin = () => {
         <Navbar />
 
         {/* Dynamic Sub-page Container */}
-        <main className="flex-1 p-6 md:p-8 w-full min-w-0">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0 max-w-[1440px] mx-auto animate-maccalos-page-in">
           <Routes>
             <Route path="/" element={<DashboardHomeAdmin />} />
             <Route path="/pairings" element={<PairingAdmin />} />

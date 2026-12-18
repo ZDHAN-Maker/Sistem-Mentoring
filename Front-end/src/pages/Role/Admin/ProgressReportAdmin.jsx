@@ -134,7 +134,7 @@ const ProgressReportAdmin = () => {
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 flex items-center justify-center text-gray-500">
-            <RefreshCw className="animate-spin text-[#b38867] mr-3" size={20} />
+            <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={20} />
             <span>Memuat laporan perkembangan...</span>
           </div>
         ) : (
@@ -173,7 +173,7 @@ const ProgressReportAdmin = () => {
                         <td className="py-4 px-6 text-center">
                           <button
                             onClick={() => setSelectedReport(r)}
-                            className="px-3 py-1.5 text-xs font-medium text-[#b38867] bg-[#b38867]/10 hover:bg-[#b38867]/20 rounded-lg transition"
+                            className="px-3 py-1.5 text-xs font-medium text-[#9a6f00] bg-[#F4B840]/15 hover:bg-[#F4B840]/15 rounded-lg transition"
                           >
                             Detail
                           </button>

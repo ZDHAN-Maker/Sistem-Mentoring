@@ -219,7 +219,7 @@ export default function TwoFactorSettingsCard() {
 
       {loading ? (
         <div className="flex items-center gap-2 text-xs text-gray-500 py-4">
-          <RefreshCw size={15} className="animate-spin text-[#b38867]" />
+          <RefreshCw size={15} className="animate-spin text-[#9a6f00]" />
           <span>Memeriksa status Verifikasi 2 Langkah...</span>
         </div>
       ) : (
@@ -478,7 +478,7 @@ export default function TwoFactorSettingsCard() {
                       onChange={(e) => setActionPassword(e.target.value)}
                       required
                       placeholder="Kata sandi akun saat ini"
-                      className="flex-1 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                      className="flex-1 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
                     />
                     <button
                       type="submit"

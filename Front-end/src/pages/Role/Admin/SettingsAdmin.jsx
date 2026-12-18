@@ -187,7 +187,7 @@ export default function SettingsAdmin() {
           onClick={() => { setActiveTab("profile"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 transition-all ${
             activeTab === "profile"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#14171F] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -199,7 +199,7 @@ export default function SettingsAdmin() {
           onClick={() => { setActiveTab("security"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 transition-all ${
             activeTab === "security"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#14171F] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -211,7 +211,7 @@ export default function SettingsAdmin() {
           onClick={() => { setActiveTab("system"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 transition-all ${
             activeTab === "system"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#14171F] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -225,7 +225,7 @@ export default function SettingsAdmin() {
         <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
           <form onSubmit={handleProfileSubmit} className="space-y-5">
             <div className="flex items-center gap-5 pb-5 border-b border-gray-100">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#b38867] to-[#7B5E4A] text-white font-bold text-2xl flex items-center justify-center shadow-xs">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#14171F] to-[#262B3A] text-white font-bold text-2xl flex items-center justify-center shadow-xs">
                 {profileData.name?.charAt(0) || "A"}
               </div>
               <div>
@@ -245,7 +245,7 @@ export default function SettingsAdmin() {
                 value={profileData.name}
                 onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
                 required
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -258,7 +258,7 @@ export default function SettingsAdmin() {
                 value={profileData.email}
                 onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
                 required
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -271,7 +271,7 @@ export default function SettingsAdmin() {
                 value={profileData.phone}
                 onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
                 placeholder="Contoh: 081234567890"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -284,7 +284,7 @@ export default function SettingsAdmin() {
                 value={profileData.bio}
                 onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })}
                 placeholder="Deskripsi singkat mengenai peran admin..."
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -292,7 +292,7 @@ export default function SettingsAdmin() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
               >
                 <Save size={16} />
                 {saving ? "Menyimpan..." : "Simpan Perubahan Profil"}
@@ -324,7 +324,7 @@ export default function SettingsAdmin() {
                 onChange={(e) => setPasswordData({ ...passwordData, old_password: e.target.value })}
                 required
                 placeholder="Masukkan kata sandi lama Anda"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -338,7 +338,7 @@ export default function SettingsAdmin() {
                 onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
                 required
                 placeholder="Masukkan kata sandi baru"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -352,7 +352,7 @@ export default function SettingsAdmin() {
                 onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
                 required
                 placeholder="Ketik ulang kata sandi baru"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -360,7 +360,7 @@ export default function SettingsAdmin() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
               >
                 <Key size={16} />
                 {saving ? "Memproses..." : "Perbarui Kata Sandi"}
@@ -391,7 +391,7 @@ export default function SettingsAdmin() {
                 type="text"
                 value={systemConfig.platform_name}
                 onChange={(e) => setSystemConfig({ ...systemConfig, platform_name: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -403,7 +403,7 @@ export default function SettingsAdmin() {
                 type="email"
                 value={systemConfig.support_email}
                 onChange={(e) => setSystemConfig({ ...systemConfig, support_email: e.target.value })}
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -417,7 +417,7 @@ export default function SettingsAdmin() {
                 max={20}
                 value={systemConfig.max_mentees_per_mentor}
                 onChange={(e) => setSystemConfig({ ...systemConfig, max_mentees_per_mentor: Number(e.target.value) })}
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
               <span className="text-[11px] text-gray-400 mt-1 block">
                 Batas rekomendasi sistem saat admin melakukan *Pairing*.
@@ -433,7 +433,7 @@ export default function SettingsAdmin() {
                 type="checkbox"
                 checked={systemConfig.allow_registration}
                 onChange={(e) => setSystemConfig({ ...systemConfig, allow_registration: e.target.checked })}
-                className="w-4 h-4 text-[#b38867] rounded focus:ring-[#b38867]"
+                className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
 
@@ -441,7 +441,7 @@ export default function SettingsAdmin() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
               >
                 <Save size={16} />
                 {saving ? "Menyimpan..." : "Simpan Pengaturan Platform"}

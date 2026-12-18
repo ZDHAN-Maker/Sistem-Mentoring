@@ -87,7 +87,7 @@ const DashboardHomeAdmin = () => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center p-16 gap-3">
-        <RefreshCw className="animate-spin text-[#b38867]" size={32} />
+        <RefreshCw className="animate-spin text-[#9a6f00]" size={32} />
         <span className="text-gray-600 font-medium text-sm">Menyiapkan ringkasan ekosistem mentoring...</span>
       </div>
     );
@@ -127,8 +127,8 @@ const DashboardHomeAdmin = () => {
       value: stats?.total_pairing_aktif ?? 0, 
       sub: `${stats?.total_pairing_selesai ?? 0} Sesi telah selesai`,
       icon: Crown, 
-      color: "bg-[#b38867]/15 text-[#b38867]", 
-      border: "border-[#b38867]/20" 
+      color: "bg-[#F4B840]/15 text-[#9a6f00]", 
+      border: "border-[#F4B840]/40" 
     },
     { 
       title: "Jadwal Tutoring", 
@@ -154,39 +154,38 @@ const DashboardHomeAdmin = () => {
   return (
     <div className="space-y-6 w-full">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-gray-900 via-gray-800 to-[#7B5E4A] rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative overflow-hidden">
+      <div className="bg-[#14171F] rounded-3xl p-6 sm:p-7 text-white border border-white/10 shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative overflow-hidden">
+        <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none" />
         <div className="space-y-2 relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold text-[#f8fafc] border border-white/15">
-            <ShieldCheck size={14} className="text-[#b38867]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4B840]/15 text-[#F4B840] text-[11px] font-extrabold uppercase tracking-wider border border-[#F4B840]/30">
+            <ShieldCheck size={13} />
             <span>Pusat Kendali Administrator</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
             Ringkasan Ekosistem Mentoring
           </h1>
-          <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-            Pantau performa program bimbingan, masa aktif langganan mentee, beban kuota mentor, serta jadwal sesi tutoring secara *real-time*.
+          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Pantau performa program bimbingan, masa aktif langganan mentee, beban kuota mentor, serta jadwal sesi tutoring secara real-time.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 relative z-10">
+        <div className="flex flex-wrap items-center gap-2.5 relative z-10 shrink-0">
           <button
+            type="button"
             onClick={fetchData}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-xl backdrop-blur-md border border-white/20 transition shadow-sm"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold bg-white/[0.08] hover:bg-white/[0.14] text-white rounded-xl border border-white/15 transition cursor-pointer"
           >
-            <RefreshCw size={15} />
+            <RefreshCw size={14} />
             <span>Perbarui Data</span>
           </button>
           <Link
             to="/admin-dashboard/pairings"
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#b38867] hover:bg-[#a27355] text-white rounded-xl shadow-md transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-extrabold bg-[#F4B840] hover:bg-[#e5a82e] text-[#14171F] rounded-xl shadow-md transition"
           >
             <PlusCircle size={15} />
             <span>Pasangkan Mentee</span>
           </Link>
         </div>
-
-        {/* Decorative background element */}
-        <div className="absolute -right-10 -bottom-10 w-60 h-60 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
       </div>
 
       {error && (
@@ -203,17 +202,17 @@ const DashboardHomeAdmin = () => {
           return (
             <div
               key={idx}
-              className={`bg-white p-5 rounded-2xl border ${card.border} shadow-sm hover:shadow-md transition flex items-start justify-between relative overflow-hidden`}
+              className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 hover:-translate-y-0.5 transition-all duration-300 flex items-start justify-between relative overflow-hidden group"
             >
               <div className="space-y-1">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{card.title}</p>
-                <p className="text-3xl font-extrabold text-gray-800">{card.value}</p>
-                <p className={`text-xs mt-1 ${card.alert ? "text-amber-600 font-bold" : "text-gray-400 font-medium"}`}>
+                <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">{card.title}</p>
+                <p className="font-display text-3xl font-extrabold text-stone-900">{card.value}</p>
+                <p className={`text-xs mt-1 ${card.alert ? "text-amber-600 font-bold" : "text-stone-500 font-medium"}`}>
                   {card.sub}
                 </p>
               </div>
-              <div className={`p-3 rounded-2xl ${card.color} shrink-0`}>
-                <Icon size={24} />
+              <div className="w-11 h-11 rounded-xl bg-[#F5F4F0] text-[#14171F] group-hover:bg-[#14171F] group-hover:text-[#F4B840] transition-colors flex items-center justify-center shrink-0">
+                <Icon size={20} />
               </div>
             </div>
           );
@@ -227,10 +226,10 @@ const DashboardHomeAdmin = () => {
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <Crown size={18} className="text-[#b38867]" />
+                <Crown size={18} className="text-[#9a6f00]" />
                 <h3 className="font-bold text-gray-800 text-sm">Status Masa Langganan</h3>
               </div>
-              <Link to="/admin-dashboard/plans" className="text-xs font-semibold text-[#b38867] hover:underline">
+              <Link to="/admin-dashboard/plans" className="text-xs font-semibold text-[#9a6f00] hover:underline">
                 Kelola Paket
               </Link>
             </div>
@@ -293,7 +292,7 @@ const DashboardHomeAdmin = () => {
               </div>
               <Link
                 to="/admin-dashboard/pairings"
-                className="px-3 py-1.5 bg-[#b38867] hover:bg-[#a27355] text-white font-semibold rounded-lg shrink-0 transition"
+                className="px-3 py-1.5 bg-[#14171F] hover:bg-black text-[#F4B840] font-semibold rounded-lg shrink-0 transition"
               >
                 Pasangkan
               </Link>
@@ -306,10 +305,10 @@ const DashboardHomeAdmin = () => {
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <Calendar size={18} className="text-[#b38867]" />
+                <Calendar size={18} className="text-[#9a6f00]" />
                 <h3 className="font-bold text-gray-800 text-sm">Jadwal Bimbingan Mentoring Terdekat</h3>
               </div>
-              <Link to="/admin-dashboard/schedules" className="text-xs font-semibold text-[#b38867] hover:underline flex items-center gap-1">
+              <Link to="/admin-dashboard/schedules" className="text-xs font-semibold text-[#9a6f00] hover:underline flex items-center gap-1">
                 Kelola Semua Jadwal <ArrowRight size={13} />
               </Link>
             </div>
@@ -359,7 +358,7 @@ const DashboardHomeAdmin = () => {
 
           <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
             <span>Total Agenda Terjadwal: <strong>{stats?.total_jadwal ?? 0} Sesi</strong></span>
-            <Link to="/admin-dashboard/schedules" className="text-[#b38867] hover:underline font-semibold">
+            <Link to="/admin-dashboard/schedules" className="text-[#9a6f00] hover:underline font-semibold">
               Buka Kalender Mentoring →
             </Link>
           </div>
@@ -375,7 +374,7 @@ const DashboardHomeAdmin = () => {
           </div>
           <Link
             to="/admin-dashboard/pairings"
-            className="text-xs font-semibold text-[#b38867] hover:underline flex items-center gap-1"
+            className="text-xs font-semibold text-[#9a6f00] hover:underline flex items-center gap-1"
           >
             Buka Manajemen Pairing <ArrowRight size={14} />
           </Link>
@@ -414,7 +413,7 @@ const DashboardHomeAdmin = () => {
 
                     {/* Paket Langganan */}
                     <td className="py-3.5 px-6">
-                      <span className="font-semibold text-[#b38867] block">
+                      <span className="font-semibold text-[#9a6f00] block">
                         {item.subscription_name || item.subscription_plan?.title || "Paket Standar"}
                       </span>
                       <span className="text-[11px] text-gray-400">
@@ -445,7 +444,7 @@ const DashboardHomeAdmin = () => {
                     <td className="py-3.5 px-6 text-center">
                       <Link
                         to="/admin-dashboard/pairings"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#b38867] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#9a6f00] hover:underline"
                       >
                         <Eye size={13} />
                         <span>Kelola</span>
@@ -471,10 +470,10 @@ const DashboardHomeAdmin = () => {
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-gray-100">
             <div className="flex items-center gap-2">
-              <BookOpen size={18} className="text-[#b38867]" />
+              <BookOpen size={18} className="text-[#9a6f00]" />
               <h3 className="font-bold text-gray-800 text-sm">Bidang Keahlian Pembelajaran</h3>
             </div>
-            <Link to="/admin-dashboard/learning-activities" className="text-xs font-semibold text-[#b38867] hover:underline">
+            <Link to="/admin-dashboard/learning-activities" className="text-xs font-semibold text-[#9a6f00] hover:underline">
               Kelola Semua ({activities.length})
             </Link>
           </div>
@@ -483,7 +482,7 @@ const DashboardHomeAdmin = () => {
             {activities.length > 0 ? (
               activities.map((act) => (
                 <div key={act.id} className="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-start gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-[#b38867]/15 text-[#b38867] flex items-center justify-center font-bold text-xs shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-[#F4B840]/15 text-[#9a6f00] flex items-center justify-center font-bold text-xs shrink-0">
                     <Sparkles size={13} />
                   </div>
                   <div className="min-w-0">
@@ -504,7 +503,7 @@ const DashboardHomeAdmin = () => {
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-gray-100">
             <div className="flex items-center gap-2">
-              <Activity size={18} className="text-[#b38867]" />
+              <Activity size={18} className="text-[#9a6f00]" />
               <h3 className="font-bold text-gray-800 text-sm">Pusat Navigasi & Tindakan Cepat</h3>
             </div>
           </div>

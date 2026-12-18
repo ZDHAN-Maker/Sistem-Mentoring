@@ -51,7 +51,7 @@ export default function ExportButton({
         className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 rounded-xl text-xs sm:text-sm font-bold shadow-2xs transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         title="Pilih format unduhan laporan"
       >
-        <Download size={15} className="text-[#b38867]" />
+        <Download size={15} className="text-[#9a6f00]" />
         <span>{label}</span>
         <ChevronDown
           size={14}
