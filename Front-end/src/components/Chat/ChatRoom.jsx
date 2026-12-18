@@ -289,7 +289,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                 onClick={() => setFilterTab("paired")}
                 className={`flex-1 py-1 rounded-lg transition text-center ${
                   filterTab === "paired"
-                    ? "bg-white text-[#14171F] shadow-2xs"
+                    ? "bg-white text-slate-900 shadow-2xs"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
                 title="Kontak mentor/mentee bimbingan resmi"

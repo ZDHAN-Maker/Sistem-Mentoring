@@ -241,17 +241,26 @@ export default function Sidebar() {
                       <button
                         type="button"
                         onClick={() => navigate(item.path)}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12.5px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] relative group cursor-pointer ${
+                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12.5px] transition-all duration-200 relative group cursor-pointer ${
                           active
-                            ? "bg-white text-[#0B0C0E] font-bold shadow-sm"
+                            ? "font-extrabold"
                             : "text-zinc-400 font-medium hover:text-zinc-100 hover:bg-white/[0.05]"
                         }`}
+                        style={
+                          active
+                            ? {
+                                backgroundColor: "var(--maccalos-accent)",
+                                color: "var(--maccalos-accent-fg)",
+                                boxShadow: "0 4px 16px -4px var(--maccalos-accent-glow)",
+                              }
+                            : undefined
+                        }
                       >
                         <Icon
                           size={15}
                           className={`shrink-0 transition-colors ${
                             active
-                              ? "text-[#0B0C0E]"
+                              ? ""
                               : "text-zinc-500 group-hover:text-zinc-200"
                           }`}
                         />
@@ -260,7 +269,7 @@ export default function Sidebar() {
                           <span
                             className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase ${
                               active
-                                ? "bg-[#0B0C0E] text-white"
+                                ? "bg-[#0B0C0E]/90 text-white"
                                 : "bg-[#F4B840]/15 text-[#F4B840] border border-[#F4B840]/30"
                             }`}
                           >
