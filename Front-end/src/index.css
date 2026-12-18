@@ -90,15 +90,15 @@
   color: #f3f4f6;
 }
 
-.dark .bg-\[\#F5F4F0\]\/85 {
-  background-color: rgba(11, 12, 14, 0.9) !important;
+.dark .bg-\[\#F5F4F0\]\/85,
+.dark .bg-\[\#F5F4F0\]\/95 {
+  background-color: rgba(11, 12, 14, 0.94) !important;
 }
 
 .dark .bg-white,
 .dark .bg-white\/80,
 .dark .bg-white\/90 {
-  background-color: rgba(20, 21, 25, 0.88) !important;
-  backdrop-filter: blur(12px);
+  background-color: #141519 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
@@ -267,19 +267,6 @@
   color: #d8b4fe !important;
 }
 
-.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-.dark select,
-.dark textarea {
-  background-color: #1b202c !important;
-  color: #f8fafc !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
-
-.dark input::placeholder,
-.dark textarea::placeholder {
-  color: #64748b !important;
-}
-
 .dark .from-amber-50,
 .dark .from-amber-50\/50,
 .dark .from-gray-50,
@@ -361,31 +348,26 @@
 }
 
 .animate-maccalos-fade-up {
-  animation: maccalos-fade-up 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-fade-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-maccalos-fade-slide {
-  animation: maccalos-fade-slide 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-fade-slide 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-maccalos-float-slow {
-  animation: maccalos-float-slow 9s ease-in-out infinite;
-}
-
-.animate-maccalos-glow-slow {
-  animation: maccalos-glow-slow 12s ease-in-out infinite;
-}
-
+.animate-maccalos-float-slow,
+.animate-maccalos-glow-slow,
 .animate-maccalos-bg-drift {
-  animation: maccalos-bg-drift 22s ease-in-out infinite;
+  /* Disabled continuous 60fps compositor loops for lightweight rendering */
+  animation: none;
 }
 
 .animate-maccalos-bar-fill {
-  animation: maccalos-bar-fill 1300ms cubic-bezier(0.22, 1, 0.36, 1) 450ms both;
+  animation: maccalos-bar-fill 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-maccalos-page-in {
-  animation: maccalos-fade-up 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-fade-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes maccalos-route-enter {
@@ -440,33 +422,33 @@
 }
 
 .animate-maccalos-route-enter {
-  animation: maccalos-route-enter 780ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: maccalos-route-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-maccalos-title-glide {
-  animation: maccalos-title-glide 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-title-glide 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-maccalos-route-sweep {
-  animation: maccalos-route-sweep 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-route-sweep 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-maccalos-modal-enter {
-  animation: maccalos-modal-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-modal-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Staggered Children Reveal for KPI Grids & Cards */
+/* Crisp Staggered Reveal */
 .maccalos-stagger-children > * {
-  animation: maccalos-fade-up 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-fade-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.maccalos-stagger-children > *:nth-child(1) { animation-delay: 60ms; }
-.maccalos-stagger-children > *:nth-child(2) { animation-delay: 140ms; }
-.maccalos-stagger-children > *:nth-child(3) { animation-delay: 220ms; }
-.maccalos-stagger-children > *:nth-child(4) { animation-delay: 300ms; }
-.maccalos-stagger-children > *:nth-child(5) { animation-delay: 380ms; }
-.maccalos-stagger-children > *:nth-child(6) { animation-delay: 460ms; }
-.maccalos-stagger-children > *:nth-child(7) { animation-delay: 540ms; }
-.maccalos-stagger-children > *:nth-child(8) { animation-delay: 620ms; }
+.maccalos-stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.maccalos-stagger-children > *:nth-child(2) { animation-delay: 30ms; }
+.maccalos-stagger-children > *:nth-child(3) { animation-delay: 60ms; }
+.maccalos-stagger-children > *:nth-child(4) { animation-delay: 90ms; }
+.maccalos-stagger-children > *:nth-child(5) { animation-delay: 120ms; }
+.maccalos-stagger-children > *:nth-child(6) { animation-delay: 150ms; }
+.maccalos-stagger-children > *:nth-child(7) { animation-delay: 180ms; }
+.maccalos-stagger-children > *:nth-child(8) { animation-delay: 200ms; }
 
 /* Sleek Thin Scrollbars */
 .maccalos-scroll-dark {

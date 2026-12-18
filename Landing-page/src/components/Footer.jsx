@@ -14,7 +14,9 @@ export default function Footer() {
           src="/promo-bg.svg"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none select-none animate-maccalos-bg-drift"
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none select-none"
         />
         <Reveal duration={950} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-left relative z-10">
           <div className="space-y-2 max-w-xl">

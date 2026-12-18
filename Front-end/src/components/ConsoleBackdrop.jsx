@@ -2,8 +2,7 @@ import React from "react";
 
 /**
  * Shared atmospheric Command Console backdrop for all Portal dashboards.
- * Keeps /assets/maccalos-bg.jpg clearly visible behind cards in both Dark & Light modes
- * along with an architectural grid and subtle ambient accent glow.
+ * Uses GPU-friendly static compositing (no continuous 60fps drift or blur-3xl filter).
  */
 export default function ConsoleBackdrop() {
   return (
@@ -11,28 +10,28 @@ export default function ConsoleBackdrop() {
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
     >
-      {/* Generated Brand Background Image */}
       <img
         src="/assets/maccalos-bg.jpg"
         alt=""
-        className="w-full h-full object-cover object-center opacity-[0.18] dark:opacity-[0.42] transition-opacity duration-500 animate-maccalos-bg-drift"
+        decoding="async"
+        className="w-full h-full object-cover object-center opacity-[0.16] dark:opacity-[0.38]"
       />
 
       {/* Balanced Mode-Aware Scrim */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#F5F4F0]/78 via-[#F5F4F0]/62 to-[#EAE7DF]/78 dark:from-[#0B0C0E]/74 dark:via-[#0B0C0E]/54 dark:to-[#0B0C0E]/78" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[#F5F4F0]/80 via-[#F5F4F0]/65 to-[#EAE7DF]/80 dark:from-[#0B0C0E]/76 dark:via-[#0B0C0E]/56 dark:to-[#0B0C0E]/80" />
 
-      {/* Subtle Ambient Accent Radial Glow */}
+      {/* Lightweight CSS Radial Accent Glow (zero filter:blur cost) */}
       <div
-        className="absolute -top-32 right-0 w-[540px] h-[540px] rounded-full blur-3xl opacity-35 dark:opacity-45"
+        className="absolute inset-0 opacity-40 dark:opacity-50"
         style={{
           background:
-            "radial-gradient(circle, var(--maccalos-accent-glow) 0%, transparent 70%)",
+            "radial-gradient(620px circle at 92% 6%, var(--maccalos-accent-soft) 0%, transparent 70%)",
         }}
       />
 
       {/* Architectural Telemetry Grid */}
       <div
-        className="absolute inset-0 opacity-[0.04] dark:opacity-[0.055]"
+        className="absolute inset-0 opacity-[0.035] dark:opacity-[0.05]"
         style={{
           backgroundImage:
             "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",

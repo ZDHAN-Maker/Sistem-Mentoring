@@ -33,7 +33,9 @@ export default function HeroSection() {
         src="/hero-bg.jpg"
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none animate-maccalos-bg-drift"
+        decoding="async"
+        fetchPriority="high"
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
       />
       <div
         aria-hidden="true"

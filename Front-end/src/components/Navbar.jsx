@@ -363,7 +363,7 @@ const Navbar = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-14 bg-[#F5F4F0]/85 backdrop-blur-xl border-b border-stone-200/80 px-4 sm:px-6 flex justify-between items-center gap-3 relative">
+      <header className="sticky top-0 z-30 h-14 bg-[#F5F4F0]/95 backdrop-blur-xs border-b border-stone-200/80 px-4 sm:px-6 flex justify-between items-center gap-3 relative">
         {/* Dynamic Accent Route Sweep Indicator on Every Page Switch */}
         <span
           key={`sweep-${cleanPath}`}

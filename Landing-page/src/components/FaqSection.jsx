@@ -18,6 +18,8 @@ export default function FaqSection() {
         src="/hero-bg.jpg"
         alt=""
         aria-hidden="true"
+        loading="lazy"
+        decoding="async"
         className="hidden dark:block absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none select-none"
       />
       <div

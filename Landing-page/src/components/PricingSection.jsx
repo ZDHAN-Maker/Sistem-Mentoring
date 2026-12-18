@@ -153,7 +153,9 @@ export default function PricingSection() {
               src="/promo-bg.svg"
               alt=""
               aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none animate-maccalos-bg-drift"
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
             />
           <div className="w-11 h-11 rounded-2xl bg-[#F4B840]/15 border border-[#F4B840]/40 text-[#F4B840] flex items-center justify-center shrink-0 relative z-10">
             <TrendingUp size={20} />

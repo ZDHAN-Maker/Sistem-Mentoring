@@ -79,17 +79,6 @@ export function CircularArcGauge({
 
       <div className="relative w-44 h-36 mx-auto flex items-center justify-center">
         <svg viewBox="0 0 150 135" className="w-full h-full overflow-visible">
-          <defs>
-            <filter id="maccalos-arc-glow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow
-                dx="0"
-                dy="0"
-                stdDeviation="3.5"
-                floodColor="var(--maccalos-accent)"
-                floodOpacity="0.65"
-              />
-            </filter>
-          </defs>
           {/* Background track */}
           <circle
             cx="75"
@@ -115,7 +104,20 @@ export function CircularArcGauge({
             strokeDasharray="2 7"
             transform="rotate(135 75 78)"
           />
-          {/* Active glowing arc */}
+          {/* Soft ambient underlay arc (lightweight, no SVG filter pass) */}
+          <circle
+            cx="75"
+            cy="78"
+            r={radius}
+            fill="none"
+            stroke="var(--maccalos-accent)"
+            strokeOpacity="0.22"
+            strokeWidth="17"
+            strokeLinecap="round"
+            strokeDasharray={`${filled} ${circumference}`}
+            transform="rotate(135 75 78)"
+          />
+          {/* Active crisp arc */}
           <circle
             cx="75"
             cy="78"
@@ -126,8 +128,7 @@ export function CircularArcGauge({
             strokeLinecap="round"
             strokeDasharray={`${filled} ${circumference}`}
             transform="rotate(135 75 78)"
-            filter="url(#maccalos-arc-glow)"
-            className="transition-all duration-1000 ease-out"
+            className="transition-[stroke-dasharray] duration-500 ease-out"
           />
         </svg>
 

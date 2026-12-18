@@ -162,27 +162,22 @@
 }
 
 .animate-maccalos-fade-up {
-  animation: maccalos-fade-up 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-fade-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-maccalos-fade-scale {
-  animation: maccalos-fade-scale 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-fade-scale 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-maccalos-tab-in {
-  animation: maccalos-tab-in 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-tab-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-maccalos-float-slow {
-  animation: maccalos-float-slow 9s ease-in-out infinite;
-}
-
-.animate-maccalos-glow-slow {
-  animation: maccalos-glow-slow 11s ease-in-out infinite;
-}
-
+.animate-maccalos-float-slow,
+.animate-maccalos-glow-slow,
 .animate-maccalos-bg-drift {
-  animation: maccalos-bg-drift 24s ease-in-out infinite;
+  /* Disabled continuous infinite GPU loops for light CPU/battery performance */
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
