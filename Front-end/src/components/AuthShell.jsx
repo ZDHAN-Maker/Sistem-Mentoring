@@ -32,22 +32,36 @@ export default function AuthShell({
   const pricingUrl = `${landingRoot}/#harga`;
 
   return (
-    <div className="h-dvh w-screen overflow-hidden relative bg-[#0E1015] grid grid-cols-1 lg:grid-cols-12 select-none">
+    <div className="h-dvh w-screen overflow-hidden relative bg-[#EAE7DF] dark:bg-[#0B0C0E] p-3 lg:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 select-none">
+      {/* Shared Full-Screen Atmospheric Backdrop */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
+      >
+        <img
+          src="/assets/maccalos-bg.jpg"
+          alt=""
+          decoding="async"
+          className="w-full h-full object-cover object-center opacity-[0.22] dark:opacity-[0.45]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#F5F4F0]/75 via-[#F5F4F0]/60 to-[#EAE7DF]/80 dark:from-[#0B0C0E]/75 dark:via-[#0B0C0E]/55 dark:to-[#0B0C0E]/82" />
+      </div>
+
       {/* ===================================================================== */}
-      {/* LEFT STAGE: FULL-BLEED ARCHITECTURAL SHOWCASE (DESKTOP)               */}
+      {/* LEFT STAGE: ROUNDED FLOATING ARCHITECTURAL SHOWCASE (DESKTOP)         */}
       {/* ===================================================================== */}
-      <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative flex-col justify-between p-7 xl:p-10 overflow-hidden text-white">
-        {/* Atmospheric Brand Background */}
+      <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative z-10 flex-col justify-between p-7 xl:p-9 rounded-[32px] border border-white/10 overflow-hidden text-white bg-[#111215] shadow-2xl">
+        {/* Atmospheric Brand Background inside Showcase Card */}
         <img
           src="/assets/maccalos-bg.jpg"
           alt=""
           aria-hidden="true"
           decoding="async"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-75 pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-70 pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-br from-[#0E1015]/90 via-[#151923]/65 to-[#0A0C10]/95 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-br from-[#0B0C0E]/88 via-[#141519]/62 to-[#0B0C0E]/92 pointer-events-none"
         />
         {/* Subtle Gold Radial Glow (filter-free) + Architectural Grid */}
         <div
@@ -136,14 +150,14 @@ export default function AuthShell({
 
           {/* Non-generic Architectural Glass Bento Preview */}
           <div
-            style={{ animationDelay: "520ms" }}
+            style={{ animationDelay: "180ms" }}
             className="animate-maccalos-fade-up grid grid-cols-12 gap-3 pt-1"
           >
-            <div className="col-span-7 rounded-2xl bg-white/[0.07] backdrop-blur-xl border border-white/15 p-4 shadow-xl space-y-3 hover:-translate-y-1 hover:border-[#F4B840]/35 transition-all duration-500">
+            <div className="col-span-7 rounded-3xl bg-white/[0.07] backdrop-blur-md border border-white/15 p-4 shadow-xl space-y-3 hover:-translate-y-0.5 hover:border-[#F4B840]/35 transition-all duration-300">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-[#F4B840]/20 text-[#F4B840] flex items-center justify-center">
-                    <Users size={14} />
+                  <div className="w-8 h-8 rounded-xl bg-[#F4B840]/20 text-[#F4B840] flex items-center justify-center">
+                    <Users size={15} />
                   </div>
                   <div>
                     <p className="text-[11px] font-bold text-white leading-none">
@@ -154,7 +168,7 @@ export default function AuthShell({
                     </p>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold">
                   0% Komisi
                 </span>
               </div>
@@ -170,7 +184,7 @@ export default function AuthShell({
               </div>
             </div>
 
-            <div className="col-span-5 rounded-2xl bg-[#191C23]/85 backdrop-blur-xl border border-[#F4B840]/25 p-4 shadow-xl flex flex-col justify-between space-y-2.5 hover:-translate-y-1 hover:border-[#F4B840]/50 transition-all duration-500">
+            <div className="col-span-5 rounded-3xl bg-[#191C23]/85 backdrop-blur-md border border-[#F4B840]/25 p-4 shadow-xl flex flex-col justify-between space-y-2.5 hover:-translate-y-0.5 hover:border-[#F4B840]/50 transition-all duration-300">
               <div className="flex items-center justify-between">
                 <KeyRound size={15} className="text-[#F4B840]" />
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
@@ -187,7 +201,7 @@ export default function AuthShell({
               </div>
             </div>
 
-            <div className="col-span-12 rounded-2xl bg-white/[0.05] backdrop-blur-md border border-white/10 px-4 py-2.5 flex items-center justify-between gap-3 text-[11px] text-slate-200">
+            <div className="col-span-12 rounded-2xl bg-white/[0.06] backdrop-blur-sm border border-white/10 px-4 py-2.5 flex items-center justify-between gap-3 text-[11px] text-slate-200">
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <CalendarCheck2 size={14} className="text-[#F4B840]" />
                 Jadwal 1-on-1 &amp; Notulensi
@@ -212,9 +226,9 @@ export default function AuthShell({
       </div>
 
       {/* ===================================================================== */}
-      {/* RIGHT STAGE: FIXED-SCREEN INTERACTIVE AUTH SURFACE                    */}
+      {/* RIGHT STAGE: ROUNDED FLOATING AUTH SURFACE                            */}
       {/* ===================================================================== */}
-      <div className="lg:col-span-6 xl:col-span-5 h-dvh relative flex flex-col justify-between bg-[#FAF8F4] lg:border-l lg:border-[#F4B840]/25 overflow-hidden">
+      <div className="lg:col-span-6 xl:col-span-5 relative z-10 h-full flex flex-col justify-between rounded-[32px] bg-[#FAF8F4]/95 dark:bg-[#111215]/95 border border-stone-200/80 dark:border-[#23262D] shadow-2xl overflow-hidden">
         {/* Mobile Atmospheric Header Strip */}
         <div className="lg:hidden relative bg-[#141720] text-white px-4 py-3 flex items-center justify-between border-b border-white/10 shrink-0">
           <a href={LANDING_URL} className="inline-flex items-center gap-2">
@@ -231,14 +245,14 @@ export default function AuthShell({
         </div>
 
         {/* Top Mode Switcher Pill (Desktop + Mobile) */}
-        <div className="px-6 sm:px-8 pt-4 lg:pt-5 flex items-center justify-between gap-2 shrink-0">
-          <div className="inline-flex p-1 rounded-full bg-stone-200/80 border border-stone-300/70">
+        <div className="px-5 sm:px-7 pt-4 lg:pt-5 flex items-center justify-between gap-2 shrink-0">
+          <div className="inline-flex p-1 rounded-full bg-stone-200/80 dark:bg-[#0B0C0E] border border-stone-300/70 dark:border-[#23262D]">
             <Link
               to={`/login${switchQuery}`}
               className={`px-4 py-1.5 rounded-full text-xs font-extrabold transition ${
                 mode === "login"
                   ? "maccalos-active-pill shadow-xs"
-                  : "text-stone-600 hover:text-stone-900"
+                  : "text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-white"
               }`}
             >
               Masuk
@@ -248,7 +262,7 @@ export default function AuthShell({
               className={`px-4 py-1.5 rounded-full text-xs font-extrabold transition ${
                 mode === "register"
                   ? "maccalos-active-pill shadow-xs"
-                  : "text-stone-600 hover:text-stone-900"
+                  : "text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-white"
               }`}
             >
               Daftar Akun
@@ -256,7 +270,7 @@ export default function AuthShell({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <div className="hidden sm:inline-flex items-center gap-1 px-2 py-1.5 rounded-full bg-white border border-stone-200">
+            <div className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white dark:bg-[#141519] border border-stone-200 dark:border-[#23262D]">
               {ACCENT_PRESETS.map((preset) => (
                 <button
                   key={preset.id}
@@ -276,13 +290,13 @@ export default function AuthShell({
               onClick={toggleTheme}
               title={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
               aria-label={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
-              className="w-8 h-8 rounded-full bg-white border border-stone-200 hover:border-[#F4B840] text-stone-600 flex items-center justify-center shadow-2xs transition cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white dark:bg-[#141519] border border-stone-200 dark:border-[#23262D] hover:border-[#F4B840] text-stone-600 flex items-center justify-center shadow-2xs transition cursor-pointer"
             >
               {isDark ? <Sun size={14} className="text-[#F4B840]" /> : <Moon size={14} />}
             </button>
             <a
               href={pricingUrl}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-stone-200 hover:border-[#F4B840] text-xs font-semibold text-stone-700 shadow-2xs transition"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white dark:bg-[#141519] border border-stone-200 dark:border-[#23262D] hover:border-[#F4B840] text-xs font-semibold text-stone-700 dark:text-zinc-200 shadow-2xs transition"
             >
               <span>Paket</span>
               <ArrowUpRight size={13} className="text-[#F4B840]" />
@@ -290,18 +304,18 @@ export default function AuthShell({
           </div>
         </div>
 
-        {/* Centered Form Area (Never scrolls on desktop; safe fallback only on tiny phones) */}
-        <div className="flex-1 flex items-center justify-center px-6 sm:px-8 py-2 overflow-y-auto lg:overflow-hidden">
+        {/* Centered Rounded Form Card */}
+        <div className="flex-1 flex items-center justify-center px-4 sm:px-7 py-2 overflow-y-auto lg:overflow-hidden">
           <div
             key={mode}
-            className="w-full max-w-md select-text animate-maccalos-fade-up"
+            className="w-full max-w-md select-text rounded-[26px] bg-white dark:bg-[#141519] border border-stone-200/90 dark:border-[#23262D] p-5 sm:p-6 shadow-xl animate-maccalos-fade-up"
           >
             {children}
           </div>
         </div>
 
         {/* Compact Bottom Strip */}
-        <div className="px-6 sm:px-8 pb-3.5 pt-1 text-center text-[11px] text-stone-400 font-medium shrink-0">
+        <div className="px-6 sm:px-8 pb-3.5 pt-1 text-center text-[11px] text-stone-400 dark:text-zinc-500 font-medium shrink-0">
           Platform Website Mentoring Siap Pakai &bull; 0% Potongan Komisi
         </div>
       </div>

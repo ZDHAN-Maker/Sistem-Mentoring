@@ -230,7 +230,7 @@ export default function Login() {
                   required
                   autoFocus
                   disabled={isLoading}
-                  className="w-full pl-10 pr-4 py-3 bg-white border border-stone-200 rounded-xl text-base text-slate-900 placeholder-slate-400 tracking-[0.28em] font-black text-center uppercase focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 transition disabled:bg-stone-100"
+                  className="w-full pl-10 pr-4 py-3 bg-stone-50 dark:bg-[#0E1013] border border-stone-200 dark:border-[#23262D] rounded-2xl text-base text-slate-900 placeholder-slate-400 tracking-[0.28em] font-black text-center uppercase focus:outline-none focus:border-[#F4B840] transition disabled:opacity-60"
                 />
               </div>
             </div>
@@ -238,7 +238,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={isLoading || !twoFactorCode.trim()}
-              className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#191C23] hover:bg-black text-[#F4B840] font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-500 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full py-3 px-5 rounded-full font-extrabold text-xs sm:text-sm transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer maccalos-accent-pill"
             >
               {isLoading ? (
                 <>
@@ -333,8 +333,8 @@ export default function Login() {
           )}
 
           {/* Quick Demo Role Bar */}
-          <div className="rounded-xl bg-stone-100/90 border border-stone-200/90 px-3 py-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-stone-600 shrink-0">
+          <div className="rounded-2xl bg-stone-100 dark:bg-[#0E1013] border border-stone-200 dark:border-[#23262D] px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-stone-600 dark:text-zinc-400 shrink-0">
               Coba Demo:
             </span>
             <div className="flex items-center gap-1.5">
@@ -347,10 +347,10 @@ export default function Login() {
                   key={demo.label}
                   type="button"
                   onClick={() => fillDemoAccount(demo.mail)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all duration-400 cursor-pointer ${
+                  className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all duration-300 cursor-pointer ${
                     email === demo.mail
-                      ? "bg-[#191C23] text-[#F4B840] border-[#191C23]"
-                      : "bg-white text-stone-700 border-stone-200 hover:border-[#F4B840]"
+                      ? "maccalos-active-pill border-transparent shadow-xs"
+                      : "bg-white dark:bg-[#141519] text-stone-700 dark:text-zinc-300 border-stone-200 dark:border-[#23262D] hover:border-[#F4B840]"
                   }`}
                 >
                   {demo.label}
@@ -380,7 +380,7 @@ export default function Login() {
                   placeholder="nama@email.com"
                   required
                   disabled={isLoading}
-                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-stone-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 font-medium transition disabled:bg-stone-100"
+                  className="w-full pl-10 pr-4 py-2.5 bg-stone-50 dark:bg-[#0E1013] border border-stone-200 dark:border-[#23262D] rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] font-medium transition disabled:opacity-60"
                 />
               </div>
             </div>
@@ -418,7 +418,7 @@ export default function Login() {
                   placeholder="••••••••"
                   required
                   disabled={isLoading}
-                  className="w-full pl-10 pr-10 py-2.5 bg-white border border-stone-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 font-medium transition disabled:bg-stone-100"
+                  className="w-full pl-10 pr-10 py-2.5 bg-stone-50 dark:bg-[#0E1013] border border-stone-200 dark:border-[#23262D] rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] font-medium transition disabled:opacity-60"
                 />
                 <button
                   type="button"
@@ -450,11 +450,11 @@ export default function Login() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#191C23] hover:bg-black text-[#F4B840] font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-500 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full py-3 px-5 rounded-full font-extrabold text-xs sm:text-sm hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer maccalos-accent-pill"
             >
               {isLoading ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-[#F4B840]/30 border-t-[#F4B840] rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
                   <span>Memverifikasi...</span>
                 </>
               ) : (

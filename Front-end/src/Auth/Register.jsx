@@ -170,9 +170,9 @@ export default function Register() {
 
         {/* Compact Selected Plan Strip */}
         {selectedPlan && selectedRole === "Mentor" && (
-          <div className="px-3.5 py-2.5 rounded-xl bg-[#191C23] text-white border border-[#F4B840]/35 shadow-sm flex items-center justify-between gap-3">
+          <div className="px-3.5 py-2.5 rounded-2xl bg-[#0E1013] text-white border border-[#F4B840]/35 shadow-sm flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#F4B840]/15 border border-[#F4B840]/30 text-[#F4B840] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#F4B840]/15 border border-[#F4B840]/30 text-[#F4B840] flex items-center justify-center shrink-0">
                 <CreditCard size={15} />
               </div>
               <div className="min-w-0">
@@ -188,7 +188,7 @@ export default function Register() {
             </div>
             <a
               href={pricingUrl}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] text-[11px] font-bold shadow-2xs transition-all duration-400 hover:-translate-y-0.5 shrink-0"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F4B840] text-[#191C23] text-[11px] font-bold shadow-2xs transition-all duration-300 hover:-translate-y-0.5 shrink-0"
             >
               <span>Ubah Paket</span>
               <ArrowUpRight size={12} />
@@ -201,23 +201,23 @@ export default function Register() {
           <button
             type="button"
             onClick={() => setSelectedRole("Mentor")}
-            className={`px-3 py-2 rounded-xl border text-left transition-all duration-400 cursor-pointer flex items-center gap-2.5 ${
+            className={`px-3 py-2.5 rounded-2xl border text-left transition-all duration-300 cursor-pointer flex items-center gap-2.5 ${
               selectedRole === "Mentor"
-                ? "bg-[#191C23] text-white border-[#191C23] shadow-xs"
-                : "bg-white text-slate-700 border-stone-200 hover:border-stone-300"
+                ? "maccalos-active-pill border-transparent shadow-xs"
+                : "bg-stone-50 dark:bg-[#0E1013] text-slate-700 border-stone-200 dark:border-[#23262D] hover:border-[#F4B840]"
             }`}
           >
             <Briefcase
               size={15}
               className={`shrink-0 ${
-                selectedRole === "Mentor" ? "text-[#F4B840]" : "text-slate-400"
+                selectedRole === "Mentor" ? "text-current" : "text-slate-400"
               }`}
             />
             <div className="min-w-0">
               <p className="text-xs font-extrabold leading-none">Mentor / Coach</p>
               <p
                 className={`text-[10px] mt-1 truncate ${
-                  selectedRole === "Mentor" ? "text-slate-300" : "text-slate-400"
+                  selectedRole === "Mentor" ? "opacity-75" : "text-slate-400"
                 }`}
               >
                 Kelola kelas &amp; mentee
@@ -228,23 +228,23 @@ export default function Register() {
           <button
             type="button"
             onClick={() => setSelectedRole("Mentee")}
-            className={`px-3 py-2 rounded-xl border text-left transition-all duration-400 cursor-pointer flex items-center gap-2.5 ${
+            className={`px-3 py-2.5 rounded-2xl border text-left transition-all duration-300 cursor-pointer flex items-center gap-2.5 ${
               selectedRole === "Mentee"
-                ? "bg-[#191C23] text-white border-[#191C23] shadow-xs"
-                : "bg-white text-slate-700 border-stone-200 hover:border-stone-300"
+                ? "maccalos-active-pill border-transparent shadow-xs"
+                : "bg-stone-50 dark:bg-[#0E1013] text-slate-700 border-stone-200 dark:border-[#23262D] hover:border-[#F4B840]"
             }`}
           >
             <GraduationCap
               size={15}
               className={`shrink-0 ${
-                selectedRole === "Mentee" ? "text-[#F4B840]" : "text-slate-400"
+                selectedRole === "Mentee" ? "text-current" : "text-slate-400"
               }`}
             />
             <div className="min-w-0">
               <p className="text-xs font-extrabold leading-none">Mentee / Pelajar</p>
               <p
                 className={`text-[10px] mt-1 truncate ${
-                  selectedRole === "Mentee" ? "text-slate-300" : "text-slate-400"
+                  selectedRole === "Mentee" ? "opacity-75" : "text-slate-400"
                 }`}
               >
                 Belajar &amp; tugas proyek
@@ -289,7 +289,7 @@ export default function Register() {
                 placeholder="Masukkan nama lengkap Anda"
                 required
                 disabled={isLoading}
-                className="w-full pl-9 pr-3 py-2 bg-white border border-stone-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 font-medium transition disabled:bg-stone-100"
+                className="w-full pl-9 pr-3 py-2 bg-stone-50 dark:bg-[#0E1013] border border-stone-200 dark:border-[#23262D] rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] font-medium transition disabled:opacity-60"
               />
             </div>
           </div>
@@ -313,7 +313,7 @@ export default function Register() {
                 placeholder="nama@email.com"
                 required
                 disabled={isLoading}
-                className="w-full pl-9 pr-3 py-2 bg-white border border-stone-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 font-medium transition disabled:bg-stone-100"
+                className="w-full pl-9 pr-3 py-2 bg-stone-50 dark:bg-[#0E1013] border border-stone-200 dark:border-[#23262D] rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] font-medium transition disabled:opacity-60"
               />
             </div>
           </div>
@@ -338,7 +338,7 @@ export default function Register() {
                   placeholder="Min. 8 karakter"
                   required
                   disabled={isLoading}
-                  className="w-full pl-9 pr-8 py-2 bg-white border border-stone-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 font-medium transition disabled:bg-stone-100"
+                  className="w-full pl-9 pr-8 py-2 bg-stone-50 dark:bg-[#0E1013] border border-stone-200 dark:border-[#23262D] rounded-2xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] font-medium transition disabled:opacity-60"
                 />
                 <button
                   type="button"
@@ -373,7 +373,7 @@ export default function Register() {
                   placeholder="Ulangi kata sandi"
                   required
                   disabled={isLoading}
-                  className="w-full pl-9 pr-8 py-2 bg-white border border-stone-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 font-medium transition disabled:bg-stone-100"
+                  className="w-full pl-9 pr-8 py-2 bg-stone-50 dark:bg-[#0E1013] border border-stone-200 dark:border-[#23262D] rounded-2xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] font-medium transition disabled:opacity-60"
                 />
                 <button
                   type="button"
@@ -407,7 +407,7 @@ export default function Register() {
                   onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
                   placeholder="Contoh: MCLS-AB12CD"
                   disabled={isLoading}
-                  className="w-full pl-9 pr-4 py-2 bg-white border border-stone-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 uppercase tracking-wider focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/25 font-bold transition disabled:bg-stone-100"
+                  className="w-full pl-9 pr-4 py-2 bg-stone-50 dark:bg-[#0E1013] border border-stone-200 dark:border-[#23262D] rounded-2xl text-xs text-slate-800 placeholder-slate-400 uppercase tracking-wider focus:outline-none focus:border-[#F4B840] font-bold transition disabled:opacity-60"
                 />
               </div>
             </div>
@@ -445,7 +445,7 @@ export default function Register() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-2.5 px-4 rounded-xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-500 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full py-2.5 px-5 rounded-full font-extrabold text-xs sm:text-sm hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer maccalos-accent-pill"
           >
             {isLoading ? (
               <>
