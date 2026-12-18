@@ -388,7 +388,7 @@ const ListOfMentees = () => {
                       </div>
                       <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#14171F] rounded-full transition-all duration-300"
+                          className="h-full bg-[#F4B840] rounded-full transition-all duration-300"
                           style={{ width: `${stats.task_progress_pct}%` }}
                         />
                       </div>

@@ -673,7 +673,7 @@ export default function MentorExams() {
 
       {loading ? (
         <div className="bg-white rounded-2xl border border-stone-200 p-16 flex items-center justify-center gap-3 text-stone-500">
-          <RefreshCw size={20} className="animate-spin text-[#14171F]" />
+          <RefreshCw size={20} className="animate-spin text-[#9a6f00]" />
           <span className="text-sm font-medium">Memuat Bank Soal &amp; Paket Ujian...</span>
         </div>
       ) : (
@@ -754,7 +754,7 @@ export default function MentorExams() {
                   <button
                     type="button"
                     onClick={() => setShowCategoryInput(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-dashed border-stone-300 hover:border-[#14171F] text-xs font-bold text-stone-700 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-dashed border-stone-300 hover:border-[#F4B840] text-xs font-bold text-stone-700 cursor-pointer"
                   >
                     <FolderPlus size={14} />
                     <span>Topik Baru</span>

@@ -171,7 +171,7 @@ export default function StudentPortalMentee() {
               <div className="pt-2 flex gap-2">
                 <Link
                   to="/mentee-dashboard/mentor"
-                  className="w-full text-center py-2 text-xs font-semibold text-[#14171F] bg-amber-50 hover:bg-amber-100 rounded-xl transition"
+                  className="w-full text-center py-2 text-xs font-semibold text-[#9a6f00] bg-amber-50 hover:bg-amber-100 rounded-xl transition"
                 >
                   Lihat Profil Lengkap Mentor &rarr;
                 </Link>
@@ -220,7 +220,7 @@ export default function StudentPortalMentee() {
           <div className="pt-1">
             <Link
               to="/mentee-dashboard/mentor"
-              className="text-xs font-bold text-[#14171F] hover:underline"
+              className="text-xs font-bold text-[#9a6f00] hover:underline"
             >
               {mentorData?.mentor ? "Lihat Detail Mentor &rarr;" : "Masukkan Kode Undangan Kelas &rarr;"}
             </Link>

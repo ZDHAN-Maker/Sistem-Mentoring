@@ -139,7 +139,7 @@ export default function MyTasks() {
           onClick={() => setActiveTab("all")}
           className={`pb-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
             activeTab === "all"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -149,7 +149,7 @@ export default function MyTasks() {
           onClick={() => setActiveTab("pending")}
           className={`pb-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
             activeTab === "pending"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -159,7 +159,7 @@ export default function MyTasks() {
           onClick={() => setActiveTab("submitted")}
           className={`pb-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
             activeTab === "submitted"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -169,7 +169,7 @@ export default function MyTasks() {
           onClick={() => setActiveTab("reviewed")}
           className={`pb-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
             activeTab === "reviewed"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >

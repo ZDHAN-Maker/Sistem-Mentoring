@@ -537,7 +537,7 @@ const Navbar = () => {
                         type="button"
                         onClick={() => fetchNotifs(false)}
                         className={`p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-200/60 transition cursor-pointer ${
-                          isRefreshing ? 'animate-spin text-[#12151D]' : ''
+                          isRefreshing ? 'animate-spin text-[#9a6f00]' : ''
                         }`}
                         title="Segarkan notifikasi"
                       >

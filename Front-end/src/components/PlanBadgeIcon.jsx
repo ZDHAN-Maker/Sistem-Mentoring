@@ -19,9 +19,9 @@ export default function PlanBadgeIcon({ level, icon, title = "", size = "lg", cl
     t.includes("premium")
   ) {
     lvl = "02";
-    lvlStyle = "bg-amber-50/80 text-[#14171F] border-[#F4B840]/40 shadow-xs";
+    lvlStyle = "bg-amber-50/80 text-[#9a6f00] border-[#F4B840]/40 shadow-xs";
     subColor = "text-[#9a6f00]";
-    numColor = "text-[#14171F]";
+    numColor = "text-[#9a6f00]";
   } else if (
     level === 3 || 
     level === "03" || 

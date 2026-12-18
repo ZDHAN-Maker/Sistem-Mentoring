@@ -311,7 +311,7 @@ export default function SettingsMentor() {
           onClick={() => { setActiveTab("profile"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "profile"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -323,7 +323,7 @@ export default function SettingsMentor() {
           onClick={() => { setActiveTab("expertises"); setSearchParams({ tab: "expertises" }); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "expertises"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -335,7 +335,7 @@ export default function SettingsMentor() {
           onClick={() => { setActiveTab("workspace"); setSearchParams({ tab: "workspace" }); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "workspace"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -347,7 +347,7 @@ export default function SettingsMentor() {
           onClick={() => { setActiveTab("security"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "security"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -359,7 +359,7 @@ export default function SettingsMentor() {
           onClick={() => { setActiveTab("notifications"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "notifications"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -378,7 +378,7 @@ export default function SettingsMentor() {
               </div>
               <div>
                 <h3 className="font-bold text-gray-800 text-base">{profileData.name || "Mentor"}</h3>
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-[#14171F] border border-amber-200 inline-block mt-1">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-[#9a6f00] border border-amber-200 inline-block mt-1">
                   Mentor Profesional
                 </span>
               </div>
@@ -459,7 +459,7 @@ export default function SettingsMentor() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
               >
                 <Save size={16} />
                 {saving ? "Menyimpan..." : "Simpan Profil Mentor"}
@@ -521,7 +521,7 @@ export default function SettingsMentor() {
             <button
               onClick={handleSaveExpertises}
               disabled={saving}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
             >
               <Save size={16} />
               {saving ? "Menyimpan..." : "Simpan Pilihan Keahlian"}
@@ -552,7 +552,7 @@ export default function SettingsMentor() {
                   type="button"
                   onClick={() => setBillingCycle("yearly")}
                   className={`px-3 py-1 rounded-lg text-xs font-bold ${
-                    billingCycle === "yearly" ? "bg-[#191C23] text-[#F4B840]" : "text-gray-600"
+                    billingCycle === "yearly" ? "maccalos-accent-pill" : "text-gray-600"
                   }`}
                 >
                   Tahunan (Gratis 2 Bln)
@@ -561,7 +561,7 @@ export default function SettingsMentor() {
                   type="button"
                   onClick={() => setBillingCycle("monthly")}
                   className={`px-3 py-1 rounded-lg text-xs font-bold ${
-                    billingCycle === "monthly" ? "bg-[#191C23] text-[#F4B840]" : "text-gray-600"
+                    billingCycle === "monthly" ? "maccalos-accent-pill" : "text-gray-600"
                   }`}
                 >
                   Bulanan
@@ -621,7 +621,7 @@ export default function SettingsMentor() {
                       <div className="flex items-center justify-between">
                         <h4 className="font-extrabold text-gray-900 text-sm">{plan.name}</h4>
                         {isCurrent && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#191C23] text-[#F4B840]">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold maccalos-accent-pill">
                             Aktif
                           </span>
                         )}
@@ -646,7 +646,7 @@ export default function SettingsMentor() {
                       className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition disabled:opacity-50 ${
                         isCurrent
                           ? "bg-gray-100 text-gray-500 cursor-default"
-                          : "bg-[#191C23] hover:bg-black text-[#F4B840]"
+                          : "maccalos-accent-pill cursor-pointer"
                       }`}
                     >
                       {isCurrent ? "Paket Saat Ini" : `Pilih ${plan.name}`}
@@ -707,7 +707,7 @@ export default function SettingsMentor() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#191C23] hover:bg-black text-[#F4B840] text-xs font-bold rounded-xl transition disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 maccalos-accent-pill text-xs font-bold rounded-xl transition cursor-pointer disabled:opacity-50"
               >
                 <UserPlus size={14} />
                 Tambah Mentor
@@ -775,7 +775,7 @@ export default function SettingsMentor() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
               >
                 <Key size={16} />
                 {saving ? "Memproses..." : "Perbarui Kata Sandi"}
@@ -828,7 +828,7 @@ export default function SettingsMentor() {
           <div className="pt-3">
             <button
               onClick={() => setFeedback({ type: "success", message: "Preferensi notifikasi berhasil disimpan." })}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition"
+              className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
             >
               <Save size={16} />
               Simpan Preferensi

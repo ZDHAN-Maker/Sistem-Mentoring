@@ -72,7 +72,7 @@ export default function TutoringSchedule() {
           onClick={() => setFilter("all")}
           className={`pb-3 text-sm font-semibold border-b-2 transition-all ${
             filter === "all"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -82,7 +82,7 @@ export default function TutoringSchedule() {
           onClick={() => setFilter("upcoming")}
           className={`pb-3 text-sm font-semibold border-b-2 transition-all ${
             filter === "upcoming"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -92,7 +92,7 @@ export default function TutoringSchedule() {
           onClick={() => setFilter("past")}
           className={`pb-3 text-sm font-semibold border-b-2 transition-all ${
             filter === "past"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -190,7 +190,7 @@ export default function TutoringSchedule() {
 
                   {sch.session_notes && (
                     <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs space-y-1">
-                      <div className="flex items-center justify-between gap-2 font-bold text-[#14171F]">
+                      <div className="flex items-center justify-between gap-2 font-bold text-[#9a6f00]">
                         <span className="inline-flex items-center gap-1.5">
                           <FileText size={13} />
                           Notulensi Sesi Mentor

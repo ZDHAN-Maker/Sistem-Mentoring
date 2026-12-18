@@ -174,7 +174,7 @@ export default function SettingsMentee() {
           onClick={() => { setActiveTab("profile"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "profile"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -186,7 +186,7 @@ export default function SettingsMentee() {
           onClick={() => { setActiveTab("subscription"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "subscription"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -198,7 +198,7 @@ export default function SettingsMentee() {
           onClick={() => { setActiveTab("security"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "security"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -210,7 +210,7 @@ export default function SettingsMentee() {
           onClick={() => { setActiveTab("notifications"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "notifications"
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -304,7 +304,7 @@ export default function SettingsMentee() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
               >
                 <Save size={16} />
                 {saving ? "Menyimpan..." : "Simpan Profil Saya"}
@@ -356,7 +356,7 @@ export default function SettingsMentee() {
             <div className="pt-2">
               <Link
                 to="/mentee-dashboard/mentor"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs font-semibold rounded-xl shadow-xs transition"
+                className="inline-flex items-center gap-2 px-5 py-2.5 maccalos-accent-pill text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
               >
                 {mentorData?.mentor ? "Lihat Mentor & Kelas Saya" : "Gabung Kelas via Kode Undangan"}
                 <ExternalLink size={14} />
@@ -386,7 +386,7 @@ export default function SettingsMentee() {
                     onClick={() => toggleInterest(opt)}
                     className={`p-3 rounded-xl border text-left text-xs font-medium transition flex items-center justify-between gap-2 ${
                       isSelected
-                        ? "bg-amber-50 text-[#14171F] border-amber-300 font-semibold"
+                        ? "bg-amber-50 text-[#9a6f00] border-amber-300 font-semibold"
                         : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
                     }`}
                   >
@@ -458,7 +458,7 @@ export default function SettingsMentee() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
               >
                 <Key size={16} />
                 {saving ? "Memproses..." : "Perbarui Kata Sandi"}
@@ -524,7 +524,7 @@ export default function SettingsMentee() {
           <div className="pt-3">
             <button
               onClick={() => setFeedback({ type: "success", message: "Preferensi notifikasi berhasil disimpan." })}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition"
+              className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
             >
               <Save size={16} />
               Simpan Preferensi

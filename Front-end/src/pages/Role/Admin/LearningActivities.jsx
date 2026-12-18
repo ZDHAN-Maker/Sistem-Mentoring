@@ -214,7 +214,7 @@ const LearningActivities = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => openEditModal(item)}
-                    className="p-1.5 text-gray-500 hover:text-[#14171F] hover:bg-[#F4B840]/15 rounded-lg transition"
+                    className="p-1.5 text-gray-500 hover:text-[#9a6f00] hover:bg-[#F4B840]/15 rounded-lg transition"
                     title="Ubah"
                   >
                     <Edit size={16} />

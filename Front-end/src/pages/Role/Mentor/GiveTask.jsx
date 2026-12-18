@@ -424,7 +424,7 @@ export default function GiveTask() {
                 <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-end gap-2">
                   <button
                     onClick={() => openEditModal(task)}
-                    className="p-2 text-gray-600 hover:text-[#14171F] hover:bg-amber-50 rounded-xl transition"
+                    className="p-2 text-gray-600 hover:text-[#9a6f00] hover:bg-amber-50 rounded-xl transition"
                     title="Ubah Rincian Tugas"
                   >
                     <Edit size={16} />

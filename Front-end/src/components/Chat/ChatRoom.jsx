@@ -202,7 +202,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
       {/* Top Banner Header */}
       <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-[#14171F] text-xs font-bold border border-amber-200 mb-1">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-[#9a6f00] text-xs font-bold border border-amber-200 mb-1">
             <Sparkles size={12} className="text-[#9a6f00]" />
             <span>Direct Messaging & Konsultasi Langsung</span>
           </div>
@@ -329,7 +329,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                     onClick={() => handleSelectContact(contact)}
                     className={`w-full p-3.5 text-left transition flex items-start gap-3 relative cursor-pointer ${
                       isActive
-                        ? "bg-amber-50/90 border-r-3 border-[#14171F]"
+                        ? "bg-amber-50/90 border-r-3 border-[#F4B840]"
                         : "hover:bg-slate-100/80 bg-white"
                     }`}
                   >
@@ -339,8 +339,8 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                         className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-sm shadow-2xs ${
                           contact.is_paired
                             ? isActive
-                              ? "bg-[#14171F] text-[#F4B840]"
-                              : "bg-amber-100 text-[#14171F] border border-amber-300/60"
+                              ? "maccalos-accent-pill"
+                              : "bg-amber-100 text-[#9a6f00] border border-amber-300/60"
                             : isActive
                             ? "bg-slate-800 text-white"
                             : "bg-slate-200 text-slate-700"
@@ -370,8 +370,8 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                       {/* Lencana Peran / Bimbingan */}
                       <div className="flex items-center gap-1.5 mt-0.5">
                         {contact.is_paired ? (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md bg-amber-100 text-[#14171F] text-[9.5px] font-extrabold border border-amber-300/60">
-                            <Star size={9} className="fill-[#14171F] text-[#9a6f00]" />
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md bg-amber-100 text-[#9a6f00] text-[9.5px] font-extrabold border border-amber-300/60">
+                            <Star size={9} className="fill-current text-[#9a6f00]" />
                             <span>{contact.paired_label || "Bimbingan Resmi"}</span>
                           </span>
                         ) : (
@@ -436,7 +436,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                     <div
                       className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-sm shadow-2xs ${
                         activeContact.is_paired
-                          ? "bg-amber-100 text-[#14171F] border border-amber-300/80"
+                          ? "bg-amber-100 text-[#9a6f00] border border-amber-300/80"
                           : "bg-slate-100 text-slate-700 border border-slate-200"
                       }`}
                     >
@@ -452,8 +452,8 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                         {activeContact.name}
                       </h3>
                       {activeContact.is_paired && (
-                        <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-[#14171F] text-[10px] font-bold border border-amber-300/60 shrink-0">
-                          <Star size={9} className="fill-[#14171F] text-[#9a6f00]" />
+                        <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-[#9a6f00] text-[10px] font-bold border border-amber-300/60 shrink-0">
+                          <Star size={9} className="fill-current text-[#9a6f00]" />
                           <span>{activeContact.paired_label || "Bimbingan"}</span>
                         </span>
                       )}
@@ -546,7 +546,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
                     key={idx}
                     type="button"
                     onClick={() => setInputText(q)}
-                    className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-[#14171F] hover:border-amber-200 border border-slate-200 text-slate-600 font-medium transition shrink-0 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-[#9a6f00] hover:border-amber-200 border border-slate-200 text-slate-600 font-medium transition shrink-0 cursor-pointer"
                   >
                     {q}
                   </button>

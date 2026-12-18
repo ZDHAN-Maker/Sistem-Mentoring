@@ -656,7 +656,7 @@ const DashboardHome = () => {
                     </p>
                   </div>
                 </div>
-                <ArrowRight size={14} className="text-stone-400 group-hover:text-[#14171F] group-hover:translate-x-0.5 transition-all shrink-0" />
+                <ArrowRight size={14} className="text-stone-400 group-hover:text-[#9a6f00] group-hover:translate-x-0.5 transition-all shrink-0" />
               </Link>
             );
           })}
@@ -769,7 +769,7 @@ const DashboardHome = () => {
                           </div>
                           <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-[#14171F] rounded-full"
+                              className="h-full bg-[#F4B840] rounded-full"
                               style={{ width: `${stats.task_progress_pct ?? 0}%` }}
                             />
                           </div>
@@ -839,13 +839,13 @@ const DashboardHome = () => {
 
                       <div className="flex items-center gap-2 shrink-0">
                         {sub.grade !== null && sub.grade !== undefined && (
-                          <span className="font-bold text-[#14171F] bg-amber-50 px-2 py-1 rounded border border-amber-200">
+                          <span className="font-bold text-[#9a6f00] bg-amber-50 px-2 py-1 rounded border border-amber-200">
                             {sub.grade}/100
                           </span>
                         )}
                         <Link
                           to="/mentor-dashboard/reports"
-                          className="px-3 py-1.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-[11px] font-semibold rounded-lg transition"
+                          className="px-3 py-1.5 maccalos-accent-pill text-[11px] font-bold rounded-lg transition"
                         >
                           {isReviewed ? "Ubah" : "Beri Nilai"}
                         </Link>
@@ -973,8 +973,8 @@ const DashboardHome = () => {
           </div>
 
           {/* Card: Panduan & Tips Mentoring Efektif */}
-          <div className="bg-gradient-to-br from-[#14171F]/10 via-[#14171F]/5 to-white rounded-2xl border border-[#F4B840]/40 p-5 shadow-sm text-xs space-y-3">
-            <div className="flex items-center gap-2 text-[#14171F] font-bold text-sm">
+          <div className="bg-gradient-to-br from-amber-50/50 to-white rounded-2xl border border-[#F4B840]/40 p-5 shadow-sm text-xs space-y-3">
+            <div className="flex items-center gap-2 text-[#9a6f00] font-bold text-sm">
               <Lightbulb size={18} className="text-[#9a6f00]" />
               <span>Prinsip Pendampingan Efektif</span>
             </div>

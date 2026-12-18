@@ -297,7 +297,7 @@ const SubscriptionPlansAdmin = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => openEditModal(p)}
-                    className="p-2 text-gray-600 hover:text-[#14171F] hover:bg-[#F4B840]/15 rounded-xl transition"
+                    className="p-2 text-gray-600 hover:text-[#9a6f00] hover:bg-[#F4B840]/15 rounded-xl transition"
                     title="Ubah Paket"
                   >
                     <Edit size={16} />

@@ -574,7 +574,7 @@ export default function UploadMaterials() {
                       )}
                     </div>
 
-                    <h3 className="font-bold text-gray-900 text-base line-clamp-2 hover:text-[#14171F] transition">
+                    <h3 className="font-bold text-gray-900 text-base line-clamp-2 group-hover:text-[#9a6f00] transition">
                       {mat.title}
                     </h3>
                     <p className="text-xs text-gray-500 mt-2 line-clamp-3 leading-relaxed">
@@ -586,7 +586,7 @@ export default function UploadMaterials() {
                   <div className="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between">
                     <button
                       onClick={() => setPreviewMaterial(mat)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9a6f00] hover:text-[#14171F] bg-amber-50/80 hover:bg-amber-100 px-3 py-1.5 rounded-xl transition"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9a6f00] hover:opacity-85 bg-amber-50/80 hover:bg-amber-100 px-3 py-1.5 rounded-xl transition cursor-pointer"
                     >
                       <Eye size={14} />
                       <span>Lihat Preview</span>
@@ -944,7 +944,7 @@ export default function UploadMaterials() {
                     onClick={() => setTargetMode("all")}
                     className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left ${
                       targetMode === "all"
-                        ? "bg-amber-50/80 border-[#14171F] text-[#9a6f00] font-bold shadow-2xs"
+                        ? "bg-amber-50/80 border-[#F4B840] text-[#9a6f00] font-bold shadow-2xs"
                         : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
                     }`}
                   >
@@ -960,7 +960,7 @@ export default function UploadMaterials() {
                     onClick={() => setTargetMode("custom")}
                     className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left ${
                       targetMode === "custom"
-                        ? "bg-amber-50/80 border-[#14171F] text-[#9a6f00] font-bold shadow-2xs"
+                        ? "bg-amber-50/80 border-[#F4B840] text-[#9a6f00] font-bold shadow-2xs"
                         : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
                     }`}
                   >
@@ -976,7 +976,7 @@ export default function UploadMaterials() {
                     onClick={() => setTargetMode("single")}
                     className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left ${
                       targetMode === "single"
-                        ? "bg-amber-50/80 border-[#14171F] text-[#9a6f00] font-bold shadow-2xs"
+                        ? "bg-amber-50/80 border-[#F4B840] text-[#9a6f00] font-bold shadow-2xs"
                         : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
                     }`}
                   >

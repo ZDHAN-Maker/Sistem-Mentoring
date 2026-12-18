@@ -540,12 +540,12 @@ export default function MentoringSchedule() {
                     <span
                       className={`text-xs md:text-sm font-bold w-6 h-6 flex items-center justify-center rounded-full transition ${
                         cell.isToday
-                          ? "bg-[#14171F] text-[#F4B840] shadow-sm"
+                          ? "maccalos-accent-pill shadow-sm"
                           : !cell.isCurrentMonth
                           ? "text-gray-300"
                           : isSunday
                           ? "text-rose-600"
-                          : "text-gray-700 group-hover:text-[#14171F]"
+                          : "text-gray-700 group-hover:text-stone-900"
                       }`}
                     >
                       {cell.dayNumber}
@@ -572,7 +572,7 @@ export default function MentoringSchedule() {
                               className={`text-[11px] p-1.5 rounded-lg border leading-tight truncate transition ${
                                 isComp
                                   ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                                  : "bg-white text-gray-800 border-amber-200 shadow-2xs group-hover:border-[#14171F]"
+                                  : "bg-white text-gray-800 border-amber-200 shadow-2xs group-hover:border-[#F4B840]"
                               }`}
                             >
                               <div className="flex items-center gap-1">
@@ -623,7 +623,7 @@ export default function MentoringSchedule() {
           <div className="p-4 bg-gray-50 flex flex-wrap items-center justify-between gap-4 text-xs text-gray-600">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[#14171F]"></span>
+                <span className="w-3 h-3 rounded-full bg-[#F4B840]"></span>
                 <span className="font-medium">Hari Ini</span>
               </div>
               <div className="flex items-center gap-2">
@@ -722,7 +722,7 @@ export default function MentoringSchedule() {
 
                         {mentee?.name && (
                           <span className="text-xs font-semibold text-gray-700 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-200 flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-[#14171F]"></span>
+                            <span className="w-2 h-2 rounded-full bg-[#F4B840]"></span>
                             Mentee: {mentee.name}
                           </span>
                         )}

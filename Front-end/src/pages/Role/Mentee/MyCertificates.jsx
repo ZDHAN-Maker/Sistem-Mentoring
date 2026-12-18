@@ -84,7 +84,7 @@ export default function MyCertificates() {
       {/* Certificate Cards Grid */}
       {loading ? (
         <div className="p-16 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">
-          <div className="w-8 h-8 border-3 border-[#14171F] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-8 h-8 border-3 border-[#F4B840] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-xs font-semibold">Memuat sertifikat digital Anda...</p>
         </div>
       ) : certificates.length > 0 ? (
@@ -135,7 +135,7 @@ export default function MyCertificates() {
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-slate-400 font-medium">Predikat Kelulusan:</span>
-                    <span className="font-extrabold text-[#14171F] bg-amber-100/60 px-2 py-0.5 rounded text-[11px]">
+                    <span className="font-extrabold text-[#9a6f00] bg-amber-100/60 px-2 py-0.5 rounded text-[11px]">
                       {cert.grade}
                     </span>
                   </div>
@@ -173,7 +173,7 @@ export default function MyCertificates() {
               <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between gap-2">
                 <button
                   onClick={() => setSelectedCert(cert)}
-                  className="flex-1 py-2.5 px-4 bg-[#14171F] hover:bg-black text-[#F4B840] rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs"
+                  className="flex-1 py-2.5 px-4 maccalos-accent-pill rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
                 >
                   <Award size={14} />
                   <span>Lihat & Cetak Sertifikat</span>
@@ -194,7 +194,7 @@ export default function MyCertificates() {
                 <Link
                   to={`/verify-certificate/${cert.certificate_code}`}
                   target="_blank"
-                  className="p-2.5 text-[#9a6f00] hover:text-[#14171F] border border-[#F4B840]/40 bg-amber-50/50 rounded-xl hover:bg-amber-50 transition"
+                  className="p-2.5 text-[#9a6f00] hover:opacity-85 border border-[#F4B840]/40 bg-amber-50/50 rounded-xl hover:bg-amber-50 transition"
                   title="Buka Halaman Verifikasi"
                 >
                   <ExternalLink size={16} />

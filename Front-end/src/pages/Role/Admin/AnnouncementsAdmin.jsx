@@ -244,7 +244,7 @@ export default function AnnouncementsAdmin() {
                       {n.title}
                     </h3>
                     {!n.is_read && (
-                      <span className="w-2 h-2 rounded-full bg-[#14171F] animate-pulse"></span>
+                      <span className="w-2 h-2 rounded-full bg-[#F4B840] animate-pulse"></span>
                     )}
                   </div>
                   <p className="text-xs text-gray-600 leading-relaxed max-w-3xl">

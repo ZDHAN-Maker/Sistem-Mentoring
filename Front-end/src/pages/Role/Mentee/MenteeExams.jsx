@@ -656,7 +656,7 @@ export default function MenteeExams() {
 
       {loading ? (
         <div className="bg-white rounded-2xl border border-stone-200 p-16 flex items-center justify-center gap-3 text-stone-500">
-          <RefreshCw size={20} className="animate-spin text-[#14171F]" />
+          <RefreshCw size={20} className="animate-spin text-[#9a6f00]" />
           <span className="text-sm font-medium">Memuat daftar ujian tersedia...</span>
         </div>
       ) : exams.length === 0 ? (

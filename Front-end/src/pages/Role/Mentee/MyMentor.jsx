@@ -253,7 +253,7 @@ export default function MyMentor() {
               <div className="pt-3 border-t border-gray-100 flex flex-col gap-2">
                 <Link
                   to="/mentee-dashboard/tasks"
-                  className="w-full text-center py-2 px-3 text-xs font-semibold rounded-xl bg-amber-50 text-[#14171F] hover:bg-amber-100 transition"
+                  className="w-full text-center py-2 px-3 text-xs font-semibold rounded-xl bg-amber-50 text-[#9a6f00] hover:bg-amber-100 transition"
                 >
                   Tugas dari Mentor
                 </Link>

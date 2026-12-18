@@ -217,7 +217,7 @@ export default function MentorClasses() {
 
           <Link
             to="/mentor-dashboard/settings?tab=workspace"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#14171F] hover:text-[#14171F] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9a6f00] hover:underline whitespace-nowrap"
           >
             <Sparkles size={14} />
             Kelola Paket &amp; Upgrade Kuota &rarr;

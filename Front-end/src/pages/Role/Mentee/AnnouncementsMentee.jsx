@@ -127,7 +127,7 @@ export default function AnnouncementsMentee() {
           onClick={() => setFilterUnread(false)}
           className={`pb-3 text-sm font-semibold border-b-2 transition-all ${
             !filterUnread
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -137,7 +137,7 @@ export default function AnnouncementsMentee() {
           onClick={() => setFilterUnread(true)}
           className={`pb-3 text-sm font-semibold border-b-2 transition-all ${
             filterUnread
-              ? "border-[#14171F] text-[#9a6f00]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >

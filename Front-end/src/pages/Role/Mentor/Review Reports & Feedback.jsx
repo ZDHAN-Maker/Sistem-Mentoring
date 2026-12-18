@@ -550,7 +550,7 @@ export default function ReviewReportsAndFeedback() {
                           {isReviewed ? "Sudah Dinilai" : "Perlu Review Segera"}
                         </span>
                         {sub.grade !== null && sub.grade !== undefined && (
-                          <div className="flex items-center gap-1 font-bold text-sm text-[#14171F] bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+                          <div className="flex items-center gap-1 font-bold text-sm text-[#9a6f00] bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
                             <Award size={15} className="text-[#9a6f00]" />
                             <span>Nilai: {sub.grade}/100</span>
                           </div>

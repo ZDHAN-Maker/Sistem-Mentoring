@@ -278,7 +278,7 @@ export default function TwoFactorSettingsCard() {
                   onClick={() => setSelectedMethod("totp")}
                   className={`p-4 rounded-xl border text-left transition cursor-pointer space-y-1.5 ${
                     selectedMethod === "totp"
-                      ? "bg-[#191C23] text-white border-[#191C23]"
+                      ? "bg-[#191C23] text-white border-[#F4B840] ring-1 ring-[#F4B840]/30"
                       : "bg-stone-50 text-gray-800 border-stone-200 hover:border-stone-300"
                   }`}
                 >
@@ -306,7 +306,7 @@ export default function TwoFactorSettingsCard() {
                   onClick={() => setSelectedMethod("email")}
                   className={`p-4 rounded-xl border text-left transition cursor-pointer space-y-1.5 ${
                     selectedMethod === "email"
-                      ? "bg-[#191C23] text-white border-[#191C23]"
+                      ? "bg-[#191C23] text-white border-[#F4B840] ring-1 ring-[#F4B840]/30"
                       : "bg-stone-50 text-gray-800 border-stone-200 hover:border-stone-300"
                   }`}
                 >

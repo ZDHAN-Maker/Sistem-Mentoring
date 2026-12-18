@@ -318,7 +318,7 @@ export default function DashboardHome() {
                     {mentorData.mentor.learning_activities.map((act) => (
                       <span
                         key={act.id}
-                        className="px-2 py-0.5 rounded-lg text-xs bg-amber-50 text-[#14171F] font-medium border border-amber-200/60"
+                        className="px-2 py-0.5 rounded-lg text-xs bg-amber-50 text-[#9a6f00] font-medium border border-amber-200/60"
                       >
                         {act.title}
                       </span>

@@ -592,7 +592,7 @@ const PairingAdmin = () => {
       {/* Filter & Search Bar */}
       <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 w-full">
         {/* Input Cari */}
-        <div className="flex-1 flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-[#14171F] focus-within:bg-white transition">
+        <div className="flex-1 flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-[#F4B840] focus-within:bg-white transition">
           <Search size={18} className="text-gray-400 flex-shrink-0" />
           <input
             type="text"
@@ -1854,7 +1854,7 @@ const PairingAdmin = () => {
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
                     <div
-                      className="bg-[#14171F] h-full rounded-full transition-all duration-500"
+                      className="bg-[#F4B840] h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${getProgressPercentage(
                           selectedPairingDetail.started_at,
