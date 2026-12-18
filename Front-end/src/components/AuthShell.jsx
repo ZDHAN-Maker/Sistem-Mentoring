@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useTheme } from "../context/useTheme";
 import {
   BRAND_NAME,
   BRAND_TAGLINE,
@@ -11,8 +12,10 @@ import {
   ArrowUpRight,
   CalendarCheck2,
   KeyRound,
+  Moon,
   ShieldCheck,
   Sparkles,
+  Sun,
   TrendingUp,
   Users,
 } from "lucide-react";
@@ -24,6 +27,7 @@ export default function AuthShell({
   subheadline,
   children,
 }) {
+  const { isDark, toggleTheme } = useTheme();
   const landingRoot = LANDING_URL.replace(/\/$/, "");
   const pricingUrl = `${landingRoot}/#harga`;
 
@@ -247,13 +251,24 @@ export default function AuthShell({
             </Link>
           </div>
 
-          <a
-            href={pricingUrl}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:border-[#F4B840] hover:bg-amber-50/40 text-xs font-semibold text-stone-700 shadow-2xs transition"
-          >
-            <span>Lihat Paket</span>
-            <ArrowUpRight size={13} className="text-[#8a5d05]" />
-          </a>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
+              aria-label={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
+              className="w-8 h-8 rounded-xl bg-white border border-stone-200 hover:border-[#F4B840] text-stone-600 flex items-center justify-center shadow-2xs transition cursor-pointer"
+            >
+              {isDark ? <Sun size={14} className="text-[#F4B840]" /> : <Moon size={14} />}
+            </button>
+            <a
+              href={pricingUrl}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:border-[#F4B840] hover:bg-amber-50/40 text-xs font-semibold text-stone-700 shadow-2xs transition"
+            >
+              <span>Lihat Paket</span>
+              <ArrowUpRight size={13} className="text-[#8a5d05]" />
+            </a>
+          </div>
         </div>
 
         {/* Centered Form Area (Never scrolls on desktop; safe fallback only on tiny phones) */}

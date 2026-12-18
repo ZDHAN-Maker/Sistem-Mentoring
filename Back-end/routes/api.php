@@ -29,6 +29,7 @@ use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\QuestionBankController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\MenteeExamController;
+use App\Http\Controllers\LiveRoomController;
 
 // ✅ Route tanpa middleware dulu (untuk login/register/publik)
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -325,6 +326,22 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/mentee/exam-attempts/{attemptId}', [MenteeExamController::class, 'showAttempt']);
         Route::post('/mentee/exam-attempts/{attemptId}/answer', [MenteeExamController::class, 'saveAnswer']);
         Route::post('/mentee/exam-attempts/{attemptId}/submit', [MenteeExamController::class, 'submit']);
+    });
+
+    // Maccalos Live (Custom WebRTC Video Meeting Room)
+    Route::get('/live-rooms', [LiveRoomController::class, 'index']);
+    Route::get('/live-rooms/{roomCode}', [LiveRoomController::class, 'show']);
+    Route::post('/live-rooms/{roomCode}/join', [LiveRoomController::class, 'join']);
+    Route::post('/live-rooms/{roomCode}/leave', [LiveRoomController::class, 'leave']);
+    Route::post('/live-rooms/{roomCode}/state', [LiveRoomController::class, 'updateState']);
+    Route::post('/live-rooms/{roomCode}/signal', [LiveRoomController::class, 'sendSignal']);
+    Route::get('/live-rooms/{roomCode}/sync', [LiveRoomController::class, 'sync']);
+    Route::post('/live-rooms/{roomCode}/messages', [LiveRoomController::class, 'sendMessage']);
+
+    Route::middleware('role:Mentor,Admin')->group(function () {
+        Route::post('/live-rooms', [LiveRoomController::class, 'store']);
+        Route::post('/live-rooms/{roomCode}/host-action', [LiveRoomController::class, 'hostAction']);
+        Route::delete('/live-rooms/{roomCode}', [LiveRoomController::class, 'destroy']);
     });
 });
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
+import { useTheme } from '../context/useTheme';
 import api from '../axiosInstance';
 import ModalPortal from './ModalPortal';
 import { 
@@ -22,6 +23,8 @@ import {
   Radio,
   Send,
   Menu,
+  Moon,
+  Sun,
   Settings as SettingsIcon
 } from 'lucide-react';
 import { 
@@ -47,6 +50,7 @@ const ROUTE_TITLES = {
   "/mentor-dashboard/classes": "Kelas & Kode Undangan",
   "/mentor-dashboard/mentees": "Daftar Mentee",
   "/mentor-dashboard/schedules": "Jadwal Mentoring",
+  "/mentor-dashboard/live": "Maccalos Live",
   "/mentor-dashboard/exams": "Bank Soal & Ujian",
   "/mentor-dashboard/tasks": "Beri Tugas",
   "/mentor-dashboard/reports": "Review & Feedback",
@@ -61,6 +65,7 @@ const ROUTE_TITLES = {
   "/mentee-dashboard/tasks": "Tugas Saya",
   "/mentee-dashboard/reports": "Laporan Perkembangan",
   "/mentee-dashboard/certificates": "Sertifikat Saya",
+  "/mentee-dashboard/live": "Maccalos Live",
   "/mentee-dashboard/schedule": "Jadwal Bimbingan",
   "/mentee-dashboard/mentor": "Mentor Pembimbing",
   "/mentee-dashboard/chat": "Chat Mentor",
@@ -72,6 +77,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, role } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
 
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -381,6 +387,21 @@ const Navbar = () => {
             <Calendar size={13} className="text-[#b8860b]" />
             <span>{todayLabel}</span>
           </div>
+
+          {/* Theme Toggle (Light / Dark) */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+            aria-label={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+            className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300 cursor-pointer border bg-white text-stone-600 border-stone-200/90 hover:border-[#F4B840] hover:text-[#b8860b] shadow-2xs"
+          >
+            {isDark ? (
+              <Sun size={16} className="text-[#F4B840]" />
+            ) : (
+              <Moon size={16} />
+            )}
+          </button>
 
           {/* ============================================================== */}
           {/* NOTIFIKASI BELL DENGAN POPOVER INTERAKTIF                       */}

@@ -18,6 +18,7 @@ import SettingsMentee from "./SettingsMentee";
 import MyCertificates from "./MyCertificates";
 import MenteeChat from "./MenteeChat";
 import MenteeExams from "./MenteeExams";
+import MaccalosLivePage from "../../Live/MaccalosLivePage";
 
 const DashboardMentee = () => {
   return (
@@ -37,6 +38,8 @@ const DashboardMentee = () => {
               <Route path="/" element={<DashboardHome />} />
               <Route path="/tasks" element={<MyTasks />} />
               <Route path="/exams" element={<MenteeExams />} />
+              <Route path="/live" element={<MaccalosLivePage />} />
+              <Route path="/live/:roomCode" element={<MaccalosLivePage />} />
               <Route path="/reports" element={<MyReports />} />
               <Route path="/certificates" element={<MyCertificates />} />
               <Route path="/schedule" element={<TutoringSchedule />} />

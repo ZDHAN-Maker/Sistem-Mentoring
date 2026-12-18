@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   html,
@@ -27,6 +28,210 @@
     -webkit-text-fill-color: #0f172a !important;
     transition: background-color 5000s ease-in-out 0s;
   }
+
+  .dark input:-webkit-autofill,
+  .dark input:-webkit-autofill:hover,
+  .dark input:-webkit-autofill:focus,
+  .dark input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 40px #1b202c inset !important;
+    -webkit-text-fill-color: #f8fafc !important;
+  }
+}
+
+/* ===================================================================== */
+/* MACCALOS OBSIDIAN DARK MODE — GLOBAL PORTAL & AUTH SURFACE HARMONY    */
+/* ===================================================================== */
+.dark body {
+  background-color: #0b0e14;
+  color: #f1f5f9;
+}
+
+.dark .bg-\[\#F5F4F0\],
+.dark .bg-\[\#FAF8F4\] {
+  background-color: #0b0e14 !important;
+  color: #f1f5f9;
+}
+
+.dark .bg-\[\#F5F4F0\]\/85 {
+  background-color: rgba(11, 14, 20, 0.88) !important;
+}
+
+.dark .bg-white,
+.dark .bg-white\/80,
+.dark .bg-white\/90 {
+  background-color: #141821 !important;
+}
+
+.dark .bg-stone-50,
+.dark .bg-stone-50\/70,
+.dark .bg-gray-50,
+.dark .bg-gray-50\/60,
+.dark .bg-gray-50\/70,
+.dark .bg-slate-50 {
+  background-color: #1a1f2b !important;
+}
+
+.dark .bg-stone-100,
+.dark .bg-gray-100,
+.dark .bg-slate-100,
+.dark .bg-stone-200\/80 {
+  background-color: #202635 !important;
+}
+
+.dark .hover\:bg-stone-50:hover,
+.dark .hover\:bg-gray-50:hover,
+.dark .hover\:bg-stone-100:hover,
+.dark .hover\:bg-gray-100:hover {
+  background-color: #252c3d !important;
+}
+
+.dark .border-stone-100,
+.dark .border-stone-200,
+.dark .border-stone-200\/80,
+.dark .border-stone-200\/90,
+.dark .border-stone-300,
+.dark .border-stone-300\/70,
+.dark .border-gray-100,
+.dark .border-gray-200,
+.dark .border-gray-300,
+.dark .border-slate-100,
+.dark .border-slate-200 {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+.dark .divide-stone-100 > :not(:last-child),
+.dark .divide-stone-200 > :not(:last-child),
+.dark .divide-gray-100 > :not(:last-child),
+.dark .divide-gray-200 > :not(:last-child) {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark .text-stone-900,
+.dark .text-gray-900,
+.dark .text-slate-900,
+.dark .text-stone-800,
+.dark .text-gray-800,
+.dark .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+.dark .text-stone-700,
+.dark .text-gray-700,
+.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+.dark .text-stone-600,
+.dark .text-gray-600,
+.dark .text-slate-600,
+.dark .text-stone-500,
+.dark .text-gray-500,
+.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+.dark .text-stone-400,
+.dark .text-gray-400 {
+  color: #64748b !important;
+}
+
+.dark .bg-amber-50,
+.dark .bg-amber-50\/40,
+.dark .bg-amber-50\/50,
+.dark .bg-amber-50\/60,
+.dark .bg-amber-50\/70 {
+  background-color: rgba(244, 184, 64, 0.1) !important;
+}
+
+.dark .border-amber-200,
+.dark .border-amber-200\/70,
+.dark .border-amber-300 {
+  border-color: rgba(244, 184, 64, 0.28) !important;
+}
+
+.dark .text-amber-900,
+.dark .text-amber-800,
+.dark .text-\[\#9a6f00\],
+.dark .text-\[\#8a5d05\] {
+  color: #f4b840 !important;
+}
+
+.dark .bg-emerald-50,
+.dark .bg-emerald-50\/20,
+.dark .bg-emerald-50\/50 {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+}
+.dark .text-emerald-800,
+.dark .text-emerald-700 {
+  color: #34d399 !important;
+}
+.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.28) !important;
+}
+
+.dark .bg-rose-50,
+.dark .bg-red-50 {
+  background-color: rgba(244, 63, 94, 0.12) !important;
+}
+.dark .text-rose-700,
+.dark .text-red-700,
+.dark .text-red-800 {
+  color: #fb7185 !important;
+}
+.dark .border-rose-200,
+.dark .border-red-200 {
+  border-color: rgba(244, 63, 94, 0.28) !important;
+}
+
+.dark .bg-blue-50,
+.dark .bg-sky-50,
+.dark .bg-indigo-50 {
+  background-color: rgba(59, 130, 246, 0.12) !important;
+}
+.dark .text-blue-700,
+.dark .text-blue-800,
+.dark .text-indigo-700 {
+  color: #93c5fd !important;
+}
+
+.dark .bg-purple-50,
+.dark .bg-purple-50\/50 {
+  background-color: rgba(168, 85, 247, 0.12) !important;
+}
+.dark .text-purple-900,
+.dark .text-purple-700 {
+  color: #d8b4fe !important;
+}
+
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.dark select,
+.dark textarea {
+  background-color: #1b202c !important;
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+.dark .from-amber-50,
+.dark .from-amber-50\/50,
+.dark .from-gray-50,
+.dark .from-emerald-50\/50,
+.dark .to-white {
+  --tw-gradient-from: #181d28 !important;
+  --tw-gradient-to: #141821 !important;
+}
+
+/* Preserve readable light paper inside printable digital certificate */
+.dark #printable-certificate {
+  background-color: #fcfaf7 !important;
+  color: #0f172a !important;
+}
+.dark #printable-certificate * {
+  color: inherit;
 }
 
 @keyframes maccalos-fade-up {

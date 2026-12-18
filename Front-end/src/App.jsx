@@ -1,6 +1,7 @@
 // src/App.jsx
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/useAuth';
+import { ThemeProvider } from './context/ThemeContext';
 import Login from './Auth/Login';
 import Register from './Auth/Register';
 import DashboardAdmin from './pages/Role/Admin/DashboardAdmin';
@@ -99,10 +100,12 @@ const AppContent = () => {
 };
 
 const App = () => (
-  <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-    <QuotaUpgradeModal />
-    <AppContent />
-  </Router>
+  <ThemeProvider>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <QuotaUpgradeModal />
+      <AppContent />
+    </Router>
+  </ThemeProvider>
 );
 
 export default App;

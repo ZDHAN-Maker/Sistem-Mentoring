@@ -18,6 +18,7 @@ import {
   MessageSquare,
   KeyRound,
   ClipboardList,
+  Video,
   X,
 } from "lucide-react";
 
@@ -87,6 +88,7 @@ export default function Sidebar() {
       {
         section: "Bimbingan",
         items: [
+          { name: "Maccalos Live", path: "/mentor-dashboard/live", icon: Video },
           { name: "Jadwal Mentoring", path: "/mentor-dashboard/schedules", icon: Calendar },
           { name: "Bank Soal & Ujian", path: "/mentor-dashboard/exams", icon: ClipboardList },
           { name: "Beri Tugas", path: "/mentor-dashboard/tasks", icon: CheckSquare },
@@ -124,6 +126,7 @@ export default function Sidebar() {
       {
         section: "Bimbingan & Akun",
         items: [
+          { name: "Maccalos Live", path: "/mentee-dashboard/live", icon: Video },
           { name: "Jadwal Sesi", path: "/mentee-dashboard/schedule", icon: Calendar },
           { name: "Mentor Saya", path: "/mentee-dashboard/mentor", icon: UserCheck },
           { name: "Chat Mentor", path: "/mentee-dashboard/chat", icon: MessageSquare },

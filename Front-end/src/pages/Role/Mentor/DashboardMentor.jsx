@@ -17,6 +17,7 @@ import SettingsMentor from "./SettingsMentor";
 import MentorClasses from "./MentorClasses";
 import MentorExams from "./MentorExams";
 import MentorChat from "./MentorChat";
+import MaccalosLivePage from "../../Live/MaccalosLivePage";
 
 const DashboardMentor = () => {
   const { role } = useAuth();
@@ -38,6 +39,8 @@ const DashboardMentor = () => {
               <Route path="/classes" element={<MentorClasses />} />
               <Route path="/tasks" element={<GiveTask />} />
               <Route path="/exams" element={<MentorExams />} />
+              <Route path="/live" element={<MaccalosLivePage />} />
+              <Route path="/live/:roomCode" element={<MaccalosLivePage />} />
               <Route path="/schedules" element={<MentoringSchedule />} />
               <Route path="/reports" element={<ReviewReportsAndFeedback />} />
               <Route path="/materials" element={<UploadMaterials />} />
