@@ -37,7 +37,7 @@ export default function HeroSection() {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-[#191C23]/85 via-[#191C23]/55 to-[#191C23]/30 pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-r from-[#0B0C0E]/92 via-[#0B0C0E]/70 to-[#0B0C0E]/40 pointer-events-none"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -74,14 +74,18 @@ export default function HeroSection() {
             >
               <a
                 href={getRegisterUrl("starter", "yearly")}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] font-extrabold text-sm shadow-lg shadow-[#F4B840]/20 hover:-translate-y-1 transition-all duration-500"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#F4B840] font-extrabold text-sm hover:-translate-y-1 transition-all duration-500"
+                style={{
+                  color: "var(--maccalos-accent-fg)",
+                  boxShadow: "0 0 28px -4px var(--maccalos-accent-glow)",
+                }}
               >
                 <span>Daftar Sekarang</span>
                 <ArrowRight size={16} />
               </a>
               <a
                 href="#harga"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/20 font-bold text-sm backdrop-blur-sm hover:-translate-y-1 transition-all duration-500"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/15 text-white border border-white/20 font-bold text-sm backdrop-blur-sm hover:-translate-y-1 transition-all duration-500"
               >
                 <span>Lihat Paket Langganan</span>
               </a>

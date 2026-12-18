@@ -187,8 +187,8 @@ export default function PricingSection() {
                 <div
                   className={`w-full rounded-3xl p-7 flex flex-col justify-between transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl relative ${
                     isPopular
-                      ? "bg-[#191C23] text-white border-2 border-[#F4B840] shadow-2xl shadow-[#F4B840]/15 lg:-translate-y-2"
-                      : "bg-[#FAF8F5] text-stone-900 border border-stone-200 hover:border-stone-300"
+                      ? "bg-[#191C23] text-white border-2 border-[#F4B840] shadow-2xl lg:-translate-y-2"
+                      : "bg-[#FAF8F5] maccalos-lp-card text-stone-900 border border-stone-200 hover:border-stone-300"
                   }`}
                 >
                 {isPopular && (
@@ -313,8 +313,8 @@ export default function PricingSection() {
                     href={registerHref}
                     className={`w-full py-3.5 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 transition-all duration-500 hover:-translate-y-0.5 ${
                       isPopular
-                        ? "bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23] shadow-lg shadow-[#F4B840]/25"
-                        : "bg-[#191C23] hover:bg-black text-white"
+                        ? "bg-[#F4B840] text-[#0B0C0E] rounded-full shadow-lg"
+                        : "bg-[#191C23] hover:bg-black text-white rounded-full"
                     }`}
                   >
                     <span>{plan.button_text || `Pilih ${plan.title}`}</span>

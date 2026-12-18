@@ -65,7 +65,7 @@ export default function ProgramSection() {
               <div className="w-full bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-xs hover:shadow-xl hover:border-[#b38867]/50 hover:-translate-y-1.5 transition-all duration-500 flex flex-col justify-between gap-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="px-2.5 py-1 rounded-lg bg-[#b38867]/12 text-[#7B5E4A] text-[11px] font-extrabold uppercase tracking-wider">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#F4B840]/15 text-[#F4B840] border border-[#F4B840]/30 font-mono text-[10px] font-extrabold uppercase tracking-wider">
                     {item.category}
                   </span>
                   <span className="text-xs font-semibold text-stone-500">
@@ -109,7 +109,7 @@ export default function ProgramSection() {
                 </div>
                 <a
                   href="#harga"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 hover:bg-[#b38867] text-white text-xs font-bold transition-all duration-500"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F4B840] text-[#0B0C0E] text-xs font-extrabold transition-all duration-500 hover:-translate-y-0.5"
                 >
                   <span>Lihat Paket</span>
                   <ArrowRight size={14} />

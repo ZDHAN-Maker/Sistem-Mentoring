@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import api from "../../../axiosInstance";
+import {
+  CircularArcGauge,
+  CommandKpiStrip,
+  GlowingSplineChart,
+} from "../../../components/ConsoleTelemetry";
 import { 
   Users, 
   UserCheck, 
@@ -153,18 +158,32 @@ const DashboardHomeAdmin = () => {
 
   return (
     <div className="space-y-6 w-full">
-      {/* Header Banner */}
-      <div className="bg-[#14171F] rounded-3xl p-6 sm:p-7 text-white border border-white/10 shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative overflow-hidden">
-        <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none animate-maccalos-glow-slow" />
+      {/* Command Header Banner with Background Image */}
+      <div className="bg-[#111215] rounded-2xl p-6 sm:p-7 text-white border border-[#23262D] shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative overflow-hidden">
+        <img
+          src="/assets/maccalos-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none select-none animate-maccalos-bg-drift"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0B0C0E]/92 via-[#111215]/78 to-[#0B0C0E]/88 pointer-events-none"
+        />
         <div className="space-y-2 relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4B840]/15 text-[#F4B840] text-[11px] font-extrabold uppercase tracking-wider border border-[#F4B840]/30">
-            <ShieldCheck size={13} />
-            <span>Pusat Kendali Administrator</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold uppercase tracking-wider">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              LIVE
+            </span>
+            <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em]">
+              ADMIN COMMAND &bull; EKOSISTEM MENTORING
+            </span>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Ringkasan Ekosistem Mentoring
+          <h1 className="font-display text-2xl sm:text-[28px] font-black uppercase tracking-tight">
+            RINGKASAN EKOSISTEM MENTORING
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
             Pantau performa program bimbingan, masa aktif langganan mentee, beban kuota mentor, serta jadwal sesi tutoring secara real-time.
           </p>
         </div>
@@ -173,18 +192,62 @@ const DashboardHomeAdmin = () => {
           <button
             type="button"
             onClick={fetchData}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold bg-white/[0.08] hover:bg-white/[0.14] text-white rounded-xl border border-white/15 transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold bg-[#141519]/90 hover:bg-[#1E2025] text-white rounded-full border border-[#23262D] transition cursor-pointer"
           >
             <RefreshCw size={14} />
-            <span>Perbarui Data</span>
+            <span>Perbarui</span>
           </button>
           <Link
             to="/admin-dashboard/pairings"
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-extrabold bg-[#F4B840] hover:bg-[#e5a82e] text-[#14171F] rounded-xl shadow-md transition"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-extrabold rounded-full transition maccalos-accent-pill"
           >
             <PlusCircle size={15} />
-            <span>Pasangkan Mentee</span>
+            <span>+ Pasangkan Mentee</span>
           </Link>
+        </div>
+      </div>
+
+      {/* Horizontal KPI Telemetry Strip */}
+      <CommandKpiStrip
+        items={[
+          { label: "TOTAL PENGGUNA", value: stats?.total_user ?? 0, sub: `${stats?.total_mentor ?? 0} Mentor • ${stats?.total_mentee ?? 0} Mentee`, highlight: true },
+          { label: "PAIRING AKTIF", value: stats?.total_pairing_aktif ?? 0, badge: "ACTIVE", sub: `${stats?.total_pairing_selesai ?? 0} sesi selesai` },
+          { label: "JADWAL TUTORING", value: stats?.total_jadwal ?? 0, sub: `${stats?.jadwal_mendatang ?? 0} mendatang` },
+          { label: "MENTEE TANPA PAIRING", value: stats?.mentees_tanpa_pairing ?? 0, badge: (stats?.mentees_tanpa_pairing ?? 0) > 0 ? "QUEUE" : "OK", sub: "Antrean pencocokan" },
+        ]}
+      />
+
+      {/* Signature Bento Row: Circular Gauge + Spline Stream */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-5">
+          <CircularArcGauge
+            overline="RASIO PAIRING"
+            title="TINGKAT PENJODOHAN MENTEE"
+            percentage={
+              (stats?.total_mentee ?? 0) > 0
+                ? Math.min(100, Math.round((((stats?.total_mentee ?? 0) - (stats?.mentees_tanpa_pairing ?? 0)) / stats.total_mentee) * 100))
+                : 100
+            }
+            centerSub="TERPASANG"
+            footerLeft="MENTEE AKTIF"
+            footerRight={`${stats?.total_pairing_aktif ?? 0} PAIRING`}
+          />
+        </div>
+        <div className="lg:col-span-7">
+          <GlowingSplineChart
+            overline="PLATFORM TELEMETRY"
+            title="DISTRIBUSI AKTIVITAS EKOSISTEM"
+            metricLabel="TOTAL ENTRIES"
+            metricValue={`${(stats?.total_user ?? 0) + pairings.length + schedules.length}`}
+            series={[
+              { label: "MENTOR", value: (stats?.total_mentor ?? 0) * 12 + 14 },
+              { label: "MENTEE", value: (stats?.total_mentee ?? 0) * 10 + 18 },
+              { label: "PAIRING", value: pairings.length * 14 + 20 },
+              { label: "TOPIK", value: activities.length * 12 + 16 },
+              { label: "JADWAL", value: schedules.length * 14 + 22 },
+              { label: "SERTI", value: (stats?.sertifikat_diterbitkan ?? 0) * 12 + 15 },
+            ]}
+          />
         </div>
       </div>
 

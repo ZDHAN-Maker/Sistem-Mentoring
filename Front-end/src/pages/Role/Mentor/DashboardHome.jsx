@@ -2,6 +2,11 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import api from "../../../axiosInstance";
 import PlanBadgeIcon from "../../../components/PlanBadgeIcon";
+import {
+  CircularArcGauge,
+  CommandKpiStrip,
+  GlowingSplineChart,
+} from "../../../components/ConsoleTelemetry";
 import { 
   Users, 
   Calendar, 
@@ -143,29 +148,40 @@ const DashboardHome = () => {
 
   return (
     <div className="space-y-6">
-      {/* 1. Executive Workspace Command Hero (Header + Plan & Quota Unified) */}
-      <div className="rounded-3xl bg-[#14171F] text-white p-6 sm:p-7 border border-white/10 shadow-xl relative overflow-hidden">
+      {/* 1. Command Console Hero Banner (with Atmospheric Background Image) */}
+      <div className="rounded-2xl bg-[#111215] text-white p-6 sm:p-7 border border-[#23262D] shadow-xl relative overflow-hidden">
+        <img
+          src="/assets/maccalos-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none select-none animate-maccalos-bg-drift"
+        />
         <div
           aria-hidden="true"
-          className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#F4B840]/15 blur-3xl pointer-events-none animate-maccalos-glow-slow"
+          className="absolute inset-0 bg-gradient-to-r from-[#0B0C0E]/92 via-[#111215]/78 to-[#0B0C0E]/88 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl pointer-events-none animate-maccalos-glow-slow"
+          style={{ backgroundColor: "var(--maccalos-accent-soft)" }}
         />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F4B840] text-[#14171F] text-[10px] font-extrabold uppercase tracking-wider">
-                Paket {workspaceData?.subscription?.plan_title || "Starter"}
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                LIVE
               </span>
-              <span className="text-[11px] text-slate-400 font-medium">
-                {workspaceData?.workspace?.name || "Workspace Mentoring"} &bull; Siklus{" "}
-                {workspaceData?.subscription?.billing_cycle === "yearly" ? "Tahunan" : "Bulanan"} &bull; 0% Komisi
+              <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em]">
+                COMMAND &bull; {workspaceData?.workspace?.name || "WORKSPACE MENTORING"} &bull; PAKET {workspaceData?.subscription?.plan_title || "Starter"} &bull; 0% KOMISI
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-[26px] font-extrabold tracking-tight text-white">
-              Panel Kerja Mentor
+            <h1 className="font-display text-2xl sm:text-[28px] font-black uppercase tracking-tight text-white">
+              PANEL KERJA MENTOR
             </h1>
-            <p className="text-slate-400 text-xs sm:text-sm max-w-xl">
-              Pantau progres mentee, kelola kelas &amp; kode undangan, jadwalkan sesi 1-on-1, serta review tugas dari satu kendali.
+            <p className="text-zinc-400 text-xs sm:text-sm max-w-xl">
+              Pantau progres mentee, kelola kelas &amp; kode undangan, jalankan sesi Maccalos Live, serta koreksi tugas dan ujian dari satu konsol.
             </p>
           </div>
 
@@ -173,43 +189,44 @@ const DashboardHome = () => {
             <button
               type="button"
               onClick={fetchDashboardData}
-              className="p-2.5 text-slate-300 bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 rounded-xl transition cursor-pointer"
+              className="p-2.5 text-zinc-300 bg-[#141519]/90 hover:bg-[#1E2025] border border-[#23262D] rounded-full transition cursor-pointer"
               title="Refresh Data"
             >
-              <RefreshCw size={16} className={loading ? "animate-spin text-[#F4B840]" : ""} />
+              <RefreshCw size={15} className={loading ? "animate-spin text-[#F4B840]" : ""} />
             </button>
             <Link
-              to="/mentor-dashboard/classes"
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white text-xs font-bold rounded-xl transition-all duration-500 hover:-translate-y-0.5"
+              to="/mentor-dashboard/live"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#141519]/90 hover:bg-[#1E2025] border border-[#23262D] text-white text-xs font-bold rounded-full transition"
             >
-              <span>Kelas &amp; Kode</span>
+              <Video size={14} className="text-[#F4B840]" />
+              <span>Maccalos Live</span>
             </Link>
             <Link
               to="/mentor-dashboard/schedules"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F4B840] hover:bg-[#e5a82e] text-[#14171F] text-xs font-extrabold rounded-xl shadow-md transition-all duration-500 hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-extrabold rounded-full transition-all duration-300 hover:-translate-y-0.5 maccalos-accent-pill"
             >
-              <PlusCircle size={16} />
-              <span>Buat Jadwal Sesi</span>
+              <PlusCircle size={15} />
+              <span>+ Jadwal Sesi</span>
             </Link>
           </div>
         </div>
 
-        {/* Integrated Quota Meters inside Command Hero */}
+        {/* Integrated Quota Telemetry Wells inside Command Hero */}
         {workspaceData && (
-          <div className="relative z-10 mt-5 pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 maccalos-stagger-children">
+          <div className="relative z-10 mt-5 pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 maccalos-stagger-children">
             {[
               {
-                label: "Mentee Aktif",
+                label: "MENTEE AKTIF",
                 used: workspaceData.usage?.mentees ?? 0,
                 limit: workspaceData.limits?.max_mentees,
               },
               {
-                label: "Kelas Mentoring",
+                label: "KELAS MENTORING",
                 used: workspaceData.usage?.classes ?? 0,
                 limit: workspaceData.limits?.max_classes,
               },
               {
-                label: "Akun Mentor",
+                label: "AKUN MENTOR",
                 used: workspaceData.usage?.mentors ?? 1,
                 limit: workspaceData.limits?.max_mentors,
               },
@@ -219,20 +236,21 @@ const DashboardHome = () => {
               return (
                 <div
                   key={item.label}
-                  className="rounded-2xl bg-white/[0.05] border border-white/10 px-4 py-3 flex flex-col justify-between gap-2"
+                  className="rounded-xl bg-[#0E1013]/85 border border-[#23262D] px-4 py-3 flex flex-col justify-between gap-2 backdrop-blur-sm"
                 >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-300">{item.label}</span>
-                    <span className={`font-extrabold ${isFull ? "text-[#F4B840]" : "text-white"}`}>
-                      {item.used} <span className="text-slate-400 font-semibold">/ {item.limit ?? "∞"}</span>
+                  <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.12em]">
+                    <span className="font-semibold text-zinc-400">{item.label}</span>
+                    <span className={`font-extrabold tabular-nums text-xs ${isFull ? "text-[#F4B840]" : "text-white"}`}>
+                      {item.used} <span className="text-zinc-500">/ {item.limit ?? "∞"}</span>
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-[#1F2228] rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full animate-maccalos-bar-fill ${
-                        isFull ? "bg-[#F4B840]" : "bg-emerald-400"
-                      }`}
-                      style={{ width: `${Math.max(item.used > 0 ? 8 : 0, pct)}%` }}
+                      className="h-full rounded-full animate-maccalos-bar-fill"
+                      style={{
+                        width: `${Math.max(item.used > 0 ? 8 : 0, pct)}%`,
+                        backgroundColor: isFull ? "var(--maccalos-accent)" : "#10B981",
+                      }}
                     />
                   </div>
                 </div>
@@ -245,13 +263,83 @@ const DashboardHome = () => {
           <div className="relative z-10 mt-3 flex justify-end">
             <Link
               to="/mentor-dashboard/settings?tab=workspace"
-              className="text-[11px] font-bold text-[#F4B840] hover:underline inline-flex items-center gap-1"
+              className="font-mono text-[11px] font-bold text-[#F4B840] hover:underline inline-flex items-center gap-1"
             >
               <span>Kelola Paket &amp; Upgrade Kapasitas</span>
               <ArrowRight size={12} />
             </Link>
           </div>
         )}
+      </div>
+
+      {/* 1B. Agenvolt Horizontal Telemetry KPI Strip */}
+      <CommandKpiStrip
+        items={[
+          {
+            label: "MENTEE BIMBINGAN",
+            value: stats?.pairing_aktif ?? mentees.filter((m) => m.status === "active").length,
+            suffix: `/ ${mentees.length}`,
+            sub: "Sedang aktif bimbingan",
+            highlight: true,
+          },
+          {
+            label: "PERLU DINILAI",
+            value: pendingSubmissionsCount,
+            badge: pendingSubmissionsCount > 0 ? "ACTION" : "CLEAR",
+            sub: pendingSubmissionsCount > 0 ? "Menunggu review mentor" : "Semua tugas sudah dinilai",
+          },
+          {
+            label: "SESI TERLAKSANA",
+            value: totalCompletedSchedules,
+            suffix: `/ ${schedules.length}`,
+            sub: "Sesi selesai dengan notulensi",
+          },
+          {
+            label: "RATA-RATA PROGRES",
+            value: `${averageTaskProgress}%`,
+            sub: "Penyelesaian modul & latihan",
+            highlight: true,
+          },
+        ]}
+      />
+
+      {/* 1C. Signature Bento Row: Circular Gauge + Glowing Spline Stream */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-5">
+          <CircularArcGauge
+            overline="KAPASITAS WORKSPACE"
+            title="UTILISASI KUOTA MENTEE"
+            percentage={
+              workspaceData?.limits?.max_mentees
+                ? Math.min(
+                    100,
+                    Math.round(
+                      ((workspaceData.usage?.mentees ?? 0) / workspaceData.limits.max_mentees) * 100
+                    )
+                  )
+                : averageTaskProgress
+            }
+            centerSub={workspaceData?.limits?.max_mentees ? "KUOTA TERISI" : "PROGRES RATA2"}
+            footerLeft={`PAKET ${String(workspaceData?.subscription?.plan_title || "STARTER").toUpperCase()}`}
+            footerRight={`${workspaceData?.usage?.mentees ?? 0} / ${workspaceData?.limits?.max_mentees ?? "∞"} MENTEE`}
+          />
+        </div>
+        <div className="lg:col-span-7">
+          <GlowingSplineChart
+            overline="ACTIVITY TELEMETRY"
+            title="TREN BIMBINGAN & PENUGASAN"
+            metricLabel="TOTAL SESI + TUGAS"
+            metricValue={`${schedules.length + (stats?.tugas_diberikan ?? 0)}`}
+            series={[
+              { label: "MATERI", value: (stats?.materi_terbit ?? 0) * 10 + 12 },
+              { label: "KELAS", value: (workspaceData?.usage?.classes ?? 0) * 15 + 18 },
+              { label: "TUGAS", value: (stats?.tugas_diberikan ?? 0) * 12 + 20 },
+              { label: "SUBMISI", value: submissions.length * 14 + 26 },
+              { label: "SESI", value: schedules.length * 14 + 22 },
+              { label: "PROGRES", value: Math.max(15, averageTaskProgress) },
+            ]}
+          />
+        </div>
       </div>
 
       {/* 2. Banner Agenda Bimbingan Hari Ini (Jika Ada) */}

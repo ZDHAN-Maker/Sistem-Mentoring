@@ -76,7 +76,7 @@ export default function PlatformShowcase() {
                       onClick={() => setActiveId(feat.id)}
                       className={`w-full text-left p-4 rounded-2xl border transition-all duration-500 flex items-start gap-3.5 cursor-pointer ${
                         isActive
-                          ? "bg-[#FAF8F5] border-[#191C23] shadow-sm translate-x-1"
+                          ? "bg-[#FAF8F5] maccalos-lp-card border-[#F4B840] shadow-sm translate-x-1"
                           : "bg-white border-stone-200 hover:border-stone-300 hover:bg-stone-50"
                       }`}
                     >
@@ -201,8 +201,8 @@ export default function PlatformShowcase() {
                   <div
                     className={`w-full rounded-3xl p-6 border flex flex-col justify-between gap-5 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-xl ${
                       isStudio
-                        ? "bg-[#191C23] text-white border-white/10 shadow-lg"
-                        : "bg-[#FAF8F5] text-stone-900 border-stone-200/90"
+                        ? "bg-[#191C23] text-white border-[#F4B840]/40 shadow-lg"
+                        : "bg-[#FAF8F5] maccalos-lp-card text-stone-900 border-stone-200/90"
                     }`}
                   >
                   <div className="space-y-3.5">
@@ -275,7 +275,7 @@ export default function PlatformShowcase() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {WORKFLOW_STEPS.map((item, idx) => (
               <Reveal key={item.step} delay={idx * 110} duration={900} className="flex">
-                <div className="w-full p-5 rounded-2xl bg-[#FAF8F5] border border-stone-200/80 hover:border-[#b38867]/50 hover:-translate-y-1 hover:shadow-md transition-all duration-500 space-y-2.5">
+                <div className="w-full p-5 rounded-2xl bg-[#FAF8F5] maccalos-lp-card border border-stone-200/80 hover:border-[#F4B840] hover:-translate-y-1 hover:shadow-md transition-all duration-500 space-y-2.5">
                   <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-stone-900 text-amber-300 font-black text-xs">
                     {item.step}
                   </span>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
-import { useTheme } from '../context/useTheme';
+import { ACCENT_PRESETS, useTheme } from '../context/useTheme';
 import api from '../axiosInstance';
 import ModalPortal from './ModalPortal';
 import { 
@@ -22,6 +22,7 @@ import {
   Inbox,
   Radio,
   Send,
+  Search,
   Menu,
   Moon,
   Sun,
@@ -77,7 +78,9 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, role } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark, toggleTheme, accent, setAccent } = useTheme();
+  const [quickQuery, setQuickQuery] = useState('');
+  const [showQuickResults, setShowQuickResults] = useState(false);
 
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -348,43 +351,126 @@ const Navbar = () => {
     year: 'numeric',
   });
 
+  const quickRoutes = Object.entries(ROUTE_TITLES)
+    .filter(([path]) => path.startsWith(`/${role}-dashboard`))
+    .map(([path, title]) => ({ path, title }));
+
+  const filteredQuickRoutes = quickQuery.trim()
+    ? quickRoutes.filter((r) =>
+        r.title.toLowerCase().includes(quickQuery.trim().toLowerCase())
+      )
+    : quickRoutes.slice(0, 6);
+
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 bg-[#F5F4F0]/85 backdrop-blur-xl border-b border-stone-200/80 px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4 relative">
-        {/* Golden Route Sweep Indicator on Every Page Switch */}
+      <header className="sticky top-0 z-30 h-14 bg-[#F5F4F0]/85 backdrop-blur-xl border-b border-stone-200/80 px-4 sm:px-6 flex justify-between items-center gap-3 relative">
+        {/* Dynamic Accent Route Sweep Indicator on Every Page Switch */}
         <span
           key={`sweep-${cleanPath}`}
           aria-hidden="true"
-          className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#F4B840] via-amber-300 to-[#F4B840] pointer-events-none animate-maccalos-route-sweep"
+          className="absolute bottom-0 left-0 right-0 h-[2px] pointer-events-none animate-maccalos-route-sweep"
+          style={{
+            background:
+              'linear-gradient(90deg, var(--maccalos-accent), #ffffff, var(--maccalos-accent))',
+          }}
         />
         
-        {/* Left: Mobile Drawer Trigger + Dynamic Page Context */}
+        {/* Left: Mobile Drawer Trigger + Command Breadcrumb */}
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('maccalos:toggle-sidebar'))}
             aria-label="Buka menu navigasi"
-            className="lg:hidden p-2 rounded-xl bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 shadow-2xs transition-all duration-400 cursor-pointer"
+            className="lg:hidden p-2 rounded-xl bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 shadow-2xs transition cursor-pointer"
           >
-            <Menu size={18} />
+            <Menu size={17} />
           </button>
 
           <div key={`title-${cleanPath}`} className="min-w-0 animate-maccalos-title-glide">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-stone-400">
-              <span>{roleLabel}</span>
+            <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400">
+              <span>COMMAND</span>
               <span>/</span>
-              <span className="text-stone-600 truncate">{pageTitle}</span>
+              <span className="truncate">{roleLabel}</span>
             </div>
-            <h2 className="font-display font-bold text-stone-900 text-sm sm:text-base tracking-tight truncate leading-tight">
+            <h2 className="font-display font-extrabold text-stone-900 text-sm tracking-tight truncate leading-tight uppercase">
               {pageTitle}
             </h2>
           </div>
         </div>
 
-        {/* Right: Date Pill + Notifications + Profile Link */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          <div className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 border border-stone-200/80 text-[11px] font-semibold text-stone-500">
-            <Calendar size={13} className="text-[#b8860b]" />
+        {/* Center: Command Quick Jump Search Pill */}
+        <div className="hidden md:block relative flex-1 max-w-xs lg:max-w-sm">
+          <div className="relative flex items-center">
+            <Search size={13} className="absolute left-3 text-stone-400 pointer-events-none" />
+            <input
+              type="text"
+              value={quickQuery}
+              onFocus={() => setShowQuickResults(true)}
+              onBlur={() => setTimeout(() => setShowQuickResults(false), 160)}
+              onChange={(e) => setQuickQuery(e.target.value)}
+              placeholder="Cari halaman, ujian, live room..."
+              className="w-full pl-8 pr-12 py-1.5 rounded-full bg-white border border-stone-200 text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#F4B840] transition"
+            />
+            <span className="absolute right-2.5 px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 font-mono text-[9px] font-bold text-stone-400 pointer-events-none">
+              ⌘K
+            </span>
+          </div>
+
+          {showQuickResults && (
+            <div className="absolute left-0 right-0 mt-1.5 bg-white border border-stone-200 rounded-2xl shadow-2xl overflow-hidden z-50 py-1.5">
+              {filteredQuickRoutes.length === 0 ? (
+                <p className="px-3.5 py-2 text-xs text-stone-400">Halaman tidak ditemukan.</p>
+              ) : (
+                filteredQuickRoutes.map((item) => (
+                  <button
+                    key={item.path}
+                    type="button"
+                    onMouseDown={() => {
+                      navigate(item.path);
+                      setQuickQuery('');
+                      setShowQuickResults(false);
+                    }}
+                    className="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-700 hover:bg-stone-50 flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <span>{item.title}</span>
+                    <ArrowRight size={12} className="text-stone-400" />
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Right: 5 Accent Dots + Theme Toggle + Notifications + Profile */}
+        <div className="flex items-center gap-2 shrink-0">
+          {/* 5 Switchable Accent Tone Swatches */}
+          <div
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white border border-stone-200/90"
+            title="Pilih Warna Aksen"
+          >
+            {ACCENT_PRESETS.map((preset) => {
+              const selected = accent === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setAccent(preset.id)}
+                  title={preset.label}
+                  aria-label={`Aksen ${preset.label}`}
+                  className={`w-3.5 h-3.5 rounded-full transition-transform cursor-pointer ${
+                    selected ? 'scale-125 ring-2 ring-offset-1 ring-offset-transparent ring-white' : 'opacity-65 hover:opacity-100 hover:scale-110'
+                  }`}
+                  style={{
+                    backgroundColor: preset.hex,
+                    boxShadow: selected ? `0 0 10px ${preset.glow}` : undefined,
+                  }}
+                />
+              );
+            })}
+          </div>
+
+          <div className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/80 border border-stone-200/80 font-mono text-[10px] font-semibold text-stone-500">
+            <Calendar size={12} className="text-[#F4B840]" />
             <span>{todayLabel}</span>
           </div>
 
@@ -394,12 +480,12 @@ const Navbar = () => {
             onClick={toggleTheme}
             title={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
             aria-label={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
-            className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300 cursor-pointer border bg-white text-stone-600 border-stone-200/90 hover:border-[#F4B840] hover:text-[#b8860b] shadow-2xs"
+            className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer border bg-white text-stone-600 border-stone-200/90 hover:border-[#F4B840] shadow-2xs"
           >
             {isDark ? (
-              <Sun size={16} className="text-[#F4B840]" />
+              <Sun size={14} className="text-[#F4B840]" />
             ) : (
-              <Moon size={16} />
+              <Moon size={14} />
             )}
           </button>
 

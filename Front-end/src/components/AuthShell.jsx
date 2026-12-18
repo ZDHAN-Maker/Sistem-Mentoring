@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { useTheme } from "../context/useTheme";
+import { ACCENT_PRESETS, useTheme } from "../context/useTheme";
 import {
   BRAND_NAME,
   BRAND_TAGLINE,
@@ -27,7 +27,7 @@ export default function AuthShell({
   subheadline,
   children,
 }) {
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark, toggleTheme, accent, setAccent } = useTheme();
   const landingRoot = LANDING_URL.replace(/\/$/, "");
   const pricingUrl = `${landingRoot}/#harga`;
 
@@ -227,13 +227,13 @@ export default function AuthShell({
         </div>
 
         {/* Top Mode Switcher Pill (Desktop + Mobile) */}
-        <div className="px-6 sm:px-8 pt-4 lg:pt-5 flex items-center justify-between gap-3 shrink-0">
-          <div className="inline-flex p-1 rounded-xl bg-stone-200/80 border border-stone-300/70">
+        <div className="px-6 sm:px-8 pt-4 lg:pt-5 flex items-center justify-between gap-2 shrink-0">
+          <div className="inline-flex p-1 rounded-full bg-stone-200/80 border border-stone-300/70">
             <Link
               to={`/login${switchQuery}`}
-              className={`px-4 py-1.5 rounded-lg text-xs font-extrabold transition ${
+              className={`px-4 py-1.5 rounded-full text-xs font-extrabold transition ${
                 mode === "login"
-                  ? "bg-[#191C23] text-[#F4B840] shadow-xs"
+                  ? "maccalos-active-pill shadow-xs"
                   : "text-stone-600 hover:text-stone-900"
               }`}
             >
@@ -241,9 +241,9 @@ export default function AuthShell({
             </Link>
             <Link
               to={`/register${switchQuery}`}
-              className={`px-4 py-1.5 rounded-lg text-xs font-extrabold transition ${
+              className={`px-4 py-1.5 rounded-full text-xs font-extrabold transition ${
                 mode === "register"
-                  ? "bg-[#191C23] text-[#F4B840] shadow-xs"
+                  ? "maccalos-active-pill shadow-xs"
                   : "text-stone-600 hover:text-stone-900"
               }`}
             >
@@ -251,22 +251,37 @@ export default function AuthShell({
             </Link>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <div className="hidden sm:inline-flex items-center gap-1 px-2 py-1.5 rounded-full bg-white border border-stone-200">
+              {ACCENT_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setAccent(preset.id)}
+                  title={preset.label}
+                  aria-label={`Aksen ${preset.label}`}
+                  className={`w-3 h-3 rounded-full transition-transform cursor-pointer ${
+                    accent === preset.id ? "scale-125 ring-1 ring-white" : "opacity-60 hover:opacity-100"
+                  }`}
+                  style={{ backgroundColor: preset.hex }}
+                />
+              ))}
+            </div>
             <button
               type="button"
               onClick={toggleTheme}
               title={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
               aria-label={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
-              className="w-8 h-8 rounded-xl bg-white border border-stone-200 hover:border-[#F4B840] text-stone-600 flex items-center justify-center shadow-2xs transition cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white border border-stone-200 hover:border-[#F4B840] text-stone-600 flex items-center justify-center shadow-2xs transition cursor-pointer"
             >
               {isDark ? <Sun size={14} className="text-[#F4B840]" /> : <Moon size={14} />}
             </button>
             <a
               href={pricingUrl}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:border-[#F4B840] hover:bg-amber-50/40 text-xs font-semibold text-stone-700 shadow-2xs transition"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-stone-200 hover:border-[#F4B840] text-xs font-semibold text-stone-700 shadow-2xs transition"
             >
-              <span>Lihat Paket</span>
-              <ArrowUpRight size={13} className="text-[#8a5d05]" />
+              <span>Paket</span>
+              <ArrowUpRight size={13} className="text-[#F4B840]" />
             </a>
           </div>
         </div>

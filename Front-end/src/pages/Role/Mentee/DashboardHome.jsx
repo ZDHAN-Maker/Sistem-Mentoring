@@ -2,6 +2,11 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../context/useAuth";
 import api from "../../../axiosInstance";
+import {
+  CircularArcGauge,
+  CommandKpiStrip,
+  GlowingSplineChart,
+} from "../../../components/ConsoleTelemetry";
 import { 
   BookOpen, 
   Calendar, 
@@ -128,35 +133,112 @@ export default function DashboardHome() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <div className="bg-[#14171F] rounded-3xl p-6 sm:p-7 text-white border border-white/10 shadow-xl relative overflow-hidden">
-        <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none animate-maccalos-glow-slow" />
-        <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F4B840]/15 border border-[#F4B840]/30 text-[#F4B840] rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-3">
-            Portal Belajar Mentee
-          </span>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Semangat Belajar, {user?.name || "Mentee"}!
-          </h1>
-          <p className="mt-2 text-slate-400 text-xs sm:text-sm leading-relaxed">
-            Pantau materi pembelajaran, selesaikan tugas tepat waktu, dan jangan lewatkan sesi mentoring bersama pembimbing Anda.
-          </p>
+      {/* Command Console Welcome Banner with Background Image */}
+      <div className="bg-[#111215] rounded-2xl p-6 sm:p-7 text-white border border-[#23262D] shadow-xl relative overflow-hidden">
+        <img
+          src="/assets/maccalos-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none select-none animate-maccalos-bg-drift"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0B0C0E]/92 via-[#111215]/78 to-[#0B0C0E]/88 pointer-events-none"
+        />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="max-w-2xl space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                ACTIVE
+              </span>
+              <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em]">
+                MENTEE CONSOLE &bull; PORTAL PEMBELAJARAN TERARAH
+              </span>
+            </div>
+            <h1 className="font-display text-2xl sm:text-[28px] font-black uppercase tracking-tight text-white">
+              HALO, {user?.name || "MENTEE"}
+            </h1>
+            <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
+              Pantau materi pembelajaran, kerjakan ujian CBT, selesaikan tugas tepat waktu, dan ikuti sesi Maccalos Live bersama pembimbing Anda.
+            </p>
+          </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              to="/mentee-dashboard/live"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#141519]/90 hover:bg-[#1E2025] border border-[#23262D] text-white font-bold text-xs rounded-full transition"
+            >
+              <Video size={14} className="text-[#F4B840]" />
+              <span>Maccalos Live</span>
+            </Link>
             <Link
               to="/mentee-dashboard/tasks"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F4B840] hover:bg-[#e5a82e] text-[#14171F] font-extrabold text-xs rounded-xl shadow-md transition"
+              className="inline-flex items-center gap-2 px-4 py-2 font-extrabold text-xs rounded-full transition maccalos-accent-pill"
             >
               <span>Lihat Tugas Saya</span>
-              <ArrowRight size={15} />
-            </Link>
-            <Link
-              to="/mentee-dashboard/schedule"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white font-bold text-xs rounded-xl transition"
-            >
-              <span>Jadwal Sesi Mentoring</span>
+              <ArrowRight size={14} />
             </Link>
           </div>
+        </div>
+      </div>
+
+      {/* Horizontal KPI Telemetry Strip */}
+      <CommandKpiStrip
+        items={[
+          {
+            label: "PROGRES BELAJAR",
+            value: `${stats?.progress_belajar_persen ?? 0}%`,
+            sub: `${stats?.materi_selesai ?? 0} dari ${stats?.total_materi ?? 0} materi`,
+            highlight: true,
+          },
+          {
+            label: "TUGAS AKTIF",
+            value: stats?.tugas_aktif ?? 0,
+            badge: (stats?.tugas_aktif ?? 0) > 0 ? "OPEN" : "DONE",
+            sub: `${stats?.submission_saya ?? 0} sudah dikumpulkan`,
+          },
+          {
+            label: "NILAI TERAKHIR",
+            value: stats?.nilai_terakhir ? Number(stats.nilai_terakhir).toFixed(0) : "—",
+            sub: "Evaluasi pembimbing",
+            highlight: Boolean(stats?.nilai_terakhir),
+          },
+          {
+            label: "LAPORAN EVALUASI",
+            value: stats?.progress_report ?? 0,
+            sub: "Rekap perkembangan",
+          },
+        ]}
+      />
+
+      {/* Signature Bento Row: Circular Gauge + Spline Stream */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-5">
+          <CircularArcGauge
+            overline="PENCAPAIAN MODUL"
+            title="PROGRES BELAJAR"
+            percentage={stats?.progress_belajar_persen ?? 0}
+            centerSub="SELESAI"
+            footerLeft="MODUL MATERI"
+            footerRight={`${stats?.materi_selesai ?? 0} / ${stats?.total_materi ?? 0} MATERI`}
+          />
+        </div>
+        <div className="lg:col-span-7">
+          <GlowingSplineChart
+            overline="LEARNING TELEMETRY"
+            title="RITME AKTIVITAS MENTEE"
+            metricLabel="SUBMISI & SESI"
+            metricValue={`${(stats?.submission_saya ?? 0) + schedules.length}`}
+            series={[
+              { label: "MATERI", value: (stats?.materi_selesai ?? 0) * 15 + 15 },
+              { label: "TUGAS", value: (stats?.tugas_aktif ?? 0) * 14 + 20 },
+              { label: "KUMPUL", value: (stats?.submission_saya ?? 0) * 18 + 25 },
+              { label: "JADWAL", value: schedules.length * 14 + 20 },
+              { label: "EVAL", value: (stats?.progress_report ?? 0) * 20 + 22 },
+              { label: "SKOR", value: Math.max(18, stats?.progress_belajar_persen ?? 0) },
+            ]}
+          />
         </div>
       </div>
 

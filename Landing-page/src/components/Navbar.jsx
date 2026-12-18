@@ -9,6 +9,8 @@ import {
   HelpCircle,
   Sparkles,
   LogIn,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { getLoginUrl, getRegisterUrl } from "../data/maccalosData";
 
@@ -19,7 +21,13 @@ const NAV_ITEMS = [
   { id: "faq", label: "FAQ", href: "#faq", icon: HelpCircle },
 ];
 
-export default function Navbar() {
+export default function Navbar({
+  isDark = true,
+  onToggleTheme = () => {},
+  accent = "gold",
+  accentPresets = [],
+  onSelectAccent = () => {},
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [scrolled, setScrolled] = useState(false);
@@ -55,7 +63,7 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const isLightMode = scrolled || mobileOpen;
+  const isLightMode = !isDark && (scrolled || mobileOpen);
 
   return (
     <header className="sticky top-0 z-50 w-full">
@@ -129,14 +137,12 @@ export default function Navbar() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-400 ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-300 ${
                     isActive
-                      ? isLightMode
-                        ? "bg-[#F4B840]/20 text-[#191C23] border border-[#F4B840]/50"
-                        : "bg-[#F4B840] text-[#191C23]"
+                      ? "maccalos-lp-active-pill shadow-sm"
                       : isLightMode
                       ? "text-stone-600 hover:text-[#191C23] hover:bg-stone-100"
-                      : "text-slate-300 hover:text-white hover:bg-white/10"
+                      : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
                   <Icon size={14} className={isActive ? "opacity-100" : "opacity-75"} />
@@ -158,28 +164,71 @@ export default function Navbar() {
           </nav>
 
           {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-2.5 shrink-0">
-            <a
-              href={getLoginUrl()}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition ${
+          <div className="hidden md:flex items-center gap-2 shrink-0">
+            {/* 5 Switchable Accent Tone Dots */}
+            {accentPresets.length > 0 && (
+              <div
+                className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border ${
+                  isLightMode
+                    ? "bg-stone-100 border-stone-200"
+                    : "bg-[#141519] border-[#23262D]"
+                }`}
+                title="Pilih Warna Aksen"
+              >
+                {accentPresets.map((preset) => {
+                  const selected = accent === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => onSelectAccent(preset.id)}
+                      title={preset.label}
+                      aria-label={`Aksen ${preset.label}`}
+                      className={`w-3 h-3 rounded-full transition-transform cursor-pointer ${
+                        selected ? "scale-125 ring-2 ring-white/80" : "opacity-60 hover:opacity-100"
+                      }`}
+                      style={{ backgroundColor: preset.hex }}
+                    />
+                  );
+                })}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              title={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
+              aria-label={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
+              className={`w-8 h-8 rounded-full flex items-center justify-center border transition cursor-pointer ${
                 isLightMode
-                  ? "text-stone-700 hover:text-[#191C23] hover:bg-stone-100"
-                  : "text-slate-200 hover:text-white hover:bg-white/10"
+                  ? "bg-white border-stone-200 text-stone-700 hover:border-[#F4B840]"
+                  : "bg-[#141519] border-[#23262D] text-[#F4B840] hover:border-[#F4B840]"
               }`}
             >
-              <LogIn size={15} />
+              {isDark ? <Sun size={14} /> : <Moon size={14} />}
+            </button>
+
+            <a
+              href={getLoginUrl()}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition ${
+                isLightMode
+                  ? "text-stone-700 hover:text-[#191C23] hover:bg-stone-100"
+                  : "text-zinc-300 hover:text-white hover:bg-white/10"
+              }`}
+            >
+              <LogIn size={14} />
               <span>Masuk</span>
             </a>
             <a
               href={getRegisterUrl("starter", "yearly")}
-              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-sm transition-all duration-500 hover:-translate-y-0.5 ${
-                isLightMode
-                  ? "bg-[#191C23] hover:bg-black text-[#F4B840]"
-                  : "bg-[#F4B840] hover:bg-[#e5a82e] text-[#191C23]"
-              }`}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold shadow-lg transition-all duration-300 hover:-translate-y-0.5 bg-[#F4B840]"
+              style={{
+                color: "var(--maccalos-accent-fg)",
+                boxShadow: "0 0 22px -4px var(--maccalos-accent-glow)",
+              }}
             >
               <span>Mulai Sekarang</span>
-              <ArrowRight size={15} />
+              <ArrowRight size={14} />
             </a>
           </div>
 

@@ -168,24 +168,29 @@ export default function Sidebar() {
       )}
 
       <aside
-        className={`w-[260px] shrink-0 bg-[#12151D] text-slate-300 border-r border-white/[0.07] flex flex-col justify-between h-dvh fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:z-30 select-none transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`w-[244px] shrink-0 bg-[#111215] text-zinc-400 border-r border-[#1E2025] flex flex-col justify-between h-dvh fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:z-30 select-none transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        {/* Subtle ambient gold glow at top */}
+        {/* Subtle ambient accent glow at top */}
         <div
           aria-hidden="true"
-          className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-[#F4B840]/[0.07] to-transparent pointer-events-none"
+          className="absolute top-0 inset-x-0 h-32 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(to bottom, var(--maccalos-accent-soft), transparent)",
+            opacity: 0.45,
+          }}
         />
 
         {/* Brand Header */}
-        <div className="relative z-10 px-5 h-16 border-b border-white/[0.07] flex items-center justify-between shrink-0">
+        <div className="relative z-10 px-4 h-14 border-b border-[#1E2025] flex items-center justify-between shrink-0">
           <button
             type="button"
             onClick={() => navigate(`/${role}-dashboard`)}
-            className="flex items-center gap-3 group cursor-pointer text-left min-w-0"
+            className="flex items-center gap-2.5 group cursor-pointer text-left min-w-0"
           >
-            <div className="w-9 h-9 rounded-xl bg-[#1A1E29] border border-[#F4B840]/30 p-1.5 flex items-center justify-center shrink-0 group-hover:border-[#F4B840]/60 transition">
+            <div className="w-8 h-8 rounded-xl bg-[#16181D] border border-[#23262D] p-1.5 flex items-center justify-center shrink-0 group-hover:border-[#F4B840] transition">
               <img
                 src="/assets/maccalos-logo.svg"
                 alt="Maccalos"
@@ -193,16 +198,16 @@ export default function Sidebar() {
               />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-display font-extrabold text-white text-[15px] tracking-tight leading-none">
+              <div className="flex items-center gap-1.5">
+                <span className="font-display font-extrabold text-white text-sm tracking-tight leading-none">
                   Maccalos
                 </span>
-                <span className="px-1.5 py-0.5 rounded-md bg-[#F4B840]/15 text-[#F4B840] border border-[#F4B840]/25 text-[9px] font-extrabold uppercase tracking-wider leading-none">
+                <span className="px-1.5 py-0.5 rounded bg-[#F4B840]/15 text-[#F4B840] border border-[#F4B840]/30 font-mono text-[9px] font-bold uppercase tracking-wider leading-none">
                   {getRoleBadge(role)}
                 </span>
               </div>
-              <p className="text-[10px] text-slate-400 font-medium mt-1 truncate">
-                Workspace Mentoring
+              <p className="font-mono text-[9px] text-zinc-500 uppercase tracking-[0.12em] mt-1 truncate">
+                COMMAND CONSOLE
               </p>
             </div>
           </button>
@@ -211,17 +216,17 @@ export default function Sidebar() {
             type="button"
             onClick={() => setMobileOpen(false)}
             aria-label="Tutup menu navigasi"
-            className="lg:hidden p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition"
+            className="lg:hidden p-1.5 text-zinc-400 hover:text-white hover:bg-white/10 rounded-lg transition"
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         </div>
 
-        {/* Navigation Links (Thin hidden-style scrollbar, compact spacing so all items stay visible) */}
-        <nav className="relative z-10 flex-1 overflow-y-auto maccalos-scroll-dark px-3 py-4 space-y-4">
+        {/* Navigation Links */}
+        <nav className="relative z-10 flex-1 overflow-y-auto maccalos-scroll-dark px-3 py-3.5 space-y-4">
           {sections.map((sec, sIdx) => (
             <div key={sIdx} className="space-y-1">
-              <div className="px-3 pb-0.5 text-[10px] font-bold text-slate-500 uppercase tracking-[0.12em]">
+              <div className="px-2.5 pb-0.5 font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em]">
                 {sec.section}
               </div>
 
@@ -229,32 +234,40 @@ export default function Sidebar() {
                 {sec.items.map((item, iIdx) => {
                   const Icon = item.icon;
                   const active = isItemActive(item.path);
+                  const isLiveItem = item.path.endsWith("/live");
 
                   return (
                     <li key={iIdx}>
                       <button
                         type="button"
                         onClick={() => navigate(item.path)}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] relative group cursor-pointer ${
+                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12.5px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] relative group cursor-pointer ${
                           active
-                            ? "bg-white/[0.09] text-white font-semibold shadow-2xs translate-x-0.5"
-                            : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] hover:translate-x-1"
+                            ? "bg-white text-[#0B0C0E] font-bold shadow-sm"
+                            : "text-zinc-400 font-medium hover:text-zinc-100 hover:bg-white/[0.05]"
                         }`}
                       >
-                        {/* Active Gold Accent Bar */}
-                        {active && (
-                          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[#F4B840] animate-maccalos-fade-slide" />
-                        )}
-
                         <Icon
-                          size={16}
-                          className={`shrink-0 transition-all duration-400 ${
+                          size={15}
+                          className={`shrink-0 transition-colors ${
                             active
-                              ? "text-[#F4B840] scale-105"
-                              : "text-slate-500 group-hover:text-slate-200 group-hover:scale-105"
+                              ? "text-[#0B0C0E]"
+                              : "text-zinc-500 group-hover:text-zinc-200"
                           }`}
                         />
                         <span className="truncate flex-1 text-left">{item.name}</span>
+                        {isLiveItem && (
+                          <span
+                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase ${
+                              active
+                                ? "bg-[#0B0C0E] text-white"
+                                : "bg-[#F4B840]/15 text-[#F4B840] border border-[#F4B840]/30"
+                            }`}
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+                            LIVE
+                          </span>
+                        )}
                       </button>
                     </li>
                   );
@@ -264,23 +277,39 @@ export default function Sidebar() {
           ))}
         </nav>
 
-        {/* Compact Bottom User Card */}
-        <div className="relative z-10 p-3 border-t border-white/[0.07] shrink-0">
-          <div className="p-2.5 rounded-2xl bg-white/[0.04] border border-white/[0.07] flex items-center justify-between gap-2">
+        {/* Compact Bottom Telemetry & User Card */}
+        <div className="relative z-10 p-3 border-t border-[#1E2025] space-y-2 shrink-0">
+          <div className="px-3 py-2 rounded-xl bg-[#0E1013] border border-[#1E2025] flex items-center justify-between text-[10px] font-mono">
+            <span className="inline-flex items-center gap-1.5 text-zinc-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              SYSTEM ONLINE
+            </span>
+            <span className="text-[#F4B840] font-bold uppercase">
+              {getRoleBadge(role)}
+            </span>
+          </div>
+
+          <div className="p-2 rounded-xl bg-[#16181D] border border-[#23262D] flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => navigate(`/${role}-dashboard/settings`)}
               className="flex items-center gap-2.5 min-w-0 flex-1 text-left group cursor-pointer"
               title="Buka pengaturan akun"
             >
-              <div className="w-8 h-8 rounded-xl bg-[#F4B840] text-[#12151D] font-black text-xs flex items-center justify-center shrink-0">
+              <div
+                className="w-8 h-8 rounded-lg font-mono font-black text-xs flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: "var(--maccalos-accent)",
+                  color: "var(--maccalos-accent-fg)",
+                }}
+              >
                 {user?.name?.charAt(0)?.toUpperCase() || "U"}
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-white truncate leading-tight group-hover:text-[#F4B840] transition">
                   {user?.name || "Pengguna"}
                 </p>
-                <p className="text-[10px] text-slate-400 truncate mt-0.5">
+                <p className="font-mono text-[10px] text-zinc-500 truncate mt-0.5">
                   {user?.email || getRoleBadge(role)}
                 </p>
               </div>
@@ -291,9 +320,9 @@ export default function Sidebar() {
               onClick={handleLogout}
               title="Keluar dari akun"
               aria-label="Keluar dari akun"
-              className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition shrink-0 cursor-pointer"
+              className="p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition shrink-0 cursor-pointer"
             >
-              <LogOut size={15} />
+              <LogOut size={14} />
             </button>
           </div>
         </div>
