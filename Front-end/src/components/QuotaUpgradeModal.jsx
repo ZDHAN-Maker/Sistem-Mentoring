@@ -94,7 +94,7 @@ export default function QuotaUpgradeModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-3xl border border-stone-200 max-w-2xl w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white rounded-3xl border border-stone-200 max-w-2xl w-full shadow-2xl overflow-hidden animate-maccalos-modal-enter">
         {/* Header */}
         <div className="bg-[#191C23] text-white px-6 py-5 flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">

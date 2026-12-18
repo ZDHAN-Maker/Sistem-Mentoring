@@ -147,7 +147,7 @@ const DashboardHome = () => {
       <div className="rounded-3xl bg-[#14171F] text-white p-6 sm:p-7 border border-white/10 shadow-xl relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#F4B840]/15 blur-3xl pointer-events-none"
+          className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#F4B840]/15 blur-3xl pointer-events-none animate-maccalos-glow-slow"
         />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
@@ -180,13 +180,13 @@ const DashboardHome = () => {
             </button>
             <Link
               to="/mentor-dashboard/classes"
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white text-xs font-bold rounded-xl transition"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white text-xs font-bold rounded-xl transition-all duration-500 hover:-translate-y-0.5"
             >
               <span>Kelas &amp; Kode</span>
             </Link>
             <Link
               to="/mentor-dashboard/schedules"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F4B840] hover:bg-[#e5a82e] text-[#14171F] text-xs font-extrabold rounded-xl shadow-md transition"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F4B840] hover:bg-[#e5a82e] text-[#14171F] text-xs font-extrabold rounded-xl shadow-md transition-all duration-500 hover:-translate-y-0.5"
             >
               <PlusCircle size={16} />
               <span>Buat Jadwal Sesi</span>
@@ -196,7 +196,7 @@ const DashboardHome = () => {
 
         {/* Integrated Quota Meters inside Command Hero */}
         {workspaceData && (
-          <div className="relative z-10 mt-5 pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="relative z-10 mt-5 pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 maccalos-stagger-children">
             {[
               {
                 label: "Mentee Aktif",
@@ -229,7 +229,7 @@ const DashboardHome = () => {
                   </div>
                   <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-700 ${
+                      className={`h-full rounded-full animate-maccalos-bar-fill ${
                         isFull ? "bg-[#F4B840]" : "bg-emerald-400"
                       }`}
                       style={{ width: `${Math.max(item.used > 0 ? 8 : 0, pct)}%` }}
@@ -354,11 +354,11 @@ const DashboardHome = () => {
       )}
 
       {/* 4. Primary KPI Metrics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 maccalos-stagger-children">
         {/* Card 1: Mentee Aktif */}
         <Link
           to="/mentor-dashboard/mentees"
-          className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 hover:-translate-y-0.5 transition-all duration-300 flex items-start justify-between group"
+          className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 hover:-translate-y-1 transition-all duration-500 flex items-start justify-between group"
         >
           <div>
             <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Mentee Bimbingan</p>
@@ -446,7 +446,7 @@ const DashboardHome = () => {
       </div>
 
       {/* 5. Secondary Quick Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs maccalos-stagger-children">
         <Link
           to="/mentor-dashboard/materials"
           className="bg-white px-4 py-3 rounded-xl border border-stone-200/90 hover:border-stone-300 shadow-2xs transition flex items-center justify-between group"
@@ -507,7 +507,7 @@ const DashboardHome = () => {
             Aksi Cepat Mentor
           </h2>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 maccalos-stagger-children">
           {[
             { to: "/mentor-dashboard/tasks", icon: PlusCircle, title: "Beri Tugas", sub: "Tugaskan latihan baru" },
             { to: "/mentor-dashboard/schedules", icon: Calendar, title: "Atur Jadwal", sub: "Kalender sesi 1-on-1" },
@@ -519,7 +519,7 @@ const DashboardHome = () => {
               <Link
                 key={action.to}
                 to={action.to}
-                className="p-3.5 rounded-xl border border-stone-200/90 bg-[#FAF9F6] hover:bg-white hover:border-[#F4B840] hover:shadow-sm hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between group"
+                className="p-3.5 rounded-xl border border-stone-200/90 bg-[#FAF9F6] hover:bg-white hover:border-[#F4B840] hover:shadow-sm hover:-translate-y-1 transition-all duration-500 flex items-center justify-between group"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-xl bg-white border border-stone-200 text-[#14171F] group-hover:bg-[#14171F] group-hover:text-[#F4B840] group-hover:border-[#14171F] transition-colors flex items-center justify-center shrink-0">

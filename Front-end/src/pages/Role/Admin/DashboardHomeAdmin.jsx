@@ -155,7 +155,7 @@ const DashboardHomeAdmin = () => {
     <div className="space-y-6 w-full">
       {/* Header Banner */}
       <div className="bg-[#14171F] rounded-3xl p-6 sm:p-7 text-white border border-white/10 shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative overflow-hidden">
-        <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none animate-maccalos-glow-slow" />
         <div className="space-y-2 relative z-10 max-w-2xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4B840]/15 text-[#F4B840] text-[11px] font-extrabold uppercase tracking-wider border border-[#F4B840]/30">
             <ShieldCheck size={13} />
@@ -196,13 +196,13 @@ const DashboardHomeAdmin = () => {
       )}
 
       {/* Grid Primary Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full maccalos-stagger-children">
         {primaryCards.map((card, idx) => {
           const Icon = card.icon;
           return (
             <div
               key={idx}
-              className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 hover:-translate-y-0.5 transition-all duration-300 flex items-start justify-between relative overflow-hidden group"
+              className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 hover:-translate-y-1 transition-all duration-500 flex items-start justify-between relative overflow-hidden group"
             >
               <div className="space-y-1">
                 <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">{card.title}</p>

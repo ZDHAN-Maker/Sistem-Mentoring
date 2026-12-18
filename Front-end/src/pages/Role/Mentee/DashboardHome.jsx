@@ -130,7 +130,7 @@ export default function DashboardHome() {
     <div className="space-y-6">
       {/* Welcome Banner */}
       <div className="bg-[#14171F] rounded-3xl p-6 sm:p-7 text-white border border-white/10 shadow-xl relative overflow-hidden">
-        <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#F4B840]/15 rounded-full blur-3xl pointer-events-none animate-maccalos-glow-slow" />
         <div className="relative z-10 max-w-2xl">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F4B840]/15 border border-[#F4B840]/30 text-[#F4B840] rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-3">
             Portal Belajar Mentee
@@ -161,13 +161,13 @@ export default function DashboardHome() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 maccalos-stagger-children">
         {statCards.map((c, i) => {
           const Icon = c.icon;
           return (
             <div
               key={i}
-              className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 hover:-translate-y-0.5 transition-all duration-300 group"
+              className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 hover:-translate-y-1 transition-all duration-500 group"
             >
               <div className="flex items-start justify-between">
                 <div>

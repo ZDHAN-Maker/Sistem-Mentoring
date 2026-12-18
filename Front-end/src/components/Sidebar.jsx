@@ -162,7 +162,7 @@ export default function Sidebar() {
       )}
 
       <aside
-        className={`w-[260px] shrink-0 bg-[#12151D] text-slate-300 border-r border-white/[0.07] flex flex-col justify-between h-dvh fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:z-30 select-none transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`w-[260px] shrink-0 bg-[#12151D] text-slate-300 border-r border-white/[0.07] flex flex-col justify-between h-dvh fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:z-30 select-none transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -229,23 +229,23 @@ export default function Sidebar() {
                       <button
                         type="button"
                         onClick={() => navigate(item.path)}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-200 relative group cursor-pointer ${
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] relative group cursor-pointer ${
                           active
-                            ? "bg-white/[0.09] text-white font-semibold shadow-2xs"
-                            : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.045]"
+                            ? "bg-white/[0.09] text-white font-semibold shadow-2xs translate-x-0.5"
+                            : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] hover:translate-x-1"
                         }`}
                       >
                         {/* Active Gold Accent Bar */}
                         {active && (
-                          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[#F4B840]" />
+                          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[#F4B840] animate-maccalos-fade-slide" />
                         )}
 
                         <Icon
                           size={16}
-                          className={`shrink-0 transition-colors duration-200 ${
+                          className={`shrink-0 transition-all duration-400 ${
                             active
-                              ? "text-[#F4B840]"
-                              : "text-slate-500 group-hover:text-slate-300"
+                              ? "text-[#F4B840] scale-105"
+                              : "text-slate-500 group-hover:text-slate-200 group-hover:scale-105"
                           }`}
                         />
                         <span className="truncate flex-1 text-left">{item.name}</span>

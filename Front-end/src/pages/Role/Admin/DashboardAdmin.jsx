@@ -2,6 +2,7 @@ import React from "react";
 import { Routes, Route } from "react-router-dom";
 import Sidebar from "../../../components/Sidebar";   
 import Navbar from "../../../components/Navbar";     
+import PageTransition from "../../../components/PageTransition";
 import { useAuth } from "../../../context/useAuth";
 
 // Sub-halaman Admin
@@ -29,20 +30,22 @@ const DashboardAdmin = () => {
         <Navbar />
 
         {/* Dynamic Sub-page Container */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0 max-w-[1440px] mx-auto animate-maccalos-page-in">
-          <Routes>
-            <Route path="/" element={<DashboardHomeAdmin />} />
-            <Route path="/pairings" element={<PairingAdmin />} />
-            <Route path="/users" element={<ListOfMentees />} />
-            <Route path="/mentees" element={<ListOfMentees />} />
-            <Route path="/learning-activities" element={<LearningActivities />} />
-            <Route path="/plans" element={<SubscriptionPlansAdmin />} />
-            <Route path="/reports" element={<ProgressReportAdmin />} />
-            <Route path="/schedules" element={<TutoringScheduleAdmin />} />
-            <Route path="/announcements" element={<AnnouncementsAdmin />} />
-            <Route path="/notifications" element={<AnnouncementsAdmin />} />
-            <Route path="/settings" element={<SettingsAdmin />} />
-          </Routes>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0 max-w-[1440px] mx-auto">
+          <PageTransition>
+            <Routes>
+              <Route path="/" element={<DashboardHomeAdmin />} />
+              <Route path="/pairings" element={<PairingAdmin />} />
+              <Route path="/users" element={<ListOfMentees />} />
+              <Route path="/mentees" element={<ListOfMentees />} />
+              <Route path="/learning-activities" element={<LearningActivities />} />
+              <Route path="/plans" element={<SubscriptionPlansAdmin />} />
+              <Route path="/reports" element={<ProgressReportAdmin />} />
+              <Route path="/schedules" element={<TutoringScheduleAdmin />} />
+              <Route path="/announcements" element={<AnnouncementsAdmin />} />
+              <Route path="/notifications" element={<AnnouncementsAdmin />} />
+              <Route path="/settings" element={<SettingsAdmin />} />
+            </Routes>
+          </PageTransition>
         </main>
       </div>
     </div>

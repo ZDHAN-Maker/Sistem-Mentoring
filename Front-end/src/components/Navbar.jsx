@@ -341,7 +341,13 @@ const Navbar = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 bg-[#F5F4F0]/85 backdrop-blur-xl border-b border-stone-200/80 px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4">
+      <header className="sticky top-0 z-30 h-16 bg-[#F5F4F0]/85 backdrop-blur-xl border-b border-stone-200/80 px-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4 relative">
+        {/* Golden Route Sweep Indicator on Every Page Switch */}
+        <span
+          key={`sweep-${cleanPath}`}
+          aria-hidden="true"
+          className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#F4B840] via-amber-300 to-[#F4B840] pointer-events-none animate-maccalos-route-sweep"
+        />
         
         {/* Left: Mobile Drawer Trigger + Dynamic Page Context */}
         <div className="flex items-center gap-3 min-w-0">
@@ -349,12 +355,12 @@ const Navbar = () => {
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('maccalos:toggle-sidebar'))}
             aria-label="Buka menu navigasi"
-            className="lg:hidden p-2 rounded-xl bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 shadow-2xs transition cursor-pointer"
+            className="lg:hidden p-2 rounded-xl bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 shadow-2xs transition-all duration-400 cursor-pointer"
           >
             <Menu size={18} />
           </button>
 
-          <div className="min-w-0">
+          <div key={`title-${cleanPath}`} className="min-w-0 animate-maccalos-title-glide">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-stone-400">
               <span>{roleLabel}</span>
               <span>/</span>
@@ -398,7 +404,7 @@ const Navbar = () => {
 
             {/* Floating Dropdown Popover */}
             {showDropdown && (
-              <div className="absolute right-0 mt-2.5 w-84 sm:w-96 bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150 z-50">
+              <div className="absolute right-0 mt-2.5 w-84 sm:w-96 bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden animate-maccalos-modal-enter z-50">
                 
                 {/* Popover Header */}
                 <div className="p-4 border-b border-stone-100 bg-stone-50/70">
@@ -689,8 +695,8 @@ const Navbar = () => {
       {/* MODAL RINCIAN NOTIFIKASI                                       */}
       {/* ============================================================== */}
       {selectedNotification && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-2xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-stone-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-2xs">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-stone-200 animate-maccalos-modal-enter">
             <div className="flex items-start justify-between gap-3 border-b border-stone-100 pb-3">
               <div className="flex items-center gap-2.5">
                 {getNotificationIconBadge(selectedNotification.type)}

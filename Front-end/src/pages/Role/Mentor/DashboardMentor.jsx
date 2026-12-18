@@ -2,6 +2,7 @@ import React from "react";
 import { Routes, Route } from "react-router-dom";
 import Sidebar from "../../../components/Sidebar";
 import Navbar from "../../../components/Navbar";
+import PageTransition from "../../../components/PageTransition";
 import { useAuth } from "../../../context/useAuth";
 
 // Halaman di dashboard mentor
@@ -28,19 +29,21 @@ const DashboardMentor = () => {
       <div className="flex-1 flex flex-col min-w-0">
         <Navbar />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0 max-w-[1440px] mx-auto animate-maccalos-page-in">
-          <Routes>
-            <Route path="/" element={<DashboardHome />} />
-            <Route path="/mentees" element={<ListOfMentees />} />
-            <Route path="/classes" element={<MentorClasses />} />
-            <Route path="/tasks" element={<GiveTask />} />
-            <Route path="/schedules" element={<MentoringSchedule />} />
-            <Route path="/reports" element={<ReviewReportsAndFeedback />} />
-            <Route path="/materials" element={<UploadMaterials />} />
-            <Route path="/chat" element={<MentorChat />} />
-            <Route path="/announcements" element={<AnnouncementsMentor />} />
-            <Route path="/settings" element={<SettingsMentor />} />
-          </Routes>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0 max-w-[1440px] mx-auto">
+          <PageTransition>
+            <Routes>
+              <Route path="/" element={<DashboardHome />} />
+              <Route path="/mentees" element={<ListOfMentees />} />
+              <Route path="/classes" element={<MentorClasses />} />
+              <Route path="/tasks" element={<GiveTask />} />
+              <Route path="/schedules" element={<MentoringSchedule />} />
+              <Route path="/reports" element={<ReviewReportsAndFeedback />} />
+              <Route path="/materials" element={<UploadMaterials />} />
+              <Route path="/chat" element={<MentorChat />} />
+              <Route path="/announcements" element={<AnnouncementsMentor />} />
+              <Route path="/settings" element={<SettingsMentor />} />
+            </Routes>
+          </PageTransition>
         </main>
       </div>
     </div>
