@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\QuotaExceededException;
 use App\Http\Requests\StoreMaterialRequest;
 use App\Models\Material;
 use App\Models\Pairing;
@@ -81,6 +82,8 @@ class MaterialController extends Controller
                 'count' => count($materials)
             ], 201);
 
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         } catch (Exception $e) {
             $statusCode = $e->getCode() === 403 ? 403 : 400;
             return response()->json([
@@ -107,6 +110,8 @@ class MaterialController extends Controller
                 'data' => $updatedMaterial
             ], 200);
 
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         } catch (Exception $e) {
             $statusCode = $e->getCode() === 403 ? 403 : 400;
             return response()->json([

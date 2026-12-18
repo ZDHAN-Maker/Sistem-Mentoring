@@ -4,15 +4,19 @@ namespace App\Services;
 
 use App\Exceptions\QuotaExceededException;
 use App\Models\Exam;
+use App\Models\LiveRoom;
+use App\Models\Material;
 use App\Models\MentoringClass;
 use App\Models\Pairing;
 use App\Models\Question;
+use App\Models\Submission;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Models\WorkspaceMember;
 use App\Models\WorkspaceSubscription;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class QuotaService
@@ -83,6 +87,51 @@ class QuotaService
     }
 
     /**
+     * Default Fair Usage Cap per paket agar resource server tetap stabil.
+     */
+    public function getPlanDefaults(string $planCode): array
+    {
+        return match ($this->normalizePlanCode($planCode)) {
+            'studio' => [
+                'max_mentees'               => 250,
+                'max_mentors'               => 5,
+                'max_classes'               => 50,
+                'max_questions'             => 1500,
+                'max_exams'                 => 100,
+                'max_storage_mb'            => 4096,
+                'max_file_size_mb'          => 15,
+                'max_live_participants'     => 8,
+                'max_live_duration_minutes' => 240,
+                'max_concurrent_live_rooms' => 3,
+            ],
+            'pro' => [
+                'max_mentees'               => 75,
+                'max_mentors'               => 1,
+                'max_classes'               => 15,
+                'max_questions'             => 300,
+                'max_exams'                 => 20,
+                'max_storage_mb'            => 1024,
+                'max_file_size_mb'          => 10,
+                'max_live_participants'     => 6,
+                'max_live_duration_minutes' => 180,
+                'max_concurrent_live_rooms' => 1,
+            ],
+            default => [
+                'max_mentees'               => 15,
+                'max_mentors'               => 1,
+                'max_classes'               => 2,
+                'max_questions'             => 40,
+                'max_exams'                 => 3,
+                'max_storage_mb'            => 250,
+                'max_file_size_mb'          => 5,
+                'max_live_participants'     => 2,
+                'max_live_duration_minutes' => 45,
+                'max_concurrent_live_rooms' => 1,
+            ],
+        };
+    }
+
+    /**
      * Mengaktifkan atau mengganti paket langganan workspace beserta snapshot kuota.
      */
     public function assignSubscription(
@@ -98,6 +147,8 @@ class QuotaService
 
         $cycle = $billingCycle === 'yearly' ? 'yearly' : 'monthly';
         $endsAt = $cycle === 'yearly' ? now()->addYear() : now()->addMonth();
+        $planCode = $this->normalizePlanCode($plan->code ?? strtolower($plan->title));
+        $defaults = $this->getPlanDefaults($planCode);
 
         return WorkspaceSubscription::create([
             'workspace_id'             => $workspace->id,
@@ -108,14 +159,19 @@ class QuotaService
             'ends_at'                  => $endsAt,
             'external_subscription_id' => $externalSubscriptionId,
             'limits_snapshot'          => [
-                'plan_code'     => $plan->code ?? strtolower($plan->title),
-                'plan_title'    => $plan->title,
-                'max_mentees'   => $plan->max_mentees,
-                'max_mentors'   => $plan->max_mentors ?? 1,
-                'max_classes'   => $plan->max_classes,
-                'max_questions' => $plan->max_questions,
-                'max_exams'     => $plan->max_exams,
-                'feature_flags' => $plan->feature_flags ?? [],
+                'plan_code'                 => $planCode,
+                'plan_title'                => $plan->title,
+                'max_mentees'               => $plan->max_mentees ?? $defaults['max_mentees'],
+                'max_mentors'               => $plan->max_mentors ?? $defaults['max_mentors'],
+                'max_classes'               => $plan->max_classes ?? $defaults['max_classes'],
+                'max_questions'             => $plan->max_questions ?? $defaults['max_questions'],
+                'max_exams'                 => $plan->max_exams ?? $defaults['max_exams'],
+                'max_storage_mb'            => $plan->max_storage_mb ?? $defaults['max_storage_mb'],
+                'max_file_size_mb'          => $plan->max_file_size_mb ?? $defaults['max_file_size_mb'],
+                'max_live_participants'     => $plan->max_live_participants ?? $defaults['max_live_participants'],
+                'max_live_duration_minutes' => $plan->max_live_duration_minutes ?? $defaults['max_live_duration_minutes'],
+                'max_concurrent_live_rooms' => $plan->max_concurrent_live_rooms ?? $defaults['max_concurrent_live_rooms'],
+                'feature_flags'             => $plan->feature_flags ?? [],
             ],
         ]);
     }
@@ -161,17 +217,21 @@ class QuotaService
         $plan = $sub?->plan;
         $snapshot = $sub?->limits_snapshot ?? [];
 
-        $planCode = $snapshot['plan_code'] ?? $plan?->code ?? 'starter';
-        $planTitle = $snapshot['plan_title'] ?? $plan?->title ?? 'Starter';
-        $defaultMaxQuestions = $planCode === 'starter' ? 30 : null;
-        $defaultMaxExams     = $planCode === 'starter' ? 3 : null;
+        $planCode = $this->normalizePlanCode($snapshot['plan_code'] ?? $plan?->code ?? 'starter');
+        $planTitle = $snapshot['plan_title'] ?? $plan?->title ?? ucfirst($planCode);
+        $defaults = $this->getPlanDefaults($planCode);
 
-        $maxMentees   = array_key_exists('max_mentees', $snapshot) ? $snapshot['max_mentees'] : ($plan?->max_mentees ?? 10);
-        $maxMentors   = array_key_exists('max_mentors', $snapshot) ? $snapshot['max_mentors'] : ($plan?->max_mentors ?? 1);
-        $maxClasses   = array_key_exists('max_classes', $snapshot) ? $snapshot['max_classes'] : ($plan?->max_classes ?? 2);
-        $maxQuestions = array_key_exists('max_questions', $snapshot) ? $snapshot['max_questions'] : ($plan?->max_questions ?? $defaultMaxQuestions);
-        $maxExams     = array_key_exists('max_exams', $snapshot) ? $snapshot['max_exams'] : ($plan?->max_exams ?? $defaultMaxExams);
-        $features     = $snapshot['feature_flags'] ?? $plan?->feature_flags ?? [];
+        $maxMentees           = array_key_exists('max_mentees', $snapshot) ? $snapshot['max_mentees'] : ($plan?->max_mentees ?? $defaults['max_mentees']);
+        $maxMentors           = array_key_exists('max_mentors', $snapshot) ? $snapshot['max_mentors'] : ($plan?->max_mentors ?? $defaults['max_mentors']);
+        $maxClasses           = array_key_exists('max_classes', $snapshot) ? $snapshot['max_classes'] : ($plan?->max_classes ?? $defaults['max_classes']);
+        $maxQuestions         = array_key_exists('max_questions', $snapshot) ? $snapshot['max_questions'] : ($plan?->max_questions ?? $defaults['max_questions']);
+        $maxExams             = array_key_exists('max_exams', $snapshot) ? $snapshot['max_exams'] : ($plan?->max_exams ?? $defaults['max_exams']);
+        $maxStorageMb         = array_key_exists('max_storage_mb', $snapshot) ? $snapshot['max_storage_mb'] : ($plan?->max_storage_mb ?? $defaults['max_storage_mb']);
+        $maxFileSizeMb        = array_key_exists('max_file_size_mb', $snapshot) ? $snapshot['max_file_size_mb'] : ($plan?->max_file_size_mb ?? $defaults['max_file_size_mb']);
+        $maxLiveParticipants  = array_key_exists('max_live_participants', $snapshot) ? $snapshot['max_live_participants'] : ($plan?->max_live_participants ?? $defaults['max_live_participants']);
+        $maxLiveDurationMin   = array_key_exists('max_live_duration_minutes', $snapshot) ? $snapshot['max_live_duration_minutes'] : ($plan?->max_live_duration_minutes ?? $defaults['max_live_duration_minutes']);
+        $maxConcurrentRooms   = array_key_exists('max_concurrent_live_rooms', $snapshot) ? $snapshot['max_concurrent_live_rooms'] : ($plan?->max_concurrent_live_rooms ?? $defaults['max_concurrent_live_rooms']);
+        $features             = $snapshot['feature_flags'] ?? $plan?->feature_flags ?? [];
 
         // Hitung penggunaan aktual
         $mentorsCount = WorkspaceMember::where('workspace_id', $workspace->id)
@@ -197,6 +257,11 @@ class QuotaService
 
         $questionsCount = Question::where('workspace_id', $workspace->id)->count();
         $examsCount     = Exam::where('workspace_id', $workspace->id)->count();
+        $activeLiveRooms = LiveRoom::where('workspace_id', $workspace->id)
+            ->where('status', 'live')
+            ->count();
+        $storageUsedBytes = $this->calculateWorkspaceStorageBytes($workspace);
+        $storageUsedMb    = round($storageUsedBytes / (1024 * 1024), 2);
 
         return [
             'workspace' => [
@@ -214,21 +279,65 @@ class QuotaService
                 'ends_at'       => $sub?->ends_at?->toIso8601String(),
             ],
             'limits' => [
-                'max_mentees'   => $maxMentees,
-                'max_mentors'   => $maxMentors,
-                'max_classes'   => $maxClasses,
-                'max_questions' => $maxQuestions,
-                'max_exams'     => $maxExams,
-                'features'      => $features,
+                'max_mentees'               => $maxMentees,
+                'max_mentors'               => $maxMentors,
+                'max_classes'               => $maxClasses,
+                'max_questions'             => $maxQuestions,
+                'max_exams'                 => $maxExams,
+                'max_storage_mb'            => $maxStorageMb,
+                'max_file_size_mb'          => $maxFileSizeMb,
+                'max_live_participants'     => $maxLiveParticipants,
+                'max_live_duration_minutes' => $maxLiveDurationMin,
+                'max_concurrent_live_rooms' => $maxConcurrentRooms,
+                'features'                  => $features,
             ],
             'usage' => [
-                'mentees'   => $menteesCount,
-                'mentors'   => max($mentorsCount, 1),
-                'classes'   => $classesCount,
-                'questions' => $questionsCount,
-                'exams'     => $examsCount,
+                'mentees'           => $menteesCount,
+                'mentors'           => max($mentorsCount, 1),
+                'classes'           => $classesCount,
+                'questions'         => $questionsCount,
+                'exams'             => $examsCount,
+                'storage_mb'        => $storageUsedMb,
+                'active_live_rooms' => $activeLiveRooms,
             ],
         ];
+    }
+
+    /**
+     * Menghitung total ukuran berkas (bytes) yang dipakai workspace di storage publik.
+     */
+    public function calculateWorkspaceStorageBytes(Workspace $workspace): int
+    {
+        $mentorIds = WorkspaceMember::where('workspace_id', $workspace->id)
+            ->whereIn('role', ['owner', 'mentor'])
+            ->pluck('user_id')
+            ->push($workspace->owner_id)
+            ->filter()
+            ->unique()
+            ->values();
+
+        $materialPaths = Material::whereIn('mentor_id', $mentorIds)
+            ->whereNotNull('file_path')
+            ->pluck('file_path');
+
+        $pairingIds = Pairing::where('workspace_id', $workspace->id)->pluck('id');
+        $submissionPaths = $pairingIds->isNotEmpty()
+            ? Submission::whereHas('task', fn ($q) => $q->whereIn('pairing_id', $pairingIds))
+                ->whereNotNull('file_path')
+                ->pluck('file_path')
+            : collect();
+
+        $uniquePaths = $materialPaths->merge($submissionPaths)->filter()->unique();
+        $disk = Storage::disk('public');
+        $totalBytes = 0;
+
+        foreach ($uniquePaths as $path) {
+            if ($disk->exists($path)) {
+                $totalBytes += (int) $disk->size($path);
+            }
+        }
+
+        return $totalBytes;
     }
 
     /**
@@ -246,7 +355,7 @@ class QuotaService
                 $used,
                 $limit,
                 $info['subscription']['plan_code'],
-                "Kuota akun mentor paket {$info['subscription']['plan_title']} sudah penuh ({$used}/{$limit}). Upgrade ke paket Studio untuk menambah hingga 10 mentor."
+                "Kuota akun mentor paket {$info['subscription']['plan_title']} sudah penuh ({$used}/{$limit}). Upgrade ke paket Studio untuk mengelola hingga 5 mentor."
             );
         }
     }
@@ -298,7 +407,7 @@ class QuotaService
                 $used,
                 $limit,
                 $info['subscription']['plan_code'],
-                "Kuota kelas paket {$info['subscription']['plan_title']} sudah penuh ({$used}/{$limit}). Upgrade ke paket Pro atau Studio untuk membuat kelas tanpa batas."
+                "Kuota kelas paket {$info['subscription']['plan_title']} sudah penuh ({$used}/{$limit}). Upgrade ke paket Pro atau Studio untuk kapasitas kelas lebih besar."
             );
         }
     }
@@ -318,7 +427,7 @@ class QuotaService
                 $used,
                 $limit,
                 $info['subscription']['plan_code'],
-                "Kuota Bank Soal paket {$info['subscription']['plan_title']} sudah mencapai batas ({$used}/{$limit} soal). Upgrade ke paket Pro atau Studio untuk Bank Soal tanpa batas."
+                "Kuota Bank Soal paket {$info['subscription']['plan_title']} sudah mencapai batas ({$used}/{$limit} soal). Upgrade paket Anda untuk kapasitas Bank Soal lebih besar."
             );
         }
     }
@@ -338,7 +447,60 @@ class QuotaService
                 $used,
                 $limit,
                 $info['subscription']['plan_code'],
-                "Kuota Ujian paket {$info['subscription']['plan_title']} sudah penuh ({$used}/{$limit} ujian). Upgrade ke paket Pro atau Studio untuk membuat ujian tanpa batas."
+                "Kuota Ujian paket {$info['subscription']['plan_title']} sudah penuh ({$used}/{$limit} ujian). Upgrade paket Anda untuk kapasitas paket ujian lebih besar."
+            );
+        }
+    }
+
+    /**
+     * Cek batas ukuran file tunggal & total kuota storage dokumen workspace.
+     */
+    public function assertCanUploadFile(Workspace $workspace, int $fileSizeBytes): void
+    {
+        $info = $this->getUsageAndLimits($workspace);
+        $maxFileMb = $info['limits']['max_file_size_mb'] ?? 5;
+        $maxStorageMb = $info['limits']['max_storage_mb'] ?? 250;
+
+        $fileMb = round($fileSizeBytes / (1024 * 1024), 2);
+        if ($maxFileMb !== null && $fileSizeBytes > ($maxFileMb * 1024 * 1024)) {
+            throw new QuotaExceededException(
+                'file_size',
+                (int) ceil($fileMb),
+                $maxFileMb,
+                $info['subscription']['plan_code'],
+                "Ukuran file ({$fileMb} MB) melebihi batas per berkas paket {$info['subscription']['plan_title']} (maks. {$maxFileMb} MB/file). Kompres file Anda atau upgrade paket."
+            );
+        }
+
+        $usedBytes = $this->calculateWorkspaceStorageBytes($workspace);
+        if ($maxStorageMb !== null && ($usedBytes + $fileSizeBytes) > ($maxStorageMb * 1024 * 1024)) {
+            $usedMb = round($usedBytes / (1024 * 1024), 1);
+            throw new QuotaExceededException(
+                'storage',
+                (int) ceil($usedMb),
+                $maxStorageMb,
+                $info['subscription']['plan_code'],
+                "Kuota penyimpanan dokumen paket {$info['subscription']['plan_title']} sudah penuh ({$usedMb} MB / {$maxStorageMb} MB). Hapus file lama atau upgrade paket Anda."
+            );
+        }
+    }
+
+    /**
+     * Cek batas jumlah ruang Maccalos Live aktif bersamaan per workspace.
+     */
+    public function assertCanStartLiveRoom(Workspace $workspace): void
+    {
+        $info = $this->getUsageAndLimits($workspace);
+        $limit = $info['limits']['max_concurrent_live_rooms'] ?? 1;
+        $active = $info['usage']['active_live_rooms'] ?? 0;
+
+        if ($limit !== null && $active >= $limit) {
+            throw new QuotaExceededException(
+                'live_rooms',
+                $active,
+                $limit,
+                $info['subscription']['plan_code'],
+                "Batas ruang Maccalos Live aktif bersamaan paket {$info['subscription']['plan_title']} sudah penuh ({$active}/{$limit} room). Akhiri sesi yang masih terbuka atau upgrade ke Studio (hingga 3 room bersamaan)."
             );
         }
     }

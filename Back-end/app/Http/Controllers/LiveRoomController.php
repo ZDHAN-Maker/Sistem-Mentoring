@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\QuotaExceededException;
 use App\Models\LiveRoom;
 use App\Models\LiveRoomMessage;
 use App\Models\LiveRoomParticipant;
@@ -35,7 +36,13 @@ class LiveRoomController extends Controller
                 return response()->json(['status' => 'success', 'data' => [], 'plan_limits' => null]);
             }
 
-            $planLimits = $this->resolveLivePlanLimits($workspace);
+            try {
+            $this->quotaService->assertCanStartLiveRoom($workspace);
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
+        }
+
+        $planLimits = $this->resolveLivePlanLimits($workspace);
             $rooms = LiveRoom::with(['host:id,name,email', 'mentoringClass:id,title'])
                 ->where('workspace_id', $workspace->id)
                 ->latest('id')
@@ -115,6 +122,12 @@ class LiveRoomController extends Controller
             if ($validClass) {
                 $classId = (int) $validated['class_id'];
             }
+        }
+
+        try {
+            $this->quotaService->assertCanStartLiveRoom($workspace);
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         }
 
         $planLimits = $this->resolveLivePlanLimits($workspace);
@@ -637,14 +650,19 @@ class LiveRoomController extends Controller
     {
         $quota = $workspace ? $this->quotaService->getUsageAndLimits($workspace) : null;
         $planCode = $quota['subscription']['plan_code'] ?? 'starter';
+        $defaults = $this->quotaService->getPlanDefaults($planCode);
+        $limits = $quota['limits'] ?? [];
+        $usage = $quota['usage'] ?? [];
         $isStarter = $planCode === 'starter';
 
         return [
-            'plan_code'              => $planCode,
-            'plan_title'             => $quota['subscription']['plan_title'] ?? 'Starter',
-            'max_participants'       => $isStarter ? 2 : 6,
-            'duration_limit_minutes' => $isStarter ? 45 : null,
-            'allow_recording'        => !$isStarter,
+            'plan_code'                 => $planCode,
+            'plan_title'                => $quota['subscription']['plan_title'] ?? ucfirst($planCode),
+            'max_participants'          => $limits['max_live_participants'] ?? $defaults['max_live_participants'],
+            'duration_limit_minutes'    => $limits['max_live_duration_minutes'] ?? $defaults['max_live_duration_minutes'],
+            'max_concurrent_live_rooms' => $limits['max_concurrent_live_rooms'] ?? $defaults['max_concurrent_live_rooms'],
+            'active_live_rooms'         => $usage['active_live_rooms'] ?? 0,
+            'allow_recording'           => !$isStarter,
         ];
     }
 

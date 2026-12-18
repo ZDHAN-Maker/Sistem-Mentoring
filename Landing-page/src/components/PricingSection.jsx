@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Check, X, Sparkles, ArrowRight, ShieldCheck, TrendingUp } from "lucide-react";
+import { Check, X, Sparkles, ArrowRight, ShieldCheck, TrendingUp, Layers, Building2 } from "lucide-react";
 import {
   API_URL,
   FALLBACK_PLANS,
   COMPARISON_ROWS,
+  ADDON_ITEMS,
   getRegisterUrl,
 } from "../data/maccalosData";
 import Reveal from "./Reveal";
@@ -160,14 +161,17 @@ export default function PricingSection() {
           <div className="w-11 h-11 rounded-2xl bg-[#F4B840]/15 border border-[#F4B840]/40 text-[#F4B840] flex items-center justify-center shrink-0 relative z-10">
             <TrendingUp size={20} />
           </div>
-          <div className="space-y-1 relative z-10">
+          <div className="space-y-1.5 relative z-10">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F4B840]/20 border border-[#F4B840]/40 text-[10px] font-extrabold uppercase tracking-wider text-[#F4B840]">
+              Promo Founding Mentor • Kuota Terbatas 25 Workspace Perdana
+            </div>
             <h3 className="text-sm sm:text-base font-black text-[#F4B840]">
               Cukup 1 Mentee, Langganan Sudah Balik Modal.
             </h3>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Membuka kelas mentoring Rp 150.000/orang? Dari mentee pertama saja, biaya paket Pro Anda sudah tertutup penuh — mentee kedua dan seterusnya adalah <strong>100% milik Anda</strong>.
+              Membuka kelas mentoring Rp 150.000/orang? Dari mentee pertama saja, biaya paket Pro Anda sudah tertutup penuh — mentee kedua dan seterusnya adalah <strong>100% milik Anda</strong>. Kuota launching dibatasi agar performa server &amp; onboarding tetap optimal.
             </p>
-            </div>
+          </div>
           </div>
         </Reveal>
 
@@ -377,10 +381,60 @@ export default function PricingSection() {
             </table>
           </div>
 
-          <p className="mt-4 text-center text-xs text-stone-500 flex items-center justify-center gap-1.5">
+          {/* Add-On Kapasitas & Jalur Enterprise */}
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-7 rounded-2xl border border-stone-200 bg-[#FAF8F5] p-5 sm:p-6 space-y-3">
+              <div className="flex items-center gap-2 text-stone-900">
+                <Layers size={16} className="text-[#9a6f00]" />
+                <h4 className="text-sm font-black tracking-tight">
+                  Add-On Kapasitas Fleksibel (Paket Pro &amp; Studio)
+                </h4>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {ADDON_ITEMS.map((addon, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3.5 rounded-xl bg-white border border-stone-200/90 space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-stone-900">
+                        {addon.title}
+                      </span>
+                    </div>
+                    <p className="text-xs font-black text-[#7B5E4A]">{addon.price}</p>
+                    <p className="text-[11px] text-stone-500 leading-relaxed">{addon.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 rounded-2xl border border-[#F4B840]/40 bg-[#191C23] text-white p-5 sm:p-6 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F4B840]/15 text-[#F4B840] border border-[#F4B840]/30 text-[10px] font-extrabold uppercase tracking-wider">
+                  <Building2 size={12} />
+                  Enterprise &amp; Institusi
+                </div>
+                <h4 className="text-base font-black text-white leading-snug">
+                  Butuh &gt;250 Mentee atau Kelas Webinar 50+ Peserta?
+                </h4>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Tersedia <strong>Paket Enterprise / Dedicated Server</strong> mulai <strong>Rp 750.000/bulan</strong> dengan server terpisah, kapasitas kustom, custom domain penuh, dan media server webinar khusus.
+                </p>
+              </div>
+              <a
+                href={getRegisterUrl("mentorship", billingCycle)}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#F4B840] hover:bg-amber-400 text-[#0B0C0E] text-xs font-extrabold transition-all duration-400"
+              >
+                <span>Konsultasi Paket Enterprise</span>
+                <ArrowRight size={14} />
+              </a>
+            </div>
+          </div>
+
+          <p className="mt-5 text-center text-xs text-stone-500 flex items-center justify-center gap-1.5">
             <ShieldCheck size={14} className="text-emerald-600" />
             <span>
-              Semua pendaftar wajib membuat akun di Portal Maccalos terlebih dahulu agar status langganan terhubung aman ke workspace Anda.
+              Semua pendaftar wajib membuat akun di Portal Maccalos terlebih dahulu agar status langganan &amp; kuota Fair Usage terhubung aman ke workspace Anda.
             </span>
           </p>
         </Reveal>

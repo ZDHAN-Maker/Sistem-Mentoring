@@ -42,7 +42,7 @@ export const PLATFORM_FEATURES = [
     previewStats: [
       { label: "Kepemilikan", value: "100% Milik Anda" },
       { label: "Progress Tracking", value: "Otomatis" },
-      { label: "Kuota Starter", value: "2 Kelas / 10 Mentee" },
+      { label: "Kuota Starter", value: "2 Kelas / 15 Mentee" },
     ],
   },
   {
@@ -152,7 +152,7 @@ export const ROLE_WORKSPACES = [
     badge: "Paket Studio",
     desc: "Kelola banyak mentor, atur pairing mentor-mentee, dan kirim pengumuman broadcast.",
     points: [
-      "Kelola hingga 10 akun mentor dalam satu workspace",
+      "Kelola hingga 5 akun mentor dalam satu workspace",
       "Atur pairing mentor-mentee & pantau rekap lintas kelas",
       "Kirim pengumuman broadcast & notifikasi Web Push massal",
     ],
@@ -221,7 +221,7 @@ export const USE_CASES = [
     benefits: [
       "Gabungkan modul belajar mandiri dengan sistem penugasan & feedback mentor",
       "Murid Anda mendapatkan ruang belajar modern yang mudah diikuti",
-      "Mulai terjangkau dari paket Starter untuk 10 mentee pertama sebelum upgrade ke Pro",
+      "Mulai terjangkau dari paket Starter untuk 15 mentee pertama sebelum upgrade ke Pro",
     ],
     recommendedTier: "Starter / Pro",
   },
@@ -233,7 +233,7 @@ export const USE_CASES = [
     description:
       "Untuk penyelenggara bootcamp atau komunitas belajar yang membutuhkan manajemen multi-mentor, pairing, dan rekap nilai massal.",
     benefits: [
-      "Panel Admin penuh untuk mengelola hingga 10 mentor & pairing mentor-mentee",
+      "Panel Admin penuh untuk mengelola hingga 5 mentor & pairing mentor-mentee",
       "Broadcast pengumuman dan notifikasi Web Push ke seluruh peserta",
       "Export rekap nilai massal lintas kelas ke Excel & PDF dalam satu klik",
     ],
@@ -252,12 +252,12 @@ export const FALLBACK_PLANS = [
     is_popular: false,
     button_text: "Pilih Paket Starter",
     features: [
-      { text: "Hingga 10 mentee aktif & 2 kelas mentoring", available: true },
+      { text: "Hingga 15 mentee aktif & 2 kelas mentoring", available: true },
       { text: "1 akun mentor dengan Portal Mentor & Mentee", available: true },
-      { text: "Upload materi belajar & progress tracker otomatis", available: true },
-      { text: "Bank Soal & Ujian CBT (Maks. 30 soal & 3 ujian)", available: true },
-      { text: "Sistem penugasan proyek, skor & review feedback", available: true },
-      { text: "Chat diskusi dasar di dalam kelas", available: true },
+      { text: "Storage dokumen 250 MB (maks. 5 MB/file) & video via link embed", available: true },
+      { text: "Bank Soal & Ujian CBT (Maks. 40 soal & 3 paket ujian)", available: true },
+      { text: "Maccalos Live 1-on-1 (Maks. 2 peserta, 45 mnt/sesi)", available: true },
+      { text: "Penugasan proyek, skor, review feedback & chat kelas dasar", available: true },
     ],
   },
   {
@@ -271,12 +271,12 @@ export const FALLBACK_PLANS = [
     button_text: "Pilih Paket Pro",
     features: [
       { text: "Semua fitur Starter, ditambah:", available: true },
-      { text: "Hingga 100 mentee aktif & Unlimited kelas mentoring", available: true },
-      { text: "Unlimited Bank Soal & Ujian CBT (PG, B/S & Esai)", available: true },
-      { text: "Link Profil & Katalog Publik (maccalos.id/nama-anda)", available: true },
+      { text: "Hingga 75 mentee aktif & 15 kelas mentoring", available: true },
+      { text: "Bank Soal & Ujian CBT hingga 300 soal & 20 paket ujian", available: true },
+      { text: "Maccalos Live Grup Kecil (Maks. 6 peserta, 180 mnt, rekam lokal)", available: true },
+      { text: "Storage dokumen 1 GB (maks. 10 MB/file) & video via link embed", available: true },
       { text: "Kalender Sesi 1-on-1 lengkap dengan catatan notulensi", available: true },
-      { text: "Export Laporan Progres mentee ke PDF & Excel", available: true },
-      { text: "Notifikasi Web Push otomatis untuk jadwal & tugas", available: true },
+      { text: "Export Laporan Progres mentee ke PDF & Excel + Web Push", available: true },
       { text: "0% Potongan Komisi dari biaya mentoring Anda", available: true },
     ],
   },
@@ -291,21 +291,38 @@ export const FALLBACK_PLANS = [
     button_text: "Pilih Paket Studio",
     features: [
       { text: "Semua fitur paket Pro, ditambah:", available: true },
-      { text: "Unlimited mentee aktif & Unlimited kelas mentoring", available: true },
-      { text: "Hingga 10 akun mentor dalam satu workspace", available: true },
-      { text: "Panel Admin Penuh: Pairing mentor-mentee & rekap lintas kelas", available: true },
-      { text: "Broadcast Pengumuman & notifikasi Web Push ke peserta", available: true },
-      { text: "Export Rekap Nilai Massal dalam satu klik", available: true },
+      { text: "Hingga 250 mentee aktif & 50 kelas mentoring", available: true },
+      { text: "Hingga 5 akun mentor dalam satu workspace terpadu", available: true },
+      { text: "Bank Soal & Ujian CBT hingga 1.500 soal & 100 paket ujian", available: true },
+      { text: "Maccalos Live Multi-Room (Maks. 8 peserta, 3 room aktif bersamaan)", available: true },
+      { text: "Storage dokumen 4 GB (maks. 15 MB/file) & video via link embed", available: true },
+      { text: "Panel Admin Penuh: Pairing, Broadcast Web Push & Export Massal", available: true },
       { text: "Prioritas bantuan teknis & sesi onboarding", available: true },
     ],
   },
 ];
 
+export const ADDON_ITEMS = [
+  {
+    title: "Tambah +25 Mentee Aktif",
+    price: "+Rp 29.000 / bulan",
+    desc: "Perluas kapasitas mentee tanpa harus langsung pindah ke paket Studio.",
+  },
+  {
+    title: "Tambah +1 GB Storage Dokumen",
+    price: "+Rp 20.000 / bulan",
+    desc: "Tambahan ruang simpan modul PDF, slide presentasi, dan lampiran tugas.",
+  },
+];
+
 export const COMPARISON_ROWS = [
-  { label: "Mentee Aktif", starter: "Maks. 10 mentee", pro: "Hingga 100 mentee", studio: "Unlimited" },
-  { label: "Jumlah Kelas / Modul", starter: "Maks. 2 kelas", pro: "Unlimited", studio: "Unlimited" },
-  { label: "Bank Soal & Ujian Online (CBT)", starter: "30 soal & 3 ujian", pro: "Unlimited", studio: "Unlimited" },
-  { label: "Jumlah Akun Mentor", starter: "1 mentor", pro: "1 mentor", studio: "Hingga 10 mentor" },
+  { label: "Mentee Aktif", starter: "Maks. 15 mentee", pro: "Hingga 75 mentee", studio: "Hingga 250 mentee" },
+  { label: "Jumlah Kelas / Modul", starter: "Maks. 2 kelas", pro: "Hingga 15 kelas", studio: "Hingga 50 kelas" },
+  { label: "Bank Soal & Ujian Online (CBT)", starter: "40 soal & 3 ujian", pro: "300 soal & 20 ujian", studio: "1.500 soal & 100 ujian" },
+  { label: "Jumlah Akun Mentor", starter: "1 mentor", pro: "1 mentor", studio: "Hingga 5 mentor" },
+  { label: "Maccalos Live (Video Room)", starter: "1-on-1 (2 org • 45 mnt)", pro: "Grup (6 org • 180 mnt)", studio: "Multi-Room (8 org • 3 room)" },
+  { label: "Storage Dokumen (PDF/Doc/Gambar)", starter: "250 MB (5 MB/file)", pro: "1 GB (10 MB/file)", studio: "4 GB (15 MB/file)" },
+  { label: "Materi Video (YouTube/Drive Embed)", starter: "Termasuk", pro: "Termasuk", studio: "Termasuk" },
   { label: "Potongan Komisi Platform", starter: "0%", pro: "0%", studio: "0%" },
   { label: "Portal Belajar Mentee & Penugasan", starter: "Termasuk", pro: "Termasuk", studio: "Termasuk" },
   { label: "Link Profil & Katalog Publik Mentor", starter: "Link standar", pro: "Link custom", studio: "Link custom" },
@@ -318,26 +335,26 @@ export const COMPARISON_ROWS = [
 export const FAQ_ITEMS = [
   {
     q: "Apakah Maccalos itu lembaga kursus atau platform website mentoring?",
-    a: "Maccalos adalah platform website mentoring siap pakai. Anda tidak perlu membuat website dari nol — cukup berlangganan untuk mengelola kelas, materi, tugas, sesi 1-on-1, dan mentee Anda sendiri dengan 0% potongan komisi.",
+    a: "Maccalos adalah platform website mentoring siap pakai. Anda tidak perlu membuat website dari nol — cukup berlangganan untuk mengelola kelas, materi, tugas, ujian CBT, Maccalos Live, sesi 1-on-1, dan mentee Anda sendiri dengan 0% potongan komisi.",
   },
   {
     q: "Apakah Maccalos memotong komisi dari pembayaran mentee saya?",
     a: "Tidak. Maccalos mengenakan 0% komisi platform. Anda bebas menentukan harga kelas atau sesi 1-on-1 sendiri dan menerima pembayaran langsung dari mentee Anda.",
   },
   {
-    q: "Bagaimana cara mentee saya masuk ke kelas yang saya buat?",
-    a: "Setelah membuat kelas di portal, Anda akan mendapatkan tautan undangan atau kode kelas khusus yang bisa langsung dibagikan ke mentee Anda untuk mendaftar dan mengakses materi.",
+    q: "Berapa peserta yang bisa masuk di fitur video Maccalos Live?",
+    a: "Maccalos Live dirancang khusus untuk bimbingan privat 1-on-1 (Starter: 2 peserta) dan mentoring grup kecil interaktif (Pro: hingga 6 peserta, Studio: hingga 8 peserta & 3 ruang aktif bersamaan). Untuk kelas webinar massal 50+ orang, Anda tetap dapat menempelkan tautan Zoom atau Google Meet di menu Jadwal Mentoring.",
+  },
+  {
+    q: "Bagaimana aturan penyimpanan materi dokumen dan video belajar?",
+    a: "Dokumen PDF, slide, dan gambar disimpan langsung sesuai kuota paket (250 MB / 1 GB / 4 GB). Untuk materi video, cukup tempel tautan embed YouTube Unlisted, Google Drive, Loom, atau Vimeo agar video tetap jernih tanpa membebani kuota penyimpanan workspace Anda.",
   },
   {
     q: "Apakah saya bisa mulai dari paket Starter dulu sebelum ke Pro?",
-    a: "Bisa. Anda dapat berlangganan paket Starter (Rp 50.000/bln atau Rp 500.000/tahun — gratis 2 bulan), mengunggah materi, dan menjalankan alur mentoring bersama hingga 10 mentee pertama. Anda baru perlu upgrade ke Pro saat jumlah mentee atau kelas Anda bertambah.",
+    a: "Bisa. Anda dapat berlangganan paket Starter (Rp 50.000/bln atau Rp 500.000/tahun — gratis 2 bulan), mengunggah materi, dan menjalankan alur mentoring bersama hingga 15 mentee pertama. Anda bisa menambah add-on atau upgrade ke Pro/Studio kapan saja.",
   },
   {
-    q: "Bagaimana jika jumlah mentee saya melebihi batas paket saat ini?",
-    a: "Data mentee dan materi Anda tetap aman. Anda dapat melakukan upgrade paket kapan saja langsung dari dalam dashboard, dan sisa masa aktif paket sebelumnya akan disesuaikan secara otomatis.",
-  },
-  {
-    q: "Apakah paket berlangganan bisa dibatalkan kapan saja?",
-    a: "Ya, tidak ada kontrak mengikat. Anda bisa berhenti berlangganan kapan saja sebelum siklus tagihan berikutnya tanpa menghapus data kelas yang sudah dibuat.",
+    q: "Bagaimana jika lembaga saya butuh lebih dari 250 mentee atau server khusus?",
+    a: "Kami menyediakan Paket Enterprise / Dedicated Server mulai Rp 750.000/bulan dengan kapasitas mentee & mentor kustom, dukungan kelas webinar besar, serta server terpisah khusus institusi Anda.",
   },
 ];

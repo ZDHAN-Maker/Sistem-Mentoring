@@ -1088,34 +1088,21 @@ export default function UploadMaterials() {
 
               {/* INPUT FILE & URL SESUAI TIPE */}
               <div className="space-y-3 pt-2 border-t border-gray-100">
-                {/* Tipe Video: Bisa Upload MP4 atau Tautan YouTube */}
+                {/* Tipe Video: Wajib Tautan Embed (0 Beban Storage Server) */}
                 {formData.type === "video" && (
                   <div className="space-y-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1">
-                        Unggah File Video (MP4 / WebM, Maks. 50MB)
-                      </label>
-                      <input
-                        type="file"
-                        accept="video/mp4,video/webm,video/quicktime,video/avi"
-                        onChange={handleFileChange}
-                        className="w-full p-2 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
-                      />
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 h-px bg-gray-200" />
-                      <span className="text-[10px] text-gray-400 font-bold uppercase">atau gunakan tautan</span>
-                      <div className="flex-1 h-px bg-gray-200" />
+                    <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+                      <strong>Kebijakan Storage Ringan:</strong> Materi video menggunakan tautan embed (<strong>YouTube Unlisted, Google Drive, Loom, atau Vimeo</strong>) agar pemutaran tetap cepat tanpa memakan kuota storage dokumen workspace Anda.
                     </div>
 
                     <div>
                       <label className="block text-xs font-semibold text-gray-700 mb-1">
-                        Tautan Video YouTube / Loom
+                        Tautan Video YouTube / Google Drive / Loom <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="url"
-                        placeholder="https://www.youtube.com/watch?v=..."
+                        required
+                        placeholder="https://www.youtube.com/watch?v=... atau https://drive.google.com/..."
                         value={formData.external_url}
                         onChange={(e) => setFormData({ ...formData, external_url: e.target.value })}
                         className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none font-mono"

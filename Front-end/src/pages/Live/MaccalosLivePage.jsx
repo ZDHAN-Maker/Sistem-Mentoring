@@ -184,7 +184,7 @@ export default function MaccalosLivePage() {
               Maccalos Live
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Ruang tatap muka virtual buatan sendiri langsung di dalam portal Maccalos — lengkap dengan kamera, audio, Share Screen, live chat, angkat tangan, reaksi, dan notulensi sesi tanpa pindah aplikasi.
+              Ruang bimbingan tatap muka privat 1-on-1 &amp; grup kecil (2–8 peserta) langsung di portal Maccalos — lengkap dengan kamera, audio, Share Screen, live chat, angkat tangan, reaksi, dan notulensi sesi. Untuk webinar massal 50+ peserta, tempelkan tautan eksternal pada menu Jadwal Mentoring.
             </p>
           </div>
 
@@ -221,18 +221,25 @@ export default function MaccalosLivePage() {
               Maks. <strong className="text-white">{planLimits.max_participants} peserta</strong> / ruang
             </span>
             <span className="inline-flex items-center gap-1.5">
+              <Radio size={13} className="text-[#F4B840]" />
+              Ruang Aktif:{" "}
+              <strong className="text-white">
+                {planLimits.active_live_rooms ?? 0} / {planLimits.max_concurrent_live_rooms ?? 1}
+              </strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
               <Clock size={13} className="text-[#F4B840]" />
               Durasi:{" "}
               <strong className="text-white">
                 {planLimits.duration_limit_minutes
-                  ? `${planLimits.duration_limit_minutes} menit / sesi`
-                  : "Unlimited"}
+                  ? `Maks. ${planLimits.duration_limit_minutes} menit / sesi`
+                  : "Fleksibel"}
               </strong>
             </span>
             <span>
               Rekam Sesi:{" "}
               <strong className={planLimits.allow_recording ? "text-emerald-400" : "text-slate-400"}>
-                {planLimits.allow_recording ? "Tersedia (.webm)" : "Paket Pro & Studio"}
+                {planLimits.allow_recording ? "Tersedia (.webm lokal)" : "Paket Pro & Studio"}
               </strong>
             </span>
           </div>

@@ -98,7 +98,7 @@ class LiveRoomTest extends TestCase
     {
         ['mentor' => $mentor, 'mentee' => $mentee] = $this->bootstrapContext('pro');
 
-        // 1. Mentor creates Maccalos Live room (Pro -> max 6 participants, unlimited duration)
+        // 1. Mentor creates Maccalos Live room (Pro -> max 6 participants, 180 min FUP, 1 concurrent room)
         Sanctum::actingAs($mentor);
         $createRes = $this->postJson('/api/live-rooms', [
             'title'       => 'Sesi Review Portfolio UI/UX',
@@ -108,7 +108,12 @@ class LiveRoomTest extends TestCase
         $roomCode = $createRes->json('data.room_code');
         $this->assertStringStartsWith('MCLS-', $roomCode);
         $this->assertSame(6, $createRes->json('data.max_participants'));
-        $this->assertNull($createRes->json('data.duration_limit_minutes'));
+        $this->assertSame(180, $createRes->json('data.duration_limit_minutes'));
+
+        // Pro allows only 1 concurrent active room at a time
+        $this->postJson('/api/live-rooms', [
+            'title' => 'Ruang Live Kedua (Harus Ditolak)',
+        ])->assertStatus(403)->assertJsonPath('code', 'QUOTA_EXCEEDED');
 
         // Mentor joins as Host
         $this->postJson("/api/live-rooms/{$roomCode}/join", [
@@ -180,5 +185,25 @@ class LiveRoomTest extends TestCase
 
         $this->assertSame(2, $createRes->json('data.max_participants'));
         $this->assertSame(45, $createRes->json('data.duration_limit_minutes'));
+    }
+
+    public function test_studio_plan_allows_8_participants_240_min_and_3_concurrent_rooms(): void
+    {
+        ['mentor' => $mentor] = $this->bootstrapContext('studio');
+        Sanctum::actingAs($mentor);
+
+        for ($i = 1; $i <= 3; $i++) {
+            $res = $this->postJson('/api/live-rooms', [
+                'title' => "Ruang Studio #{$i}",
+            ])->assertCreated();
+
+            $this->assertSame(8, $res->json('data.max_participants'));
+            $this->assertSame(240, $res->json('data.duration_limit_minutes'));
+        }
+
+        // 4th concurrent room must hit quota
+        $this->postJson('/api/live-rooms', [
+            'title' => 'Ruang Studio #4 (Melebihi Batas)',
+        ])->assertStatus(403)->assertJsonPath('resource', 'live_rooms');
     }
 }

@@ -12,10 +12,12 @@ use Illuminate\Support\Facades\Storage;
 class MaterialService
 {
     protected $notificationService;
+    protected QuotaService $quotaService;
 
-    public function __construct(NotificationService $notificationService)
+    public function __construct(NotificationService $notificationService, QuotaService $quotaService)
     {
         $this->notificationService = $notificationService;
+        $this->quotaService = $quotaService;
     }
 
     /**
@@ -23,9 +25,13 @@ class MaterialService
      */
     public function createMaterials(array $data, User $mentor, $file = null): array
     {
-        // 1. Simpan berkas upload jika ada
+        // 1. Validasi kuota storage & simpan berkas dokumen jika ada
         $filePath = null;
-        if ($file && in_array($data['type'], ['pdf', 'video'])) {
+        if ($file && $data['type'] === 'pdf') {
+            $workspace = $this->quotaService->resolveWorkspaceForUser($mentor);
+            if ($workspace) {
+                $this->quotaService->assertCanUploadFile($workspace, (int) $file->getSize());
+            }
             $filePath = $file->store('materials', 'public');
             $data['file_path'] = $filePath;
         }
@@ -144,14 +150,18 @@ class MaterialService
 
         $oldPath = $material->file_path;
 
-        if ($file && in_array($data['type'], ['pdf', 'video'])) {
+        if ($file && $data['type'] === 'pdf') {
+            $workspace = $this->quotaService->resolveWorkspaceForUser($mentor);
+            if ($workspace) {
+                $this->quotaService->assertCanUploadFile($workspace, (int) $file->getSize());
+            }
             $data['file_path'] = $file->store('materials', 'public');
             if ($oldPath && Material::where('file_path', $oldPath)->where('id', '!=', $material->id)->doesntExist()) {
                 Storage::disk('public')->delete($oldPath);
             }
         }
 
-        if ($data['type'] === 'link') {
+        if (in_array($data['type'], ['link', 'video'], true)) {
             $data['file_path'] = null;
             if ($oldPath && Material::where('file_path', $oldPath)->where('id', '!=', $material->id)->doesntExist()) {
                 Storage::disk('public')->delete($oldPath);

@@ -27,7 +27,7 @@ const WORKSPACE_PLANS = [
     monthly: "Rp 50.000",
     yearly: "Rp 500.000",
     yearlyEquiv: "Setara Rp 41.667/bln • Gratis 2 bulan",
-    summary: "Maks. 10 mentee, 2 kelas, 30 soal & 3 ujian, 1 mentor.",
+    summary: "Maks. 15 mentee, 2 kelas, 40 soal & 3 ujian, Live 1-on-1 (2 org), storage 250 MB, 1 mentor.",
   },
   {
     code: "pro",
@@ -35,7 +35,7 @@ const WORKSPACE_PLANS = [
     monthly: "Rp 99.000",
     yearly: "Rp 990.000",
     yearlyEquiv: "Setara Rp 82.500/bln • Gratis 2 bulan",
-    summary: "Hingga 100 mentee, unlimited kelas, unlimited Bank Soal & Ujian, export PDF/Excel.",
+    summary: "Hingga 75 mentee, 15 kelas, 300 soal & 20 ujian, Live 6 org (180 mnt), storage 1 GB, export PDF/Excel.",
   },
   {
     code: "studio",
@@ -43,7 +43,7 @@ const WORKSPACE_PLANS = [
     monthly: "Rp 299.000",
     yearly: "Rp 2.990.000",
     yearlyEquiv: "Setara Rp 249.167/bln • Gratis 2 bulan",
-    summary: "Unlimited mentee, kelas & Bank Soal/Ujian, hingga 10 mentor, broadcast Web Push.",
+    summary: "Hingga 250 mentee, 50 kelas, 5 mentor, 1.500 soal & 100 ujian, Live 8 org (3 room), storage 4 GB, broadcast.",
   },
 ];
 
@@ -570,7 +570,7 @@ export default function SettingsMentor() {
             </div>
 
             {workspaceData && (
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
                   <span className="text-xs text-gray-500 block">Mentee Aktif</span>
                   <span className="text-base font-extrabold text-gray-900">
@@ -595,7 +595,13 @@ export default function SettingsMentor() {
                     {workspaceData.usage?.exams ?? 0} / {workspaceData.limits?.max_exams ?? "∞"}
                   </span>
                 </div>
-                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 col-span-2 sm:col-span-1">
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                  <span className="text-xs text-gray-500 block">Storage Dokumen</span>
+                  <span className="text-base font-extrabold text-gray-900">
+                    {workspaceData.usage?.storage_mb ?? 0} / {workspaceData.limits?.max_storage_mb ?? 250} MB
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
                   <span className="text-xs text-gray-500 block">Akun Mentor</span>
                   <span className="text-base font-extrabold text-gray-900">
                     {workspaceData.usage?.mentors ?? 1} / {workspaceData.limits?.max_mentors ?? "∞"}
@@ -666,7 +672,7 @@ export default function SettingsMentor() {
                   Tim Mentor Workspace
                 </h3>
                 <p className="text-xs text-gray-500">
-                  Tambahkan rekan mentor ke dalam workspace Anda (tersedia pada paket Studio hingga 10 mentor).
+                  Tambahkan rekan mentor ke dalam workspace Anda (tersedia pada paket Studio hingga 5 mentor).
                 </p>
               </div>
             </div>

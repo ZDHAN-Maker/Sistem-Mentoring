@@ -21,7 +21,7 @@ class StoreMaterialRequest extends FormRequest
             'title'        => ['required', 'string', 'max:255'],
             'description'  => ['nullable', 'string'],
             'type'         => ['required', 'string', 'in:video,pdf,link'],
-            'file'         => ['nullable', 'file', 'mimes:pdf,mp4,avi,mov,mkv,webm,png,jpg,jpeg', 'max:51200'],
+            'file'         => ['nullable', 'file', 'mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,png,jpg,jpeg,webp', 'max:15360'],
             'external_url' => ['nullable', 'string', 'max:500'],
             'duration'     => ['nullable', 'integer'],
             'status'       => ['nullable', 'string', 'in:draft,published'],
@@ -35,9 +35,20 @@ class StoreMaterialRequest extends FormRequest
             $hasExistingSource = $material && (!empty($material->file_path) || !empty($material->external_url));
             $hasFile = $this->hasFile('file');
             $hasUrl = !empty($this->input('external_url'));
+            $type = $this->input('type');
+
+            if ($type === 'video') {
+                if ($hasFile) {
+                    $validator->errors()->add('file', 'Untuk menjaga performa & kuota storage server, materi video wajib menggunakan tautan embed (YouTube / Google Drive / Vimeo / Loom).');
+                }
+                if (!$hasUrl && !($material && !empty($material->external_url))) {
+                    $validator->errors()->add('external_url', 'Masukkan tautan video embed (YouTube / Google Drive / Loom / Vimeo).');
+                }
+                return;
+            }
 
             if (!$hasFile && !$hasUrl && !$hasExistingSource) {
-                $validator->errors()->add('file', 'Unggah berkas dokumen/video atau masukkan tautan URL materi (YouTube / Google Drive).');
+                $validator->errors()->add('file', 'Unggah berkas dokumen (PDF/Doc/PPT/Gambar) atau masukkan tautan URL materi.');
             }
         });
     }
@@ -45,8 +56,8 @@ class StoreMaterialRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'file.mimes' => 'Format file yang didukung: PDF, MP4, AVI, MOV, MKV, WEBM, PNG, JPG.',
-            'file.max'   => 'Ukuran file maksimal adalah 50MB.',
+            'file.mimes' => 'Format file yang didukung: PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, PNG, JPG, WEBP. Untuk video, gunakan tautan embed YouTube/Google Drive.',
+            'file.max'   => 'Ukuran file maksimal adalah 15 MB (sesuai batas paket langganan Anda).',
         ];
     }
 }

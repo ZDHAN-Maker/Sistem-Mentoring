@@ -176,10 +176,10 @@ export default function AuthShell({
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[10px] text-slate-300 font-semibold">
                   <span>Kapasitas Mentee</span>
-                  <span className="text-[#F4B840]">68 / 100 Aktif</span>
+                  <span className="text-[#F4B840]">54 / 75 Aktif</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div className="w-[68%] h-full rounded-full bg-gradient-to-r from-[#F4B840] to-amber-300 animate-maccalos-bar-fill" />
+                  <div className="w-[72%] h-full rounded-full bg-gradient-to-r from-[#F4B840] to-amber-300 animate-maccalos-bar-fill" />
                 </div>
               </div>
             </div>

@@ -19,10 +19,10 @@ const PLAN_OPTIONS = [
     yearly: "Rp 990.000",
     yearlyEquiv: "Setara Rp 82.500/bln (Gratis 2 bulan)",
     highlights: [
-      "Hingga 100 mentee aktif",
-      "Unlimited kelas, Bank Soal & Ujian CBT",
-      "Kalender sesi 1-on-1 & notulensi",
-      "Export laporan PDF & Excel",
+      "Hingga 75 mentee aktif & 15 kelas mentoring",
+      "Bank Soal 300 soal, 20 ujian CBT & Storage 1 GB",
+      "Maccalos Live hingga 6 peserta (180 mnt, rekam lokal)",
+      "Kalender sesi 1-on-1, notulensi & export PDF/Excel",
     ],
   },
   {
@@ -32,10 +32,10 @@ const PLAN_OPTIONS = [
     yearly: "Rp 2.990.000",
     yearlyEquiv: "Setara Rp 249.167/bln (Gratis 2 bulan)",
     highlights: [
-      "Unlimited mentee, kelas, Bank Soal & Ujian",
-      "Hingga 10 akun mentor dalam 1 workspace",
-      "Panel admin pairing & broadcast Web Push",
-      "Prioritas onboarding & rekap massal",
+      "Hingga 250 mentee aktif & 50 kelas mentoring",
+      "Hingga 5 akun mentor, 1.500 soal CBT & Storage 4 GB",
+      "Maccalos Live multi-room (8 peserta, 3 room bersamaan)",
+      "Panel admin pairing, broadcast Web Push & export massal",
     ],
   },
 ];
