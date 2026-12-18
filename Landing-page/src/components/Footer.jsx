@@ -6,7 +6,11 @@ import Reveal from "./Reveal";
 export default function Footer() {
   return (
     <footer className="bg-[#191C23] text-slate-300 border-t border-white/10 relative overflow-hidden">
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#F4B840]/10 rounded-full blur-3xl pointer-events-none animate-maccalos-glow-slow" />
+      <div
+        aria-hidden="true"
+        className="absolute top-0 right-1/4 w-96 h-96 pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(244, 184, 64, 0.12) 0%, transparent 70%)" }}
+      />
 
       {/* Closing CTA Strip */}
       <div className="border-b border-white/10 relative overflow-hidden">

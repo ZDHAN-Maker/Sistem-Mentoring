@@ -42,16 +42,20 @@ export default function AuthShell({
           src="/assets/maccalos-bg.jpg"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-75 pointer-events-none animate-maccalos-bg-drift"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-75 pointer-events-none"
         />
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-br from-[#0E1015]/90 via-[#151923]/65 to-[#0A0C10]/95 pointer-events-none"
         />
-        {/* Subtle Gold Radial Glow + Architectural Grid */}
+        {/* Subtle Gold Radial Glow (filter-free) + Architectural Grid */}
         <div
           aria-hidden="true"
-          className="absolute -bottom-24 -left-24 w-[420px] h-[420px] rounded-full bg-[#F4B840]/15 blur-3xl pointer-events-none animate-maccalos-glow-slow"
+          className="absolute -bottom-24 -left-24 w-[420px] h-[420px] pointer-events-none"
+          style={{
+            background: "radial-gradient(circle, rgba(244, 184, 64, 0.16) 0%, transparent 70%)",
+          }}
         />
         <div
           aria-hidden="true"

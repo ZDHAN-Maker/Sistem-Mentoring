@@ -126,10 +126,10 @@ export default function HeroSection() {
 
           {/* Right: Interactive 3-Tab Preview */}
           <div
-            style={{ animationDelay: "360ms" }}
+            style={{ animationDelay: "120ms" }}
             className="lg:col-span-6 animate-maccalos-fade-scale"
           >
-            <div className="animate-maccalos-float-slow rounded-3xl bg-[#222630]/90 backdrop-blur-md text-white p-5 sm:p-6 shadow-2xl border border-white/10 relative overflow-hidden">
+            <div className="rounded-3xl bg-[#222630]/95 text-white p-5 sm:p-6 shadow-2xl border border-white/10 relative overflow-hidden">
               {/* Window Top Bar */}
               <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
                 <div className="flex items-center gap-2 min-w-0">

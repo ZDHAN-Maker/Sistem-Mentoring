@@ -4,7 +4,7 @@ export default function Reveal({
   children,
   className = "",
   delay = 0,
-  duration = 400,
+  duration = 420,
   variant = "up", // "up" | "scale"
 }) {
   const ref = useRef(null);
@@ -26,15 +26,15 @@ export default function Reveal({
           observer.unobserve(el);
         }
       },
-      { threshold: 0.05, rootMargin: "0px 0px -20px 0px" }
+      { threshold: 0.06, rootMargin: "0px 0px -20px 0px" }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  const cappedDelay = Math.min(140, Math.round(delay * 0.4));
-  const cappedDuration = Math.min(460, duration);
+  const effectiveDuration = Math.min(480, duration);
+  const effectiveDelay = Math.min(140, delay);
 
   const hiddenClass =
     variant === "scale"
@@ -50,8 +50,8 @@ export default function Reveal({
     <div
       ref={ref}
       style={{
-        transitionDuration: `${cappedDuration}ms`,
-        transitionDelay: `${cappedDelay}ms`,
+        transitionDuration: `${effectiveDuration}ms`,
+        transitionDelay: `${effectiveDelay}ms`,
         transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
       }}
       className={`transition-[opacity,transform] ${
