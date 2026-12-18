@@ -37,7 +37,7 @@ export default function HeroSection() {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-[#0B0C0E]/92 via-[#0B0C0E]/70 to-[#0B0C0E]/40 pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-r from-[#0B0C0E]/80 via-[#0B0C0E]/44 to-[#0B0C0E]/20 pointer-events-none"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

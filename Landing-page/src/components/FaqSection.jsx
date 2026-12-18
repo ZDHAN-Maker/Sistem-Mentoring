@@ -12,7 +12,17 @@ export default function FaqSection() {
         src="/section-bg-light.svg"
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+        className="dark:hidden absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+      />
+      <img
+        src="/hero-bg.jpg"
+        alt=""
+        aria-hidden="true"
+        className="hidden dark:block absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none select-none"
+      />
+      <div
+        aria-hidden="true"
+        className="hidden dark:block absolute inset-0 bg-gradient-to-b from-[#0B0C0E]/85 via-[#0B0C0E]/65 to-[#0B0C0E]/90 pointer-events-none"
       />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 relative z-10">
         <Reveal duration={950} className="text-center space-y-3">

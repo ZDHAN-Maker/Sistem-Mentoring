@@ -15,6 +15,17 @@
       rel="stylesheet"
     />
     <title>Maccalos — Platform Mentoring Terarah</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('maccalos_console_theme_v2');
+          if (t !== 'light') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-[#FAF8F5] text-stone-900 antialiased selection:bg-[#b38867]/25 selection:text-stone-900">
     <div id="root"></div>
