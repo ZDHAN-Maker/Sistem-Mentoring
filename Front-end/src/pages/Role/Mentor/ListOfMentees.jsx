@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../../context/useAuth";
 import api from "../../../axiosInstance";
 import PlanBadgeIcon from "../../../components/PlanBadgeIcon";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   Users, 
   RefreshCw, 
@@ -444,9 +445,9 @@ const ListOfMentees = () => {
 
       {/* Modal Detail Profil & Riwayat Mentee */}
       {selectedMentee && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+        <ModalPortal onClose={() => setSelectedMentee(null)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 bg-amber-50 text-amber-800 rounded-xl">
                   <User size={18} />
@@ -464,7 +465,7 @@ const ListOfMentees = () => {
               </button>
             </div>
 
-            <div className="p-6 space-y-5">
+            <div className="p-5 space-y-5 overflow-y-auto flex-1 maccalos-scroll-light">
               {/* Profil Card */}
               <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-100">
                 <div className="w-14 h-14 rounded-full bg-[#F4B840]/15 text-[#9a6f00] font-bold text-xl flex items-center justify-center border border-[#F4B840]/40 shrink-0">
@@ -578,7 +579,7 @@ const ListOfMentees = () => {
               </button>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   BookOpen, 
   Plus, 
@@ -284,8 +285,8 @@ const LearningActivities = () => {
 
       {/* Modal Tambah/Edit Keahlian */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-gray-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setShowModal(false)}>
+          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-6 border-b border-gray-100 flex items-center justify-between">
               <h2 className="text-lg font-bold text-gray-800">
                 {editingItem ? "Ubah Bidang Keahlian" : "Tambah Bidang Keahlian"}
@@ -341,13 +342,13 @@ const LearningActivities = () => {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* Modal Sinkronisasi Keahlian Mentor */}
       {showMentorModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-gray-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setShowMentorModal(false)}>
+          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-6 border-b border-gray-100 flex items-center justify-between">
               <h2 className="text-lg font-bold text-gray-800">Pilih Keahlian untuk Mentor</h2>
               <button onClick={() => setShowMentorModal(false)} className="text-gray-400 hover:text-gray-600">
@@ -404,7 +405,7 @@ const LearningActivities = () => {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

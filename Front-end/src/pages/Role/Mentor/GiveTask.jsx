@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import api from "../../../axiosInstance";
 import PlanBadgeIcon from "../../../components/PlanBadgeIcon";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   FileText, 
   Plus, 
@@ -462,9 +463,9 @@ export default function GiveTask() {
 
       {/* Modal Form Tambah/Edit Tugas dengan Pilihan Group / Multi-Select Mentee */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white">
+        <ModalPortal onClose={() => setShowModal(false)}>
+          <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 bg-[#F4B840]/15 text-[#9a6f00] rounded-xl">
                   <FileText size={20} />
@@ -485,7 +486,7 @@ export default function GiveTask() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               {/* BAGIAN TARGET PENERIMA TUGAS (GROUP / MULTI-SELECT MENTEE) */}
               {!editingTask ? (
                 <div className="space-y-3">
@@ -667,7 +668,7 @@ export default function GiveTask() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

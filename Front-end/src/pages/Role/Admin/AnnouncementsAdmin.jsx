@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   Bell, 
   CheckCheck, 
@@ -286,8 +287,8 @@ export default function AnnouncementsAdmin() {
 
       {/* MODAL SIARKAN PENGUMUMAN */}
       {showBroadcastModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setShowBroadcastModal(false)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Header */}
             <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50 to-white">
               <div className="flex items-center gap-3">
@@ -381,7 +382,7 @@ export default function AnnouncementsAdmin() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

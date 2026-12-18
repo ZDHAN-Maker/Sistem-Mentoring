@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import api, { getStorageUrl } from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   BookOpen, 
   Upload, 
@@ -639,10 +640,10 @@ export default function UploadMaterials() {
       {/* MODAL IN-APP PREVIEW PLAYER & VIEWER (VIDEO / PDF / TAUTAN)      */}
       {/* ============================================================== */}
       {previewMaterial && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-150">
-          <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-gray-200 overflow-hidden my-6 flex flex-col max-h-[92vh]">
+        <ModalPortal onClose={() => setPreviewMaterial(null)}>
+          <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
+            <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/70 shrink-0">
               <div className="flex items-center gap-3 min-w-0 pr-4">
                 <span
                   className={`p-2.5 rounded-xl ${
@@ -847,17 +848,17 @@ export default function UploadMaterials() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ============================================================== */}
       {/* MODAL UPLOAD MATERI (DENGAN TARGET MENTEE & PREVIEW LANGSUNG)   */}
       {/* ============================================================== */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-6 flex flex-col max-h-[92vh]">
+        <ModalPortal onClose={() => setShowModal(false)}>
+          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Modal Title */}
-            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/60">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/60 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 bg-[#F4B840]/15 text-[#9a6f00] rounded-xl">
                   <Upload size={20} />
@@ -1269,7 +1270,7 @@ export default function UploadMaterials() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

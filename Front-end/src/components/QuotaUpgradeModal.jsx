@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../axiosInstance";
+import ModalPortal from "./ModalPortal";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -93,10 +94,10 @@ export default function QuotaUpgradeModal() {
   const limits = payload.limits || {};
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-3xl border border-stone-200 max-w-2xl w-full shadow-2xl overflow-hidden animate-maccalos-modal-enter">
+    <ModalPortal onClose={handleClose}>
+      <div className="bg-white rounded-3xl border border-stone-200 max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden animate-maccalos-modal-enter">
         {/* Header */}
-        <div className="bg-[#191C23] text-white px-6 py-5 flex items-start justify-between gap-4">
+        <div className="bg-[#191C23] text-white px-6 py-4 flex items-start justify-between gap-4 shrink-0">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#F4B840]/15 border border-[#F4B840]/30 flex items-center justify-center shrink-0">
               <AlertTriangle className="text-[#F4B840]" size={20} />
@@ -125,7 +126,7 @@ export default function QuotaUpgradeModal() {
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <div className="p-6 space-y-5 overflow-y-auto flex-1 maccalos-scroll-light">
           {(payload.plan_code || Object.keys(usage).length > 0) && (
             <div className="grid grid-cols-3 gap-3 bg-stone-50 border border-stone-200 rounded-2xl p-3.5 text-center">
               <div>
@@ -283,6 +284,6 @@ export default function QuotaUpgradeModal() {
           </div>
         </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 }

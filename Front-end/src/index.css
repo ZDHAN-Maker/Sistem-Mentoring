@@ -126,7 +126,7 @@
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 }
 
@@ -171,8 +171,7 @@
 }
 
 .animate-maccalos-route-enter {
-  animation: maccalos-route-enter 780ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, transform;
+  animation: maccalos-route-enter 780ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-maccalos-title-glide {

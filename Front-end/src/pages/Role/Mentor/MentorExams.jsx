@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import {
   AlertCircle,
   Award,
@@ -1174,9 +1175,9 @@ export default function MentorExams() {
       {/* MODAL 1: CREATE / EDIT QUESTION                                */}
       {/* ============================================================== */}
       {showQuestionModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl border border-stone-200 max-w-2xl w-full shadow-2xl overflow-hidden animate-maccalos-modal-enter">
-            <div className="bg-[#14171F] text-white px-6 py-4 flex items-center justify-between">
+        <ModalPortal onClose={() => setShowQuestionModal(false)}>
+          <div className="bg-white rounded-3xl border border-stone-200 max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden animate-maccalos-modal-enter">
+            <div className="bg-[#14171F] text-white px-6 py-3.5 flex items-center justify-between shrink-0">
               <h3 className="font-display font-bold text-base">
                 {editingQuestion ? "Edit Butir Soal" : "Tambah Soal ke Bank Soal"}
               </h3>
@@ -1191,7 +1192,7 @@ export default function MentorExams() {
 
             <form
               onSubmit={handleSaveQuestion}
-              className="p-6 space-y-4 max-h-[82vh] overflow-y-auto maccalos-scroll-light"
+              className="p-5 space-y-3.5 overflow-y-auto flex-1 maccalos-scroll-light"
             >
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div className="sm:col-span-2">
@@ -1392,16 +1393,16 @@ export default function MentorExams() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ============================================================== */}
       {/* MODAL 2: CREATE / EDIT EXAM                                    */}
       {/* ============================================================== */}
       {showExamModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl border border-stone-200 max-w-3xl w-full shadow-2xl overflow-hidden animate-maccalos-modal-enter">
-            <div className="bg-[#14171F] text-white px-6 py-4 flex items-center justify-between">
+        <ModalPortal onClose={() => setShowExamModal(false)}>
+          <div className="bg-white rounded-3xl border border-stone-200 max-w-3xl w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden animate-maccalos-modal-enter">
+            <div className="bg-[#14171F] text-white px-6 py-3.5 flex items-center justify-between shrink-0">
               <h3 className="font-display font-bold text-base">
                 {editingExam ? "Edit Paket Ujian" : "Buat Paket Ujian Baru"}
               </h3>
@@ -1416,7 +1417,7 @@ export default function MentorExams() {
 
             <form
               onSubmit={handleSaveExam}
-              className="p-6 space-y-4 max-h-[84vh] overflow-y-auto maccalos-scroll-light"
+              className="p-5 space-y-3 overflow-y-auto flex-1 maccalos-scroll-light"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -1457,11 +1458,11 @@ export default function MentorExams() {
                   Petunjuk / Deskripsi Singkat
                 </label>
                 <textarea
-                  rows={2}
+                  rows={1}
                   value={examForm.description}
                   onChange={(e) => setExamForm({ ...examForm, description: e.target.value })}
                   placeholder="Instruksi pengerjaan bagi mentee..."
-                  className="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-xs focus:outline-none focus:border-[#F4B840]"
+                  className="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-xs focus:outline-none focus:border-[#F4B840] resize-none"
                 />
               </div>
 
@@ -1646,7 +1647,7 @@ export default function MentorExams() {
                       </button>
                     </div>
 
-                    <div className="max-h-52 overflow-y-auto maccalos-scroll-light divide-y divide-stone-100 border border-stone-200 rounded-2xl">
+                    <div className="max-h-40 overflow-y-auto maccalos-scroll-light divide-y divide-stone-100 border border-stone-200 rounded-2xl">
                       {pickerFilteredQuestions.length === 0 ? (
                         <p className="p-4 text-xs text-stone-400 text-center">
                           Belum ada soal di Bank Soal. Tambahkan soal terlebih dahulu.
@@ -1702,16 +1703,16 @@ export default function MentorExams() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ============================================================== */}
       {/* MODAL 3: REVIEW ATTEMPT & GRADE ESSAY                          */}
       {/* ============================================================== */}
       {reviewAttempt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl border border-stone-200 max-w-3xl w-full shadow-2xl overflow-hidden animate-maccalos-modal-enter">
-            <div className="bg-[#14171F] text-white px-6 py-4 flex items-center justify-between">
+        <ModalPortal onClose={() => setReviewAttempt(null)}>
+          <div className="bg-white rounded-3xl border border-stone-200 max-w-3xl w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden animate-maccalos-modal-enter">
+            <div className="bg-[#14171F] text-white px-6 py-3.5 flex items-center justify-between shrink-0">
               <div>
                 <h3 className="font-display font-bold text-base">
                   Review Jawaban — {reviewAttempt.mentee?.name}
@@ -1734,7 +1735,7 @@ export default function MentorExams() {
 
             <form
               onSubmit={handleSubmitGrades}
-              className="p-6 space-y-4 max-h-[82vh] overflow-y-auto maccalos-scroll-light"
+              className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light"
             >
               {(reviewAttempt.exam?.exam_questions || []).map((eq, idx) => {
                 const q = eq.question || {};
@@ -1848,7 +1849,7 @@ export default function MentorExams() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

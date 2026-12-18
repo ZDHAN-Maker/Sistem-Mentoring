@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   FileText, 
   Search, 
@@ -197,8 +198,8 @@ const ProgressReportAdmin = () => {
 
       {/* Modal Detail Laporan */}
       {selectedReport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setSelectedReport(null)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-6 border-b border-gray-100 flex items-center justify-between">
               <h2 className="text-lg font-bold text-gray-800">Detail Laporan Perkembangan</h2>
               <button
@@ -209,7 +210,7 @@ const ProgressReportAdmin = () => {
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-sm">
+            <div className="p-6 space-y-4 text-sm overflow-y-auto flex-1 maccalos-scroll-light">
               <div className="grid grid-cols-2 gap-4 pb-4 border-b border-gray-100">
                 <div>
                   <p className="text-xs text-gray-400 uppercase font-medium">Mentor Pembuat</p>
@@ -269,7 +270,7 @@ const ProgressReportAdmin = () => {
               </div>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

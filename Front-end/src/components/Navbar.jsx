@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import api from '../axiosInstance';
+import ModalPortal from './ModalPortal';
 import { 
   Bell, 
   CheckCheck, 
@@ -697,8 +698,8 @@ const Navbar = () => {
       {/* MODAL RINCIAN NOTIFIKASI                                       */}
       {/* ============================================================== */}
       {selectedNotification && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-2xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-stone-200 animate-maccalos-modal-enter">
+        <ModalPortal onClose={() => setSelectedNotification(null)}>
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-stone-200 max-h-[90dvh] flex flex-col animate-maccalos-modal-enter">
             <div className="flex items-start justify-between gap-3 border-b border-stone-100 pb-3">
               <div className="flex items-center gap-2.5">
                 {getNotificationIconBadge(selectedNotification.type)}
@@ -753,7 +754,7 @@ const Navbar = () => {
               </div>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </>
   );

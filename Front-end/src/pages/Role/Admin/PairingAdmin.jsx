@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   UserPlus, 
   CheckCircle2, 
@@ -1050,10 +1051,10 @@ const PairingAdmin = () => {
       {/* MODAL 1: BUAT PASANGAN MENTORING (SMART MATCHMAKING)     */}
       {/* ======================================================== */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden my-6 animate-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setShowCreateModal(false)}>
+          <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Modal Header */}
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#F4B840]/15 text-[#9a6f00] flex items-center justify-center font-bold">
                   <UserPlus size={20} />
@@ -1074,7 +1075,7 @@ const PairingAdmin = () => {
             </div>
 
             {/* Modal Body / Form */}
-            <form onSubmit={handleCreatePairing} className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+            <form onSubmit={handleCreatePairing} className="p-5 space-y-5 overflow-y-auto flex-1 maccalos-scroll-light">
               {/* 1. Pilih Mentee Pertama (Untuk Smart Matching Mentor) */}
               <div>
                 <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
@@ -1358,17 +1359,17 @@ const PairingAdmin = () => {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ======================================================== */}
       {/* MODAL 2: PERPANJANG MASA LANGGANAN (EXTEND PAIRING)      */}
       {/* ======================================================== */}
       {pairingToExtend && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setPairingToExtend(null)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Header */}
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/50 to-white">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/50 to-white shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
                   <CalendarPlus size={20} />
@@ -1498,17 +1499,17 @@ const PairingAdmin = () => {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ======================================================== */}
       {/* MODAL 3: KONFIRMASI AKHIRI SESI DENGAN EVALUASI & SERTIF */}
       {/* ======================================================== */}
       {pairingToEnd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setPairingToEnd(null)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Header Alert */}
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50 to-white">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50 to-white shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
                   <Award size={22} />
@@ -1531,7 +1532,7 @@ const PairingAdmin = () => {
             </div>
 
             {/* Form Body */}
-            <div className="p-6 space-y-4">
+            <div className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               {/* Info Pasangan Ringkas */}
               <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-left text-xs space-y-2">
                 <div className="flex justify-between items-center pb-2 border-b border-gray-200">
@@ -1621,17 +1622,17 @@ const PairingAdmin = () => {
               </button>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ======================================================== */}
       {/* MODAL 4: DETAIL LENGKAP PAIRING & KONTAK                 */}
       {/* ======================================================== */}
       {selectedPairingDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden my-6 animate-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setSelectedPairingDetail(null)}>
+          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Header */}
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#F4B840]/15 text-[#9a6f00] flex items-center justify-center font-bold">
                   <ShieldCheck size={20} />
@@ -1665,7 +1666,7 @@ const PairingAdmin = () => {
             </div>
 
             {/* Content Body */}
-            <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+            <div className="p-5 space-y-6 overflow-y-auto flex-1 maccalos-scroll-light">
               {/* Mentor & Mentee Cards Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Mentor Card */}
@@ -1877,7 +1878,7 @@ const PairingAdmin = () => {
             </div>
 
             {/* Footer */}
-            <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+            <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 {selectedPairingDetail.status === "active" && (
                   <>
@@ -1908,7 +1909,7 @@ const PairingAdmin = () => {
               </button>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

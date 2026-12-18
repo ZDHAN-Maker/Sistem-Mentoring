@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api, { getStorageUrl } from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   CheckCircle2, 
   Clock, 
@@ -329,8 +330,8 @@ export default function MyTasks() {
 
       {/* Modal Submit Task */}
       {showSubmitModal && selectedTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in duration-200">
+        <ModalPortal onClose={() => setShowSubmitModal(false)}>
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto maccalos-scroll-light animate-maccalos-modal-enter">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
                 <h3 className="font-bold text-gray-800 text-lg">Pengumpulan Tugas</h3>
@@ -401,7 +402,7 @@ export default function MyTasks() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

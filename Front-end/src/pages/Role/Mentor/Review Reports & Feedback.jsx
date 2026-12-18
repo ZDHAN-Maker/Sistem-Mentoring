@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import api, { getStorageUrl } from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   CheckSquare, 
   FileText, 
@@ -726,9 +727,9 @@ export default function ReviewReportsAndFeedback() {
 
       {/* Modal Review Submission & Grading */}
       {showReviewModal && selectedSub && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+        <ModalPortal onClose={() => setShowReviewModal(false)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <div className="p-2 bg-amber-50 text-amber-800 rounded-xl">
                   <Award size={18} />
@@ -743,7 +744,7 @@ export default function ReviewReportsAndFeedback() {
               </button>
             </div>
 
-            <form onSubmit={handleReviewSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleReviewSubmit} className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               <div className="p-3 bg-gray-50 rounded-xl text-xs space-y-1 border border-gray-100">
                 <p className="font-bold text-gray-800 text-sm">{selectedSub.task?.title || "Tugas"}</p>
                 <p className="text-gray-500">Mentee: {selectedSub.mentee?.name}</p>
@@ -846,14 +847,14 @@ export default function ReviewReportsAndFeedback() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* Modal Create Progress Report (Dukungan Multi-Mentee & Group Feedback) */}
       {showReportModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white">
+        <ModalPortal onClose={() => setShowReportModal(false)}>
+          <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 bg-[#F4B840]/15 text-[#9a6f00] rounded-xl">
                   <FileText size={20} />
@@ -870,7 +871,7 @@ export default function ReviewReportsAndFeedback() {
               </button>
             </div>
 
-            <form onSubmit={handleReportSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleReportSubmit} className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               {/* BAGIAN TARGET MENTEE PENERIMA EVALUASI (MULTI-SELECT / GROUP) */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -1071,7 +1072,7 @@ export default function ReviewReportsAndFeedback() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

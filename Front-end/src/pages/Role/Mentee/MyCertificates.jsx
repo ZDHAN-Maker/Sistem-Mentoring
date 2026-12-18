@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   Award, 
   ShieldCheck, 
@@ -216,8 +217,8 @@ export default function MyCertificates() {
       {/* MODAL FULL DIGITAL CERTIFICATE PREVIEW & PRINTABLE VIEW        */}
       {/* ============================================================== */}
       {selectedCert && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 my-8">
+        <ModalPortal onClose={() => setSelectedCert(null)}>
+          <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto maccalos-scroll-light animate-maccalos-modal-enter">
             
             {/* Modal Controls Bar */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 print:hidden">
@@ -354,7 +355,7 @@ export default function MyCertificates() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
     </div>

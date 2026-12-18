@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   Calendar as CalendarIcon, 
   Clock, 
@@ -872,10 +873,10 @@ export default function MentoringSchedule() {
       {/* POP-UP 1: DETAIL SESI PADA TANGGAL YANG DIKLIK (INTERACTIVE)    */}
       {/* ============================================================== */}
       {selectedDayData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setSelectedDayData(null)}>
+          <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Modal Header */}
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white shrink-0">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-[#14171F] text-[#F4B840] rounded-xl shadow-sm">
                   <CalendarIcon size={20} />
@@ -899,7 +900,7 @@ export default function MentoringSchedule() {
             </div>
 
             {/* List Jadwal di Tanggal Ini */}
-            <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto">
+            <div className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
                   Daftar Sesi pada Tanggal Ini:
@@ -1023,7 +1024,7 @@ export default function MentoringSchedule() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end">
+            <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end shrink-0">
               <button
                 onClick={() => setSelectedDayData(null)}
                 className="px-4 py-2 text-xs font-semibold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-xl transition"
@@ -1032,16 +1033,16 @@ export default function MentoringSchedule() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ============================================================== */}
       {/* POP-UP 2: MODAL BUAT JADWAL BARU (PREFILL TANGGAL OTOMATIS)     */}
       {/* ============================================================== */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
+        <ModalPortal onClose={() => setShowModal(false)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 bg-amber-50 text-amber-800 rounded-xl">
                   <Plus size={18} />
@@ -1056,7 +1057,7 @@ export default function MentoringSchedule() {
               </button>
             </div>
 
-            <form onSubmit={handleCreateSchedule} className="p-6 space-y-4">
+            <form onSubmit={handleCreateSchedule} className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
                   Pilih Mentee Bimbingan <span className="text-red-500">*</span>
@@ -1164,16 +1165,16 @@ export default function MentoringSchedule() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ============================================================== */}
       {/* POP-UP 3: SELESAIKAN SESI & CATAT NOTULENSI                     */}
       {/* ============================================================== */}
       {showCompleteModal && completingSchedule && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+        <ModalPortal onClose={() => setShowCompleteModal(false)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <div className="p-2 bg-emerald-50 text-emerald-700 rounded-xl">
                   <CheckSquare size={18} />
@@ -1188,7 +1189,7 @@ export default function MentoringSchedule() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveCompletion} className="p-6 space-y-4">
+            <form onSubmit={handleSaveCompletion} className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl text-xs space-y-1">
                 <p className="font-bold text-gray-800">{completingSchedule.title}</p>
                 <p className="text-gray-500">
@@ -1277,7 +1278,7 @@ export default function MentoringSchedule() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

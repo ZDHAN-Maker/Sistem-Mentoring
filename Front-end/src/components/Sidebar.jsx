@@ -160,7 +160,7 @@ export default function Sidebar() {
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden fixed inset-0 bg-[#0B0D12]/65 backdrop-blur-xs z-40 transition-opacity"
+          className="lg:hidden fixed inset-0 bg-[#0B0D12]/65 backdrop-blur-md z-40 transition-opacity"
         />
       )}
 
