@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Certificate;
 use App\Models\User;
 use App\Models\Pairing;
 use App\Models\Schedule;
@@ -30,7 +31,7 @@ class DashboardService
             'total_langganan_aktif'         => Pairing::where('status', 'active')->where(fn($q) => $q->whereNull('ended_at')->orWhere('ended_at', '>=', now()))->count(),
             'total_langganan_segera_habis'  => Pairing::where('status', 'active')->whereNotNull('ended_at')->whereBetween('ended_at', [now(), now()->addDays(14)])->count(),
             'mentees_tanpa_pairing'         => User::whereHas('roles', fn($q) => $q->where('name', 'Mentee'))->whereDoesntHave('menteePairings', fn($q) => $q->where('status', 'active'))->count(),
-            'sertifikat_diterbitkan'        => Pairing::where('certificate_eligible', true)->count(),
+            'sertifikat_diterbitkan'        => Certificate::count(),
             'total_learning_activity'       => LearningActivity::count(),
             'total_jadwal'                  => Schedule::count(),
             'jadwal_mendatang'              => Schedule::where('start_time', '>=', now())->count(),
@@ -49,11 +50,11 @@ class DashboardService
     public function getMentorDashboardStats(User $mentor): array
     {
         // Hubungan pairing aktif milik mentor
-        $mentorPairingIds = Pairing::where('mentor_id', $mentor->id)->pluck('id');
+        $mentorPairingIds = Pairing::where('mentor_id', $mentor->id)->where('status', 'active')->pluck('id');
 
         return [
-            'total_mentee'               => Pairing::where('mentor_id', $mentor->id)->distinct('mentee_id')->count('mentee_id'),
-            'pairing_aktif'              => Pairing::where('mentor_id', $mentor->id)->count(),
+            'total_mentee'               => Pairing::where('mentor_id', $mentor->id)->where('status', 'active')->distinct('mentee_id')->count('mentee_id'),
+            'pairing_aktif'              => $mentorPairingIds->count(),
             'jadwal_hari_ini'            => Schedule::whereIn('pairing_id', $mentorPairingIds)
                 ->whereDate('start_time', Carbon::today())
                 ->count(),
@@ -65,7 +66,7 @@ class DashboardService
             })->where('status', 'submitted')->count(),
             'submission_sudah_dinilai'   => Submission::whereIn('task_id', function ($q) use ($mentor) {
                 $q->select('id')->from('tasks')->where('mentor_id', $mentor->id);
-            })->whereIn('status', ['reviewed', 'completed'])->count(),
+            })->whereIn('status', ['reviewed', 'graded'])->count(),
             'progress_report_dibuat'     => ProgressReport::where('mentor_id', $mentor->id)->count(),
             'notifikasi_baru'            => Notification::where('user_id', $mentor->id)->where('is_read', false)->count(),
         ];
@@ -76,20 +77,39 @@ class DashboardService
      */
     public function getMenteeDashboardStats(User $mentee): array
     {
-        // Mengambil info pairing mentee
-        $activePairings = Pairing::where('mentee_id', $mentee->id)->with('mentor')->get();
+        // Mengambil info pairing aktif mentee
+        $activePairings = Pairing::where('mentee_id', $mentee->id)
+            ->where('status', 'active')
+            ->with('mentor:id,name')
+            ->get();
         $pairingIds     = $activePairings->pluck('id');
+        $mentorIds      = $activePairings->pluck('mentor_id')->unique();
 
-        // Mengambil nama mentor (jika ada lebih dari 1 mentor, digabung dengan koma)
-        $mentorNames = $activePairings->map(fn($p) => $p->mentor->name)->implode(', ') ?: 'Belum Ada Mentor';
+        // Mengambil nama mentor (null-safe)
+        $mentorNames = $activePairings
+            ->map(fn($p) => $p->mentor?->name)
+            ->filter()
+            ->unique()
+            ->implode(', ') ?: 'Belum Ada Mentor';
 
-        // Menghitung progress belajar (%)
-        // Rumus: (Materi yang sudah selesai / Total materi tersedia di bidang keahlian pairing-nya) * 100
-        $totalMaterialsAvailable = Material::count(); // Sederhananya total materi, bisa disesuaikan dengan kurikulum pairing
-        $completedMaterialsCount = \DB::table('material_progress')
-            ->where('mentee_id', $mentee->id)
-            ->where('is_completed', true)
-            ->count();
+        // Menghitung progress belajar (%) khusus materi published milik mentor/pairing aktif mentee
+        $accessibleMaterialIds = Material::where('status', 'published')
+            ->where(function ($query) use ($mentorIds, $pairingIds) {
+                $query->whereIn('pairing_id', $pairingIds)
+                      ->orWhere(function ($q) use ($mentorIds) {
+                          $q->whereNull('pairing_id')->whereIn('mentor_id', $mentorIds);
+                      });
+            })
+            ->pluck('id');
+
+        $totalMaterialsAvailable = $accessibleMaterialIds->count();
+        $completedMaterialsCount = $totalMaterialsAvailable > 0
+            ? \DB::table('material_progress')
+                ->where('mentee_id', $mentee->id)
+                ->whereIn('material_id', $accessibleMaterialIds)
+                ->where('is_completed', true)
+                ->count()
+            : 0;
 
         $progressBelajarPersen = $totalMaterialsAvailable > 0
             ? round(($completedMaterialsCount / $totalMaterialsAvailable) * 100, 2)

@@ -2,15 +2,22 @@
 
 namespace App\Services;
 
+use App\Exceptions\QuotaExceededException;
 use App\Models\Pairing;
 use App\Models\User;
+use App\Models\Workspace;
+use App\Models\WorkspaceMember;
 use Exception;
 use Illuminate\Support\Facades\DB;
 
 class PairingService
 {
+    public function __construct(protected QuotaService $quotaService)
+    {
+    }
+
     /**
-     * Membuat pairing baru antara Mentor dan Mentee.
+     * Membuat pairing baru antara Mentor dan Mentee dengan cek kuota workspace.
      */
     public function createPairing(array $data): Pairing
     {
@@ -18,7 +25,6 @@ class PairingService
             $mentor = User::find($data['mentor_id']);
             $mentee = User::find($data['mentee_id']);
 
-            // 1. Validasi Role (Pastikan ID yang dikirim benar-benar Mentor dan Mentee)
             if (!$mentor || !$mentor->hasRole('Mentor')) {
                 throw new Exception("User dengan ID Mentor tersebut tidak ditemukan atau bukan seorang Mentor.");
             }
@@ -27,7 +33,6 @@ class PairingService
                 throw new Exception("User dengan ID Mentee tersebut tidak ditemukan atau bukan seorang Mentee.");
             }
 
-            // 2. Validasi Duplikasi (Pastikan Mentee belum memiliki pairing yang 'active')
             $activePairing = Pairing::where('mentee_id', $data['mentee_id'])
                 ->where('status', 'active')
                 ->first();
@@ -36,19 +41,32 @@ class PairingService
                 throw new Exception("Mentee ini sudah memiliki sesi mentoring yang sedang aktif.");
             }
 
-            // 3. Hitung Durasi dan Tanggal Mulai / Berakhir
+            // Resolve workspace milik mentor & tegakkan kuota mentee
+            $workspace = $this->quotaService->resolveWorkspaceForUser($mentor);
+            if ($workspace) {
+                $lockedWorkspace = Workspace::where('id', $workspace->id)->lockForUpdate()->first();
+                if ($lockedWorkspace) {
+                    $this->quotaService->assertCanAddMentee($lockedWorkspace, $mentee->id);
+                    WorkspaceMember::firstOrCreate(
+                        ['workspace_id' => $lockedWorkspace->id, 'user_id' => $mentee->id],
+                        ['role' => 'mentee', 'status' => 'active', 'joined_at' => now()]
+                    );
+                }
+            }
+
             $durationMonths = (int) ($data['duration_months'] ?? 1);
             $startedAt = !empty($data['started_at']) ? \Carbon\Carbon::parse($data['started_at']) : now();
             $endedAt = !empty($data['ended_at']) ? \Carbon\Carbon::parse($data['ended_at']) : (clone $startedAt)->addMonths($durationMonths);
 
-            // 4. Buat Pairing
             return Pairing::create([
+                'workspace_id'          => $workspace?->id,
+                'class_id'              => $data['class_id'] ?? null,
                 'mentor_id'             => $data['mentor_id'],
                 'mentee_id'             => $data['mentee_id'],
                 'subscription_plan_id'  => $data['subscription_plan_id'] ?? null,
                 'subscription_name'     => $data['subscription_name'] ?? null,
                 'duration_months'       => $durationMonths,
-                'status'                => 'active', // Status default saat baru dipasangkan
+                'status'                => 'active',
                 'started_at'            => $startedAt->toDateString(),
                 'ended_at'              => $endedAt->toDateString(),
                 'notes'                 => $data['notes'] ?? null,
@@ -86,6 +104,17 @@ class PairingService
      */
     public function extendPairing(Pairing $pairing, array $data): Pairing
     {
+        if ($pairing->status !== 'active') {
+            $otherActiveExists = Pairing::where('mentee_id', $pairing->mentee_id)
+                ->where('id', '!=', $pairing->id)
+                ->where('status', 'active')
+                ->exists();
+
+            if ($otherActiveExists) {
+                throw new Exception("Mentee ini sudah memiliki sesi mentoring aktif bersama mentor lain.");
+            }
+        }
+
         $additionalMonths = (int) ($data['additional_months'] ?? 1);
         if ($additionalMonths < 1) {
             $additionalMonths = 1;

@@ -43,8 +43,14 @@ class UserService
         if (array_key_exists('avatar', $data)) {
             $user->avatar = $data['avatar'];
         }
+        if (array_key_exists('is_active', $data)) {
+            $user->is_active = (bool) $data['is_active'];
+            if (!$user->is_active) {
+                $user->tokens()->delete();
+            }
+        }
 
-        if (isset($data['password'])) {
+        if (!empty($data['password'])) {
             $user->password = Hash::make($data['password']);
         }
 

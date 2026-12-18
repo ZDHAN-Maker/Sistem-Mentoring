@@ -35,16 +35,19 @@ export const AuthProvider = ({ children }) => {
     await getCsrfCookie();
     const res = await api.post("/login", { email, password, remember });
 
-    // ✅ FIX: Backend mengembalikan { status, data: { user, roles, token } }
-    const responseData = res.data.data;
+    const responseData = res.data?.data || {};
+    if (res.data?.status === "requires_2fa" || responseData?.requires_2fa) {
+      return {
+        requires2fa: true,
+        challenge: responseData,
+      };
+    }
+
     const userData = responseData.user;
-    const roles = responseData.roles;    // array, misal: ["Admin"]
+    const roles = responseData.roles;
     const token = responseData.token;
 
-    // Simpan token untuk dikirim sebagai Bearer di setiap request
     localStorage.setItem("auth_token", token);
-
-    // Ambil role pertama dan ubah ke lowercase agar cocok dengan routing
     const userRole = roles?.[0]?.toLowerCase() ?? null;
 
     setAuthData({
@@ -53,8 +56,35 @@ export const AuthProvider = ({ children }) => {
       role: userRole,
     });
 
-    // Kembalikan userData DAN role agar Login.jsx bisa langsung redirect
-    return { user: userData, role: userRole };
+    return { requires2fa: false, user: userData, role: userRole };
+  };
+
+  const verifyTwoFactorLogin = async (challengeToken, code) => {
+    await getCsrfCookie();
+    const res = await api.post("/login/verify-2fa", {
+      challenge_token: challengeToken,
+      code,
+    });
+
+    const responseData = res.data?.data || {};
+    const userData = responseData.user;
+    const roles = responseData.roles;
+    const token = responseData.token;
+
+    localStorage.setItem("auth_token", token);
+    const userRole = roles?.[0]?.toLowerCase() ?? null;
+
+    setAuthData({
+      isAuthenticated: true,
+      user: userData,
+      role: userRole,
+    });
+
+    return {
+      user: userData,
+      role: userRole,
+      usedRecoveryCode: Boolean(responseData.used_recovery_code),
+    };
   };
 
   const logout = async () => {
@@ -65,6 +95,24 @@ export const AuthProvider = ({ children }) => {
     }
     localStorage.removeItem("auth_token");
     clearAuthSession();
+  };
+
+  const updateUser = (updatedUser) => {
+    if (!updatedUser) return;
+    setUser(updatedUser);
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+  };
+
+  const refreshUser = async () => {
+    const res = await api.get("/user");
+    const userData = res.data.data;
+    const userRole = userData.roles?.[0]?.name?.toLowerCase() ?? role;
+    setAuthData({
+      isAuthenticated: true,
+      user: userData,
+      role: userRole,
+    });
+    return userData;
   };
 
   useEffect(() => {
@@ -123,7 +171,10 @@ export const AuthProvider = ({ children }) => {
         role,
         loading,
         login,
+        verifyTwoFactorLogin,
         logout,
+        updateUser,
+        refreshUser,
       }}
     >
       {children}

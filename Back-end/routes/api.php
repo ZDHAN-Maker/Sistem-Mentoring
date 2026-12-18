@@ -21,12 +21,24 @@ use App\Http\Controllers\SubscriptionPlanController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\PushSubscriptionController;
+use App\Http\Controllers\WorkspaceController;
+use App\Http\Controllers\MentoringClassController;
+use App\Http\Controllers\SystemSettingController;
+use App\Http\Controllers\InternalWebhookController;
+use App\Http\Controllers\TwoFactorController;
+use App\Http\Controllers\QuestionBankController;
+use App\Http\Controllers\ExamController;
+use App\Http\Controllers\MenteeExamController;
+use App\Http\Controllers\LiveRoomController;
 
 // ✅ Route tanpa middleware dulu (untuk login/register/publik)
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/login/verify-2fa', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:10,1');
+Route::post('/login/resend-2fa', [AuthController::class, 'resendTwoFactor'])->middleware('throttle:5,1');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::get('/subscription-plans', [SubscriptionPlanController::class, 'index']);
-Route::get('/public/verify-certificate/{code}', [CertificateController::class, 'verify']);
+Route::get('/public/verify-certificate/{code}', [CertificateController::class, 'verify'])->middleware('throttle:30,1');
+Route::post('/internal/webhooks/subscription', [InternalWebhookController::class, 'handleSubscription']);
 
 // ✅ Route yang memerlukan autentikasi
 Route::middleware('auth:sanctum')->group(function () {
@@ -45,6 +57,13 @@ Route::middleware('auth:sanctum')->group(function () {
     // Profil dan Password user yang sedang login (semua role)
     Route::put('/user/profile', [UserController::class, 'updateMyProfile']);
     Route::put('/user/change-password', [UserController::class, 'changeMyPassword']);
+
+    // Verifikasi 2 Langkah (2FA) untuk semua role
+    Route::get('/user/two-factor', [TwoFactorController::class, 'status']);
+    Route::post('/user/two-factor/setup', [TwoFactorController::class, 'setup']);
+    Route::post('/user/two-factor/confirm', [TwoFactorController::class, 'confirm']);
+    Route::post('/user/two-factor/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes']);
+    Route::delete('/user/two-factor', [TwoFactorController::class, 'disable']);
 });
 
 Route::middleware(['auth:sanctum', 'role:Admin'])->group(function () {
@@ -78,6 +97,25 @@ Route::middleware(['auth:sanctum', 'role:Admin'])->group(function () {
 
     // Siaran Pengumuman oleh Admin
     Route::post('/notifications/broadcast', [NotificationController::class, 'broadcast']);
+
+    // Pengaturan Sistem (Admin)
+    Route::get('/admin/settings', [SystemSettingController::class, 'index']);
+    Route::put('/admin/settings', [SystemSettingController::class, 'update']);
+});
+
+// ==========================================
+// SAAS WORKSPACE, KUOTA PAKET & KELAS MENTORING
+// ==========================================
+Route::middleware(['auth:sanctum'])->group(function () {
+    Route::get('/workspace/me', [WorkspaceController::class, 'me']);
+    Route::post('/workspace/subscription', [WorkspaceController::class, 'updateSubscription']);
+    Route::post('/workspace/mentors', [WorkspaceController::class, 'addMentor'])->middleware('role:Mentor,Admin');
+
+    Route::get('/classes', [MentoringClassController::class, 'index']);
+    Route::post('/classes', [MentoringClassController::class, 'store'])->middleware('role:Mentor,Admin');
+    Route::put('/classes/{mentoringClass}', [MentoringClassController::class, 'update'])->middleware('role:Mentor,Admin');
+    Route::post('/classes/{mentoringClass}/regenerate-code', [MentoringClassController::class, 'regenerateCode'])->middleware('role:Mentor,Admin');
+    Route::post('/classes/join', [MentoringClassController::class, 'joinByCode'])->middleware('role:Mentee');
 });
 
 Route::middleware(['auth:sanctum'])->group(function () {
@@ -242,21 +280,69 @@ Route::middleware('auth:sanctum')->group(function () {
     // Satu rute untuk semua Dashboard (Otomatis membedakan data Admin, Mentor, dan Mentee)
     Route::get('/dashboard', [DashboardController::class, 'index']);
 
-    // Sertifikat Digital SKKNI
+    // Sertifikat Digital
     Route::get('/certificates', [CertificateController::class, 'index']);
     Route::get('/certificates/{code}', [CertificateController::class, 'show']);
-    Route::post('/certificates', [CertificateController::class, 'store']);
+    Route::post('/certificates', [CertificateController::class, 'store'])->middleware('role:Admin,Mentor');
 
     // Direct Messaging / Chat Mentor & Mentee
     Route::get('/chat/contacts', [ChatController::class, 'getContacts']);
     Route::get('/chat/messages/{contactId}', [ChatController::class, 'getMessages']);
-    Route::post('/chat/messages', [ChatController::class, 'sendMessage']);
+    Route::post('/chat/messages', [ChatController::class, 'sendMessage'])->middleware('throttle:30,1');
     Route::patch('/chat/messages/{contactId}/read', [ChatController::class, 'markAsRead']);
 
     // Web Push VAPID Notifications
     Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
     Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy']);
-    Route::post('/push-subscriptions/test', [PushSubscriptionController::class, 'sendTestPush']);
+    Route::post('/push-subscriptions/test', [PushSubscriptionController::class, 'sendTestPush'])->middleware('throttle:10,1');
+
+    // Bank Soal & Ujian Online (Mentor / Admin)
+    Route::middleware('role:Mentor,Admin')->group(function () {
+        Route::get('/question-categories', [QuestionBankController::class, 'categories']);
+        Route::post('/question-categories', [QuestionBankController::class, 'storeCategory']);
+        Route::delete('/question-categories/{id}', [QuestionBankController::class, 'destroyCategory']);
+
+        Route::get('/questions', [QuestionBankController::class, 'index']);
+        Route::post('/questions', [QuestionBankController::class, 'store']);
+        Route::put('/questions/{id}', [QuestionBankController::class, 'update']);
+        Route::delete('/questions/{id}', [QuestionBankController::class, 'destroy']);
+
+        Route::get('/exams', [ExamController::class, 'index']);
+        Route::get('/exams/{id}', [ExamController::class, 'show']);
+        Route::post('/exams', [ExamController::class, 'store']);
+        Route::put('/exams/{id}', [ExamController::class, 'update']);
+        Route::patch('/exams/{id}/status', [ExamController::class, 'updateStatus']);
+        Route::delete('/exams/{id}', [ExamController::class, 'destroy']);
+
+        Route::get('/exams/{id}/attempts', [ExamController::class, 'attempts']);
+        Route::get('/exam-attempts/{attemptId}', [ExamController::class, 'showAttempt']);
+        Route::post('/exam-attempts/{attemptId}/grade', [ExamController::class, 'gradeAttempt']);
+    });
+
+    // Ruang Ujian CBT (Mentee)
+    Route::middleware('role:Mentee')->group(function () {
+        Route::get('/mentee/exams', [MenteeExamController::class, 'index']);
+        Route::post('/mentee/exams/{examId}/start', [MenteeExamController::class, 'start']);
+        Route::get('/mentee/exam-attempts/{attemptId}', [MenteeExamController::class, 'showAttempt']);
+        Route::post('/mentee/exam-attempts/{attemptId}/answer', [MenteeExamController::class, 'saveAnswer']);
+        Route::post('/mentee/exam-attempts/{attemptId}/submit', [MenteeExamController::class, 'submit']);
+    });
+
+    // Maccalos Live (Custom WebRTC Video Meeting Room)
+    Route::get('/live-rooms', [LiveRoomController::class, 'index']);
+    Route::get('/live-rooms/{roomCode}', [LiveRoomController::class, 'show']);
+    Route::post('/live-rooms/{roomCode}/join', [LiveRoomController::class, 'join']);
+    Route::post('/live-rooms/{roomCode}/leave', [LiveRoomController::class, 'leave']);
+    Route::post('/live-rooms/{roomCode}/state', [LiveRoomController::class, 'updateState']);
+    Route::post('/live-rooms/{roomCode}/signal', [LiveRoomController::class, 'sendSignal']);
+    Route::get('/live-rooms/{roomCode}/sync', [LiveRoomController::class, 'sync']);
+    Route::post('/live-rooms/{roomCode}/messages', [LiveRoomController::class, 'sendMessage']);
+
+    Route::middleware('role:Mentor,Admin')->group(function () {
+        Route::post('/live-rooms', [LiveRoomController::class, 'store']);
+        Route::post('/live-rooms/{roomCode}/host-action', [LiveRoomController::class, 'hostAction']);
+        Route::delete('/live-rooms/{roomCode}', [LiveRoomController::class, 'destroy']);
+    });
 });
 
 // VAPID Public Key (Akses Publik untuk Inisialisasi Service Worker)

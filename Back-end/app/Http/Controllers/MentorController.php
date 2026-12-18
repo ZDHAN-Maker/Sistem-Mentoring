@@ -26,8 +26,16 @@ class MentorController extends Controller
         return response()->json($mentor);
     }
 
-    public function mentees($id)
+    public function mentees(Request $request, $id)
     {
+        $user = $request->user();
+        if (!$user->hasRole('Admin') && (int) $id !== (int) $user->id) {
+            return response()->json([
+                'status'  => 'forbidden',
+                'message' => 'Anda tidak berhak melihat daftar mentee milik mentor lain.'
+            ], 403);
+        }
+
         $mentees = $this->mentorService->getMentorMentees($id);
         return response()->json([
             'status' => 'success',
@@ -45,8 +53,16 @@ class MentorController extends Controller
         ]);
     }
 
-    public function schedules($id)
+    public function schedules(Request $request, $id)
     {
+        $user = $request->user();
+        if (!$user->hasRole('Admin') && (int) $id !== (int) $user->id) {
+            return response()->json([
+                'status'  => 'forbidden',
+                'message' => 'Anda tidak berhak melihat jadwal milik mentor lain.'
+            ], 403);
+        }
+
         $schedules = $this->mentorService->getMentorSchedules($id);
         return response()->json($schedules);
     }

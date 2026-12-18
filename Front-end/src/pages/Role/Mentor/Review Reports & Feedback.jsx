@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
-import api from "../../../axiosInstance";
+import api, { getStorageUrl } from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   CheckSquare, 
   FileText, 
@@ -102,8 +103,9 @@ export default function ReviewReportsAndFeedback() {
   // Filter Submissions
   const filteredSubmissions = useMemo(() => {
     return submissions.filter((s) => {
-      const isPending = s.status === "submitted" || s.status === "pending" || !s.grade;
-      const isReviewed = s.status === "reviewed" || s.status === "completed" || s.grade !== null;
+      const hasGrade = s.grade !== null && s.grade !== undefined;
+      const isReviewed = s.status === "reviewed" || s.status === "graded" || s.status === "completed" || hasGrade;
+      const isPending = !isReviewed;
 
       const matchesStatus =
         submissionFilter === "all" ? true :
@@ -339,7 +341,7 @@ export default function ReviewReportsAndFeedback() {
           : "-";
 
       exportToPDF({
-        title: "AETERNA MENTORING - REKAPITULASI PENILAIAN TUGAS",
+        title: "MACCALOS - REKAPITULASI PENILAIAN TUGAS",
         subTitle: "Rekapitulasi Hasil Pengumpulan & Penilaian Tugas Mentee Bimbingan",
         fileName: `rekap-tugas-mentee-${new Date().toISOString().slice(0, 10)}`,
         headers,
@@ -362,7 +364,7 @@ export default function ReviewReportsAndFeedback() {
       ]);
 
       exportToPDF({
-        title: "AETERNA MENTORING - LAPORAN EVALUASI PERKEMBANGAN MENTEE",
+        title: "MACCALOS - LAPORAN EVALUASI PERKEMBANGAN MENTEE",
         subTitle: "Rekapitulasi Evaluasi & Catatan Perkembangan Belajar Mentee Bimbingan",
         fileName: `laporan-evaluasi-mentee-${new Date().toISOString().slice(0, 10)}`,
         headers,
@@ -399,12 +401,12 @@ export default function ReviewReportsAndFeedback() {
             className="p-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition shadow-sm cursor-pointer"
             title="Refresh Data"
           >
-            <RefreshCw size={18} className={loading ? "animate-spin text-[#b38867]" : ""} />
+            <RefreshCw size={18} className={loading ? "animate-spin text-[#9a6f00]" : ""} />
           </button>
           {activeTab === "progress_reports" && (
             <button
               onClick={openReportModal}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer"
             >
               <Plus size={18} />
               Buat Evaluasi Baru
@@ -439,7 +441,7 @@ export default function ReviewReportsAndFeedback() {
             onClick={() => setActiveTab("submissions")}
             className={`px-5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 ${
               activeTab === "submissions"
-                ? "bg-[#b38867] text-white shadow-sm"
+                ? "bg-[#14171F] text-[#F4B840] shadow-sm"
                 : "text-gray-600 hover:bg-gray-100"
             }`}
           >
@@ -451,7 +453,7 @@ export default function ReviewReportsAndFeedback() {
             onClick={() => setActiveTab("progress_reports")}
             className={`px-5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 ${
               activeTab === "progress_reports"
-                ? "bg-[#b38867] text-white shadow-sm"
+                ? "bg-[#14171F] text-[#F4B840] shadow-sm"
                 : "text-gray-600 hover:bg-gray-100"
             }`}
           >
@@ -475,7 +477,7 @@ export default function ReviewReportsAndFeedback() {
                 placeholder="Cari nama mentee atau judul tugas..."
                 value={submissionSearch}
                 onChange={(e) => setSubmissionSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 text-xs md:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                className="w-full pl-10 pr-4 py-2 text-xs md:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
               />
             </div>
 
@@ -484,7 +486,7 @@ export default function ReviewReportsAndFeedback() {
               <select
                 value={submissionMenteeFilter}
                 onChange={(e) => setSubmissionMenteeFilter(e.target.value)}
-                className="p-2 text-xs border border-gray-200 rounded-xl bg-white text-gray-700 outline-none focus:ring-1 focus:ring-[#b38867]"
+                className="p-2 text-xs border border-gray-200 rounded-xl bg-white text-gray-700 outline-none focus:ring-1 focus:ring-[#F4B840]/40"
               >
                 <option value="all">Semua Mentee</option>
                 {mentees.map((m) => (
@@ -510,7 +512,7 @@ export default function ReviewReportsAndFeedback() {
                     submissionFilter === "pending" ? "bg-white text-rose-700 font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
-                  Perlu Review ({submissions.filter((s) => s.status === "submitted" || !s.grade).length})
+                  Perlu Review ({submissions.filter((s) => s.status !== "reviewed" && s.status !== "graded" && s.status !== "completed" && (s.grade === null || s.grade === undefined)).length})
                 </button>
                 <button
                   onClick={() => setSubmissionFilter("reviewed")}
@@ -518,7 +520,7 @@ export default function ReviewReportsAndFeedback() {
                     submissionFilter === "reviewed" ? "bg-white text-emerald-700 font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
-                  Sudah Dinilai ({submissions.filter((s) => s.status === "reviewed" || s.status === "completed" || s.grade !== null).length})
+                  Sudah Dinilai ({submissions.filter((s) => s.status === "reviewed" || s.status === "graded" || s.status === "completed" || (s.grade !== null && s.grade !== undefined)).length})
                 </button>
               </div>
             </div>
@@ -526,13 +528,13 @@ export default function ReviewReportsAndFeedback() {
 
           {loading ? (
             <div className="p-16 text-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-              <RefreshCw className="animate-spin text-[#b38867] mr-3" size={24} />
+              <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={24} />
               <span>Memuat data pengumpulan tugas...</span>
             </div>
           ) : filteredSubmissions.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredSubmissions.map((sub) => {
-                const isReviewed = sub.status === "reviewed" || sub.status === "completed" || (sub.grade !== null && sub.grade !== undefined);
+                const isReviewed = sub.status === "reviewed" || sub.status === "graded" || sub.status === "completed" || (sub.grade !== null && sub.grade !== undefined);
                 return (
                   <div
                     key={sub.id}
@@ -548,8 +550,8 @@ export default function ReviewReportsAndFeedback() {
                           {isReviewed ? "Sudah Dinilai" : "Perlu Review Segera"}
                         </span>
                         {sub.grade !== null && sub.grade !== undefined && (
-                          <div className="flex items-center gap-1 font-bold text-sm text-[#7B5E4A] bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-                            <Award size={15} className="text-[#b38867]" />
+                          <div className="flex items-center gap-1 font-bold text-sm text-[#9a6f00] bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+                            <Award size={15} className="text-[#9a6f00]" />
                             <span>Nilai: {sub.grade}/100</span>
                           </div>
                         )}
@@ -568,7 +570,7 @@ export default function ReviewReportsAndFeedback() {
                         </p>
                         {sub.file_path && (
                           <a
-                            href={sub.file_path.startsWith("http") ? sub.file_path : `/storage/${sub.file_path}`}
+                            href={getStorageUrl(sub.file_path)}
                             target="_blank"
                             rel="noreferrer"
                             className="text-blue-600 hover:underline flex items-center gap-1 font-semibold pt-1"
@@ -594,7 +596,7 @@ export default function ReviewReportsAndFeedback() {
                       </span>
                       <button
                         onClick={() => openReviewModal(sub)}
-                        className="px-4 py-2 bg-[#b38867] hover:bg-[#a27355] text-white text-xs font-semibold rounded-xl transition shadow-sm flex items-center gap-1.5"
+                        className="px-4 py-2 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs font-semibold rounded-xl transition shadow-sm flex items-center gap-1.5"
                       >
                         <Award size={14} />
                         <span>{isReviewed ? "Ubah Nilai & Feedback" : "Beri Nilai & Review"}</span>
@@ -630,7 +632,7 @@ export default function ReviewReportsAndFeedback() {
                 placeholder="Cari catatan evaluasi atau nama mentee..."
                 value={reportSearch}
                 onChange={(e) => setReportSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 text-xs md:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                className="w-full pl-10 pr-4 py-2 text-xs md:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
               />
             </div>
 
@@ -638,7 +640,7 @@ export default function ReviewReportsAndFeedback() {
               <select
                 value={reportMenteeFilter}
                 onChange={(e) => setReportMenteeFilter(e.target.value)}
-                className="p-2 text-xs border border-gray-200 rounded-xl bg-white text-gray-700 outline-none focus:ring-1 focus:ring-[#b38867]"
+                className="p-2 text-xs border border-gray-200 rounded-xl bg-white text-gray-700 outline-none focus:ring-1 focus:ring-[#F4B840]/40"
               >
                 <option value="all">Semua Mentee ({reports.length})</option>
                 {mentees.map((m) => (
@@ -652,7 +654,7 @@ export default function ReviewReportsAndFeedback() {
 
           {loading ? (
             <div className="p-16 text-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-              <RefreshCw className="animate-spin text-[#b38867] mr-3" size={24} />
+              <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={24} />
               <span>Memuat laporan evaluasi...</span>
             </div>
           ) : filteredReports.length > 0 ? (
@@ -677,7 +679,7 @@ export default function ReviewReportsAndFeedback() {
                     </div>
 
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-8 h-8 rounded-full bg-[#b38867]/20 text-[#b38867] font-bold text-xs flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-full bg-[#F4B840]/15 text-[#9a6f00] font-bold text-xs flex items-center justify-center">
                         {rep.pairing?.mentee?.name ? rep.pairing.mentee.name.charAt(0) : "M"}
                       </div>
                       <div>
@@ -714,7 +716,7 @@ export default function ReviewReportsAndFeedback() {
               </p>
               <button
                 onClick={openReportModal}
-                className="mt-4 px-4 py-2 bg-[#b38867] hover:bg-[#a27355] text-white text-xs font-semibold rounded-xl transition"
+                className="mt-4 px-4 py-2 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs font-semibold rounded-xl transition"
               >
                 + Buat Laporan Perkembangan Pertama
               </button>
@@ -725,9 +727,9 @@ export default function ReviewReportsAndFeedback() {
 
       {/* Modal Review Submission & Grading */}
       {showReviewModal && selectedSub && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+        <ModalPortal onClose={() => setShowReviewModal(false)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <div className="p-2 bg-amber-50 text-amber-800 rounded-xl">
                   <Award size={18} />
@@ -742,7 +744,7 @@ export default function ReviewReportsAndFeedback() {
               </button>
             </div>
 
-            <form onSubmit={handleReviewSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleReviewSubmit} className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               <div className="p-3 bg-gray-50 rounded-xl text-xs space-y-1 border border-gray-100">
                 <p className="font-bold text-gray-800 text-sm">{selectedSub.task?.title || "Tugas"}</p>
                 <p className="text-gray-500">Mentee: {selectedSub.mentee?.name}</p>
@@ -753,7 +755,7 @@ export default function ReviewReportsAndFeedback() {
                 )}
                 {selectedSub.file_path && (
                   <a
-                    href={selectedSub.file_path.startsWith("http") ? selectedSub.file_path : `/storage/${selectedSub.file_path}`}
+                    href={getStorageUrl(selectedSub.file_path)}
                     target="_blank"
                     rel="noreferrer"
                     className="text-blue-600 hover:underline flex items-center gap-1 font-semibold pt-1"
@@ -775,7 +777,7 @@ export default function ReviewReportsAndFeedback() {
                   placeholder="Contoh: 85"
                   value={reviewForm.grade}
                   onChange={(e) => setReviewForm({ ...reviewForm, grade: e.target.value })}
-                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                 />
               </div>
 
@@ -811,7 +813,7 @@ export default function ReviewReportsAndFeedback() {
                   placeholder="Berikan apresiasi dan catatan perbaikan teknikal yang konstruktif..."
                   value={reviewForm.feedback}
                   onChange={(e) => setReviewForm({ ...reviewForm, feedback: e.target.value })}
-                  className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none resize-none leading-relaxed"
+                  className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none resize-none leading-relaxed"
                 />
               </div>
 
@@ -820,7 +822,7 @@ export default function ReviewReportsAndFeedback() {
                 <select
                   value={reviewForm.status}
                   onChange={(e) => setReviewForm({ ...reviewForm, status: e.target.value })}
-                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                 >
                   <option value="reviewed">Telah Direview (Reviewed)</option>
                   <option value="completed">Selesai & Lulus (Completed)</option>
@@ -838,23 +840,23 @@ export default function ReviewReportsAndFeedback() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 text-xs font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl transition shadow-sm disabled:opacity-50"
+                  className="px-5 py-2.5 text-xs font-semibold text-[#F4B840] bg-[#14171F] hover:bg-black rounded-xl transition shadow-sm disabled:opacity-50"
                 >
                   {submitting ? "Menyimpan..." : "Simpan Penilaian"}
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* Modal Create Progress Report (Dukungan Multi-Mentee & Group Feedback) */}
       {showReportModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white">
+        <ModalPortal onClose={() => setShowReportModal(false)}>
+          <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-[#b38867]/20 text-[#b38867] rounded-xl">
+                <div className="p-2 bg-[#F4B840]/15 text-[#9a6f00] rounded-xl">
                   <FileText size={20} />
                 </div>
                 <div>
@@ -869,12 +871,12 @@ export default function ReviewReportsAndFeedback() {
               </button>
             </div>
 
-            <form onSubmit={handleReportSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleReportSubmit} className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               {/* BAGIAN TARGET MENTEE PENERIMA EVALUASI (MULTI-SELECT / GROUP) */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
-                    <Users size={14} className="text-[#b38867]" />
+                    <Users size={14} className="text-[#9a6f00]" />
                     <span>Target Mentee Penerima Evaluasi</span>
                     <span className="text-red-500">*</span>
                   </label>
@@ -883,7 +885,7 @@ export default function ReviewReportsAndFeedback() {
                     <button
                       type="button"
                       onClick={handleSelectAllMentees}
-                      className="text-[#b38867] hover:underline font-semibold"
+                      className="text-[#9a6f00] hover:underline font-semibold"
                     >
                       Pilih Semua ({mentees.length})
                     </button>
@@ -914,11 +916,11 @@ export default function ReviewReportsAndFeedback() {
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className={`p-1 rounded-md transition ${isSelected ? "text-[#b38867]" : "text-gray-400"}`}>
+                            <div className={`p-1 rounded-md transition ${isSelected ? "text-[#9a6f00]" : "text-gray-400"}`}>
                               {isSelected ? <CheckSquare size={18} /> : <Square size={18} />}
                             </div>
 
-                            <div className="w-7 h-7 rounded-full bg-[#b38867]/20 text-[#b38867] font-bold text-xs flex items-center justify-center shrink-0">
+                            <div className="w-7 h-7 rounded-full bg-[#F4B840]/15 text-[#9a6f00] font-bold text-xs flex items-center justify-center shrink-0">
                               {m.mentee?.name ? m.mentee.name.charAt(0) : "M"}
                             </div>
 
@@ -948,7 +950,7 @@ export default function ReviewReportsAndFeedback() {
                 {/* Counter Mentee Terpilih */}
                 <div className="flex items-center justify-between text-xs bg-amber-50 text-amber-900 p-2.5 rounded-xl border border-amber-200 font-medium">
                   <span className="flex items-center gap-1.5">
-                    <UserCheck size={14} className="text-[#b38867]" />
+                    <UserCheck size={14} className="text-[#9a6f00]" />
                     <span>Mentee yang menerima evaluasi ini:</span>
                   </span>
                   <span className="font-bold bg-white px-2 py-0.5 rounded-md border border-amber-300">
@@ -966,7 +968,7 @@ export default function ReviewReportsAndFeedback() {
                   required
                   value={reportForm.report_date}
                   onChange={(e) => setReportForm({ ...reportForm, report_date: e.target.value })}
-                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                 />
               </div>
 
@@ -1030,7 +1032,7 @@ export default function ReviewReportsAndFeedback() {
                   placeholder="Tuliskan kemajuan mentee, materi yang telah dikuasai, sikap belajar, dan poin yang masih perlu diperbaiki..."
                   value={reportForm.note}
                   onChange={(e) => setReportForm({ ...reportForm, note: e.target.value })}
-                  className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none resize-none leading-relaxed"
+                  className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none resize-none leading-relaxed"
                 />
               </div>
 
@@ -1043,7 +1045,7 @@ export default function ReviewReportsAndFeedback() {
                   placeholder="Misal: Perbanyak latihan styling Tailwind, lanjutkan bab integrasi API..."
                   value={reportForm.recommendation}
                   onChange={(e) => setReportForm({ ...reportForm, recommendation: e.target.value })}
-                  className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                  className="w-full p-2.5 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                 />
               </div>
 
@@ -1058,7 +1060,7 @@ export default function ReviewReportsAndFeedback() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 text-xs font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl transition shadow-sm disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-5 py-2.5 text-xs font-semibold text-[#F4B840] bg-[#14171F] hover:bg-black rounded-xl transition shadow-sm disabled:opacity-50 flex items-center gap-1.5"
                 >
                   <Send size={13} />
                   <span>
@@ -1070,7 +1072,7 @@ export default function ReviewReportsAndFeedback() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

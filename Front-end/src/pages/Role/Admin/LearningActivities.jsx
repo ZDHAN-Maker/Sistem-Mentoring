@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   BookOpen, 
   Plus, 
@@ -153,7 +154,7 @@ const LearningActivities = () => {
           </button>
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-sm font-semibold rounded-xl shadow-sm transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-sm font-semibold rounded-xl shadow-sm transition"
           >
             <Plus size={18} />
             Tambah Keahlian
@@ -183,7 +184,7 @@ const LearningActivities = () => {
       {/* Grid Kartu Keahlian */}
       {loading ? (
         <div className="p-12 flex items-center justify-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-          <RefreshCw className="animate-spin text-[#b38867] mr-3" size={20} />
+          <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={20} />
           <span>Memuat bidang keahlian...</span>
         </div>
       ) : activities.length > 0 ? (
@@ -195,7 +196,7 @@ const LearningActivities = () => {
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <div className="p-2.5 bg-[#b38867]/10 text-[#b38867] rounded-xl">
+                  <div className="p-2.5 bg-[#F4B840]/15 text-[#9a6f00] rounded-xl">
                     <BookOpen size={20} />
                   </div>
                   <span className="text-xs font-mono text-gray-400">ID #{item.id}</span>
@@ -213,7 +214,7 @@ const LearningActivities = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => openEditModal(item)}
-                    className="p-1.5 text-gray-500 hover:text-[#b38867] hover:bg-[#b38867]/10 rounded-lg transition"
+                    className="p-1.5 text-gray-500 hover:text-[#9a6f00] hover:bg-[#F4B840]/15 rounded-lg transition"
                     title="Ubah"
                   >
                     <Edit size={16} />
@@ -236,7 +237,7 @@ const LearningActivities = () => {
           <p className="text-sm">Belum ada bidang keahlian terdaftar.</p>
           <button
             onClick={openCreateModal}
-            className="mt-3 text-xs font-semibold text-[#b38867] hover:underline"
+            className="mt-3 text-xs font-semibold text-[#9a6f00] hover:underline"
           >
             + Tambah Bidang Keahlian Pertama
           </button>
@@ -284,8 +285,8 @@ const LearningActivities = () => {
 
       {/* Modal Tambah/Edit Keahlian */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-gray-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setShowModal(false)}>
+          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-6 border-b border-gray-100 flex items-center justify-between">
               <h2 className="text-lg font-bold text-gray-800">
                 {editingItem ? "Ubah Bidang Keahlian" : "Tambah Bidang Keahlian"}
@@ -306,7 +307,7 @@ const LearningActivities = () => {
                   placeholder="Misal: Full-Stack Web Development"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full p-3 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] focus:border-[#b38867] outline-none"
+                  className="w-full p-3 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 focus:border-[#F4B840] outline-none"
                 />
               </div>
 
@@ -319,7 +320,7 @@ const LearningActivities = () => {
                   placeholder="Jelaskan ruang lingkup materi pembelajaran dan keahlian ini..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full p-3 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] focus:border-[#b38867] outline-none resize-none"
+                  className="w-full p-3 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 focus:border-[#F4B840] outline-none resize-none"
                 />
               </div>
 
@@ -334,20 +335,20 @@ const LearningActivities = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl transition disabled:opacity-50"
+                  className="px-5 py-2.5 text-sm font-semibold text-[#F4B840] bg-[#14171F] hover:bg-black rounded-xl transition disabled:opacity-50"
                 >
                   {submitting ? "Menyimpan..." : "Simpan Keahlian"}
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* Modal Sinkronisasi Keahlian Mentor */}
       {showMentorModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-gray-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setShowMentorModal(false)}>
+          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-6 border-b border-gray-100 flex items-center justify-between">
               <h2 className="text-lg font-bold text-gray-800">Pilih Keahlian untuk Mentor</h2>
               <button onClick={() => setShowMentorModal(false)} className="text-gray-400 hover:text-gray-600">
@@ -378,7 +379,7 @@ const LearningActivities = () => {
                             setSelectedActivityIds(selectedActivityIds.filter((id) => id !== act.id));
                           }
                         }}
-                        className="rounded text-[#b38867] focus:ring-[#b38867] h-4 w-4"
+                        className="rounded text-[#9a6f00] focus:ring-[#F4B840]/40 h-4 w-4"
                       />
                       <span className="font-medium text-gray-700">{act.title}</span>
                     </label>
@@ -397,14 +398,14 @@ const LearningActivities = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl transition disabled:opacity-50"
+                  className="px-5 py-2.5 text-sm font-semibold text-[#F4B840] bg-[#14171F] hover:bg-black rounded-xl transition disabled:opacity-50"
                 >
                   {submitting ? "Menyimpan..." : "Simpan Perubahan"}
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

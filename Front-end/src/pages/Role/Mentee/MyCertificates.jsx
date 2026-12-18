@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   Award, 
   ShieldCheck, 
@@ -83,7 +84,7 @@ export default function MyCertificates() {
       {/* Certificate Cards Grid */}
       {loading ? (
         <div className="p-16 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">
-          <div className="w-8 h-8 border-3 border-[#b38867] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-8 h-8 border-3 border-[#F4B840] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-xs font-semibold">Memuat sertifikat digital Anda...</p>
         </div>
       ) : certificates.length > 0 ? (
@@ -94,13 +95,13 @@ export default function MyCertificates() {
               className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden"
             >
               {/* Top Accent Line */}
-              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b38867] to-amber-500" />
+              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#14171F] to-amber-500" />
 
               <div className="space-y-4">
                 {/* Header Card */}
                 <div className="flex items-start justify-between gap-3 pt-1">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-50 text-[#b38867] border border-amber-200/80 flex items-center justify-center shrink-0 shadow-2xs">
+                    <div className="w-12 h-12 rounded-2xl bg-amber-50 text-[#9a6f00] border border-amber-200/80 flex items-center justify-center shrink-0 shadow-2xs">
                       <Award size={24} />
                     </div>
                     <div>
@@ -134,7 +135,7 @@ export default function MyCertificates() {
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-slate-400 font-medium">Predikat Kelulusan:</span>
-                    <span className="font-extrabold text-[#7B5E4A] bg-amber-100/60 px-2 py-0.5 rounded text-[11px]">
+                    <span className="font-extrabold text-[#9a6f00] bg-amber-100/60 px-2 py-0.5 rounded text-[11px]">
                       {cert.grade}
                     </span>
                   </div>
@@ -172,7 +173,7 @@ export default function MyCertificates() {
               <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between gap-2">
                 <button
                   onClick={() => setSelectedCert(cert)}
-                  className="flex-1 py-2.5 px-4 bg-[#b38867] hover:bg-[#a27355] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs"
+                  className="flex-1 py-2.5 px-4 maccalos-accent-pill rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
                 >
                   <Award size={14} />
                   <span>Lihat & Cetak Sertifikat</span>
@@ -193,7 +194,7 @@ export default function MyCertificates() {
                 <Link
                   to={`/verify-certificate/${cert.certificate_code}`}
                   target="_blank"
-                  className="p-2.5 text-[#b38867] hover:text-[#7B5E4A] border border-[#b38867]/30 bg-amber-50/50 rounded-xl hover:bg-amber-50 transition"
+                  className="p-2.5 text-[#9a6f00] hover:opacity-85 border border-[#F4B840]/40 bg-amber-50/50 rounded-xl hover:bg-amber-50 transition"
                   title="Buka Halaman Verifikasi"
                 >
                   <ExternalLink size={16} />
@@ -216,8 +217,8 @@ export default function MyCertificates() {
       {/* MODAL FULL DIGITAL CERTIFICATE PREVIEW & PRINTABLE VIEW        */}
       {/* ============================================================== */}
       {selectedCert && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 my-8">
+        <ModalPortal onClose={() => setSelectedCert(null)}>
+          <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto maccalos-scroll-light animate-maccalos-modal-enter">
             
             {/* Modal Controls Bar */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 print:hidden">
@@ -247,33 +248,33 @@ export default function MyCertificates() {
             {/* ============================================================== */}
             <div 
               id="printable-certificate"
-              className="relative p-8 sm:p-12 rounded-2xl bg-[#FCFAF7] border-8 border-double border-[#b38867]/40 shadow-inner overflow-hidden text-center space-y-6"
+              className="relative p-8 sm:p-12 rounded-2xl bg-[#FCFAF7] border-8 border-double border-[#F4B840]/40 shadow-inner overflow-hidden text-center space-y-6"
             >
               {/* Ornamental Guilloche Border Glow */}
               <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-2xl pointer-events-none" />
-              <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#b38867]/5 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#F4B840]/15 rounded-full blur-2xl pointer-events-none" />
 
               {/* Certificate Header */}
               <div className="space-y-2">
                 <div className="flex items-center justify-center gap-2.5">
                   <img
-                    src="/assets/Logo Sistem Mentoring.png"
-                    alt="Logo Aeterna"
+                    src="/assets/maccalos-logo.svg"
+                    alt="Logo Maccalos"
                     className="w-12 h-12 object-contain"
                   />
                   <div className="text-left">
                     <span className="font-black text-xl text-slate-900 tracking-tight block">
-                      Aeterna Academy
+                      Maccalos
                     </span>
                     <span className="text-[10px] text-stone-500 font-semibold tracking-wider uppercase block">
-                      Lembaga Pelatihan & Mentoring Terakreditasi
+                      Diterbitkan oleh Mentor Pembimbing
                     </span>
                   </div>
                 </div>
 
                 <div className="pt-3">
-                  <span className="text-[11px] font-black uppercase tracking-[0.25em] text-[#7B5E4A] block">
-                    SERTIFIKAT KOMPETENSI PROFESIONAL DIGITAL
+                  <span className="text-[11px] font-black uppercase tracking-[0.25em] text-[#14171F] block">
+                    SERTIFIKAT PENYELESAIAN MENTORING
                   </span>
                   <span className="text-xs font-mono font-bold text-slate-500 block mt-0.5">
                     No. Registrasi: {selectedCert.certificate_code}
@@ -284,7 +285,7 @@ export default function MyCertificates() {
               {/* Recipient Announcement */}
               <div className="space-y-1">
                 <p className="text-xs text-stone-500 italic">Sertifikat ini dengan bangga dianugerahkan kepada:</p>
-                <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight border-b-2 border-[#b38867]/30 pb-2 inline-block px-8">
+                <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight border-b-2 border-[#F4B840]/40 pb-2 inline-block px-8">
                   {selectedCert.mentee?.name || "Peserta Mentoring"}
                 </h3>
               </div>
@@ -292,7 +293,7 @@ export default function MyCertificates() {
               {/* Achievement Statement */}
               <div className="max-w-2xl mx-auto space-y-2">
                 <p className="text-xs sm:text-sm text-stone-700 leading-relaxed font-medium">
-                  Telah menyelesaikan dengan predikat kelulusan <strong className="text-[#7B5E4A] font-extrabold">"{selectedCert.grade}"</strong> pada program pembelajaran intensif berbasis proyek riil:
+                  Telah menyelesaikan dengan predikat kelulusan <strong className="text-[#14171F] font-extrabold">"{selectedCert.grade}"</strong> pada program pembelajaran intensif berbasis proyek riil:
                 </p>
                 <h4 className="text-lg sm:text-xl font-black text-slate-900">
                   {selectedCert.title}
@@ -320,29 +321,21 @@ export default function MyCertificates() {
               )}
 
               {/* Signatures & Seal */}
-              <div className="pt-6 border-t border-[#b38867]/20 flex items-center justify-between max-w-2xl mx-auto text-xs text-stone-600">
+              <div className="pt-6 border-t border-[#F4B840]/40 flex items-center justify-around max-w-2xl mx-auto text-xs text-stone-600">
                 <div className="text-center space-y-1">
                   <div className="font-serif italic font-bold text-slate-800 text-sm">
-                    {selectedCert.mentor?.name || "Lead Instructor"}
+                    {selectedCert.mentor?.name || "Mentor Pembimbing"}
                   </div>
-                  <div className="w-28 border-b border-stone-400 mx-auto"></div>
-                  <p className="text-[10px] text-stone-500 font-bold uppercase">Senior Mentor & Instruktur</p>
+                  <div className="w-32 border-b border-stone-400 mx-auto"></div>
+                  <p className="text-[10px] text-stone-500 font-bold uppercase">Mentor Penerbit</p>
                 </div>
 
-                {/* Golden Badge Stamp */}
-                <div className="w-18 h-18 rounded-full border-4 border-double border-[#b38867] bg-amber-50/80 flex flex-col items-center justify-center p-1 text-center shadow-xs">
-                  <ShieldCheck size={20} className="text-[#b38867]" />
-                  <span className="text-[8px] font-black uppercase text-[#7B5E4A] leading-tight mt-0.5">
-                    SKKNI VERIFIED
+                {/* Badge Stamp */}
+                <div className="w-18 h-18 rounded-full border-4 border-double border-[#14171F] bg-amber-50/80 flex flex-col items-center justify-center p-1 text-center shadow-xs">
+                  <ShieldCheck size={20} className="text-[#9a6f00]" />
+                  <span className="text-[8px] font-black uppercase text-[#14171F] leading-tight mt-0.5">
+                    TERVERIFIKASI
                   </span>
-                </div>
-
-                <div className="text-center space-y-1">
-                  <div className="font-serif italic font-bold text-slate-800 text-sm">
-                    Dr. H. Wibowo, M.Kom.
-                  </div>
-                  <div className="w-28 border-b border-stone-400 mx-auto"></div>
-                  <p className="text-[10px] text-stone-500 font-bold uppercase">Direktur Akademik Aeterna</p>
                 </div>
               </div>
 
@@ -362,7 +355,7 @@ export default function MyCertificates() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
     </div>

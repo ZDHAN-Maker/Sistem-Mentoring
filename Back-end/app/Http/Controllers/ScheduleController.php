@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\QuotaExceededException;
 use App\Http\Requests\StoreScheduleRequest;
 use App\Models\Schedule;
-use App\Models\Pairing;
 use App\Services\ScheduleService;
 use Exception;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,14 +27,13 @@ class ScheduleController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        
+
         $query = Schedule::with([
             'pairing:id,mentor_id,mentee_id,subscription_name',
             'pairing.mentor:id,name,email,avatar,phone',
             'pairing.mentee:id,name,email,avatar,phone'
         ]);
 
-        // Jika bukan admin, hanya ambil jadwal yang melibatkan user ini
         if (!$user->hasRole('Admin')) {
             $query->whereHas('pairing', function ($q) use ($user) {
                 $q->where('mentor_id', $user->id)
@@ -63,7 +63,13 @@ class ScheduleController extends Controller
                 'message' => 'Jadwal mentoring berhasil dibuat.',
                 'data' => $schedule
             ], 201);
-
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
+        } catch (AuthorizationException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 403);
         } catch (Exception $e) {
             $statusCode = $e->getCode() === 403 ? 403 : 400;
             return response()->json([
@@ -87,7 +93,13 @@ class ScheduleController extends Controller
                 'message' => 'Jadwal mentoring berhasil diperbarui.',
                 'data' => $updatedSchedule
             ], 200);
-
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
+        } catch (AuthorizationException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 403);
         } catch (Exception $e) {
             $statusCode = $e->getCode() === 403 ? 403 : 400;
             return response()->json([
@@ -98,7 +110,7 @@ class ScheduleController extends Controller
     }
 
     /**
-     * PATCH: Mentor mengubah status jadwal (completed/canceled) dan menyimpan notulensi
+     * PATCH: Mentor mengubah status jadwal (completed/cancelled) dan menyimpan notulensi
      */
     public function updateStatus(Request $request, Schedule $schedule)
     {
@@ -111,9 +123,9 @@ class ScheduleController extends Controller
         try {
             $user = Auth::user();
             $updatedSchedule = $this->scheduleService->updateStatus(
-                $schedule, 
-                $request->status, 
-                $user, 
+                $schedule,
+                $request->status,
+                $user,
                 $request->input('session_notes'),
                 $request->input('attendance_status')
             );
@@ -123,7 +135,13 @@ class ScheduleController extends Controller
                 'message' => 'Status jadwal dan catatan bimbingan berhasil diperbarui.',
                 'data' => $updatedSchedule
             ], 200);
-
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
+        } catch (AuthorizationException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 403);
         } catch (Exception $e) {
             $statusCode = $e->getCode() === 403 ? 403 : 400;
             return response()->json([
@@ -146,7 +164,13 @@ class ScheduleController extends Controller
                 'status' => 'success',
                 'message' => 'Jadwal mentoring berhasil dihapus.'
             ], 200);
-
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
+        } catch (AuthorizationException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 403);
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import api from "../../../axiosInstance";
 import { useAuth } from "../../../context/useAuth";
+import TwoFactorSettingsCard from "../../../components/TwoFactorSettingsCard";
 import { 
   User, 
   Shield, 
@@ -17,7 +18,7 @@ import {
 } from "lucide-react";
 
 export default function SettingsMentee() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const [activeTab, setActiveTab] = useState("profile"); // 'profile', 'subscription', 'security', 'notifications'
 
   // Profile Form
@@ -48,6 +49,7 @@ export default function SettingsMentee() {
     on_schedule_reminder: true,
   });
 
+  const [mentorData, setMentorData] = useState(null);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
@@ -61,6 +63,10 @@ export default function SettingsMentee() {
         bio: user.bio || "",
       }));
     }
+    api
+      .get("/my-mentor")
+      .then((res) => setMentorData(res.data?.data || null))
+      .catch(() => setMentorData(null));
   }, [user]);
 
   const handleProfileSubmit = async (e) => {
@@ -74,6 +80,8 @@ export default function SettingsMentee() {
         phone: profileData.phone,
         bio: profileData.bio,
       });
+
+      if (res.data?.data) updateUser(res.data.data);
 
       if (profileData.institution) {
         localStorage.setItem("mentee_institution", profileData.institution);
@@ -166,7 +174,7 @@ export default function SettingsMentee() {
           onClick={() => { setActiveTab("profile"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "profile"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -178,7 +186,7 @@ export default function SettingsMentee() {
           onClick={() => { setActiveTab("subscription"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "subscription"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -190,7 +198,7 @@ export default function SettingsMentee() {
           onClick={() => { setActiveTab("security"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "security"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -202,7 +210,7 @@ export default function SettingsMentee() {
           onClick={() => { setActiveTab("notifications"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "notifications"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -213,10 +221,10 @@ export default function SettingsMentee() {
 
       {/* Tab 1: Profil Mentee */}
       {activeTab === "profile" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl animate-maccalos-tab-in">
           <form onSubmit={handleProfileSubmit} className="space-y-5">
             <div className="flex items-center gap-5 pb-5 border-b border-gray-100">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#b38867] to-[#7B5E4A] text-white font-bold text-2xl flex items-center justify-center shadow-xs">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#14171F] to-[#262B3A] text-white font-bold text-2xl flex items-center justify-center shadow-xs">
                 {profileData.name?.charAt(0) || "M"}
               </div>
               <div>
@@ -236,7 +244,7 @@ export default function SettingsMentee() {
                 value={profileData.name}
                 onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
                 required
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -249,7 +257,7 @@ export default function SettingsMentee() {
                 value={profileData.email}
                 onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
                 required
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -262,7 +270,7 @@ export default function SettingsMentee() {
                 value={profileData.phone}
                 onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
                 placeholder="Contoh: 085712345678"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -275,7 +283,7 @@ export default function SettingsMentee() {
                 value={profileData.institution}
                 onChange={(e) => setProfileData({ ...profileData, institution: e.target.value })}
                 placeholder="Nama kampus atau instansi Anda..."
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -288,7 +296,7 @@ export default function SettingsMentee() {
                 value={profileData.bio}
                 onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })}
                 placeholder="Ceritakan target karir impian dan motivasi belajar Anda..."
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none leading-relaxed"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none leading-relaxed"
               />
             </div>
 
@@ -296,7 +304,7 @@ export default function SettingsMentee() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
               >
                 <Save size={16} />
                 {saving ? "Menyimpan..." : "Simpan Profil Saya"}
@@ -308,29 +316,49 @@ export default function SettingsMentee() {
 
       {/* Tab 2: Langganan & Minat Karir */}
       {activeTab === "subscription" && (
-        <div className="space-y-6 max-w-2xl">
-          {/* Subscription Status Card */}
+        <div className="space-y-6 max-w-2xl animate-maccalos-tab-in">
+          {/* Class Membership Status Card */}
           <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-gray-800 text-base flex items-center gap-2">
                 <CreditCard size={18} className="text-indigo-600" />
-                Status Paket Langganan
+                Status Kelas &amp; Bimbingan
               </h3>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                Active Member
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                  mentorData?.mentor
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-amber-50 text-amber-700 border-amber-200"
+                }`}
+              >
+                {mentorData?.mentor
+                  ? mentorData.status === "active"
+                    ? "Aktif di Kelas"
+                    : mentorData.status || "Terdaftar"
+                  : "Belum Gabung Kelas"}
               </span>
             </div>
 
-            <p className="text-xs text-gray-600 leading-relaxed">
-              Anda saat ini memiliki akses penuh ke sesi bimbingan 1-on-1 dengan mentor, tugas praktis berbobot industri, dan seluruh materi e-learning.
-            </p>
+            {mentorData?.mentor ? (
+              <p className="text-xs text-gray-600 leading-relaxed">
+                Anda terdaftar pada{" "}
+                <strong className="text-gray-900">
+                  {mentorData.mentoring_class?.title || "Kelas Mentoring Privat"}
+                </strong>{" "}
+                bersama mentor <strong className="text-gray-900">{mentorData.mentor.name}</strong>.
+              </p>
+            ) : (
+              <p className="text-xs text-gray-600 leading-relaxed">
+                Anda belum terhubung dengan kelas mentor mana pun. Gunakan kode undangan kelas dari mentor Anda untuk langsung bergabung.
+              </p>
+            )}
 
             <div className="pt-2">
               <Link
-                to="/langganan"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs font-semibold rounded-xl shadow-xs transition"
+                to="/mentee-dashboard/mentor"
+                className="inline-flex items-center gap-2 px-5 py-2.5 maccalos-accent-pill text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
               >
-                Upgrade / Perpanjang Paket Langganan
+                {mentorData?.mentor ? "Lihat Mentor & Kelas Saya" : "Gabung Kelas via Kode Undangan"}
                 <ExternalLink size={14} />
               </Link>
             </div>
@@ -340,7 +368,7 @@ export default function SettingsMentee() {
           <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs space-y-4">
             <div className="space-y-1 pb-3 border-b border-gray-100">
               <h3 className="font-bold text-gray-800 text-base flex items-center gap-2">
-                <Sparkles size={18} className="text-[#b38867]" />
+                <Sparkles size={18} className="text-[#9a6f00]" />
                 Fokus Minat Karir Digital
               </h3>
               <p className="text-xs text-gray-500">
@@ -358,12 +386,12 @@ export default function SettingsMentee() {
                     onClick={() => toggleInterest(opt)}
                     className={`p-3 rounded-xl border text-left text-xs font-medium transition flex items-center justify-between gap-2 ${
                       isSelected
-                        ? "bg-amber-50 text-[#7B5E4A] border-amber-300 font-semibold"
+                        ? "bg-amber-50 text-[#9a6f00] border-amber-300 font-semibold"
                         : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
                     }`}
                   >
                     <span>{opt}</span>
-                    {isSelected && <CheckCircle2 size={16} className="text-[#b38867] shrink-0" />}
+                    {isSelected && <CheckCircle2 size={16} className="text-[#9a6f00] shrink-0" />}
                   </button>
                 );
               })}
@@ -374,7 +402,8 @@ export default function SettingsMentee() {
 
       {/* Tab 3: Keamanan */}
       {activeTab === "security" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
+        <div className="space-y-6 animate-maccalos-tab-in">
+          <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
           <form onSubmit={handlePasswordSubmit} className="space-y-5">
             <div className="space-y-1 pb-4 border-b border-gray-100">
               <h3 className="font-bold text-gray-800 text-base">Ganti Kata Sandi</h3>
@@ -393,7 +422,7 @@ export default function SettingsMentee() {
                 onChange={(e) => setPasswordData({ ...passwordData, old_password: e.target.value })}
                 required
                 placeholder="Masukkan kata sandi lama Anda"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -407,7 +436,7 @@ export default function SettingsMentee() {
                 onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
                 required
                 placeholder="Masukkan kata sandi baru"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -421,7 +450,7 @@ export default function SettingsMentee() {
                 onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
                 required
                 placeholder="Ketik ulang kata sandi baru"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -429,19 +458,21 @@ export default function SettingsMentee() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
               >
                 <Key size={16} />
                 {saving ? "Memproses..." : "Perbarui Kata Sandi"}
               </button>
             </div>
           </form>
+          </div>
+          <TwoFactorSettingsCard />
         </div>
       )}
 
       {/* Tab 4: Preferensi Notifikasi */}
       {activeTab === "notifications" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl space-y-5">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl space-y-5 animate-maccalos-tab-in">
           <div className="space-y-1 pb-4 border-b border-gray-100">
             <h3 className="font-bold text-gray-800 text-base">Preferensi Notifikasi Mentee</h3>
             <p className="text-xs text-gray-500">
@@ -459,7 +490,7 @@ export default function SettingsMentee() {
                 type="checkbox"
                 checked={notifPrefs.on_new_task}
                 onChange={(e) => setNotifPrefs({ ...notifPrefs, on_new_task: e.target.checked })}
-                className="w-4 h-4 text-[#b38867] rounded focus:ring-[#b38867]"
+                className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
 
@@ -472,7 +503,7 @@ export default function SettingsMentee() {
                 type="checkbox"
                 checked={notifPrefs.on_grade_released}
                 onChange={(e) => setNotifPrefs({ ...notifPrefs, on_grade_released: e.target.checked })}
-                className="w-4 h-4 text-[#b38867] rounded focus:ring-[#b38867]"
+                className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
 
@@ -485,7 +516,7 @@ export default function SettingsMentee() {
                 type="checkbox"
                 checked={notifPrefs.on_schedule_reminder}
                 onChange={(e) => setNotifPrefs({ ...notifPrefs, on_schedule_reminder: e.target.checked })}
-                className="w-4 h-4 text-[#b38867] rounded focus:ring-[#b38867]"
+                className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
           </div>
@@ -493,7 +524,7 @@ export default function SettingsMentee() {
           <div className="pt-3">
             <button
               onClick={() => setFeedback({ type: "success", message: "Preferensi notifikasi berhasil disimpan." })}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition"
+              className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
             >
               <Save size={16} />
               Simpan Preferensi

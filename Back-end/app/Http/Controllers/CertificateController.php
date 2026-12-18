@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Certificate;
-use App\Models\User;
+use App\Models\Pairing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -12,12 +12,12 @@ class CertificateController extends Controller
 {
     /**
      * GET /api/certificates
-     * Mendapatkan daftar sertifikat milik user yang login (Mentee) atau semua sertifikat (Admin)
+     * Mendapatkan daftar sertifikat milik user yang login (Mentee), diterbitkan oleh Mentor, atau semua (Admin)
      */
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $query = Certificate::with(['mentee', 'mentor']);
+        $query = Certificate::with(['mentee:id,name', 'mentor:id,name']);
 
         if ($user->hasRole('Mentee')) {
             $query->where('user_id', $user->id);
@@ -35,11 +35,11 @@ class CertificateController extends Controller
 
     /**
      * GET /api/certificates/{code}
-     * Detail sertifikat
+     * Detail sertifikat (hanya pemilik, mentor penerbit, atau Admin)
      */
-    public function show(string $code): JsonResponse
+    public function show(Request $request, string $code): JsonResponse
     {
-        $certificate = Certificate::with(['mentee', 'mentor'])
+        $certificate = Certificate::with(['mentee:id,name', 'mentor:id,name'])
             ->where('certificate_code', $code)
             ->first();
 
@@ -50,6 +50,18 @@ class CertificateController extends Controller
             ], 404);
         }
 
+        $user = $request->user();
+        if (
+            !$user->hasRole('Admin') &&
+            (int) $certificate->user_id !== (int) $user->id &&
+            (int) $certificate->mentor_id !== (int) $user->id
+        ) {
+            return response()->json([
+                'status'  => 'forbidden',
+                'message' => 'Anda tidak memiliki akses ke sertifikat ini.',
+            ], 403);
+        }
+
         return response()->json([
             'status' => 'success',
             'data'   => $certificate,
@@ -58,12 +70,12 @@ class CertificateController extends Controller
 
     /**
      * GET /api/public/verify-certificate/{code}
-     * Endpoint publik verifikasi sertifikat (tidak memerlukan login)
+     * Endpoint publik verifikasi sertifikat (tanpa membocorkan PII email/telepon)
      */
     public function verify(string $code): JsonResponse
     {
         $certificate = Certificate::with([
-            'mentee:id,name,email',
+            'mentee:id,name',
             'mentor:id,name'
         ])
         ->where('certificate_code', trim($code))
@@ -73,14 +85,14 @@ class CertificateController extends Controller
             return response()->json([
                 'status'   => 'not_found',
                 'verified' => false,
-                'message'  => 'Nomor sertifikat tidak terdaftar dalam pangkalan data verifikasi Aeterna Mentoring.',
+                'message'  => 'Nomor sertifikat tidak terdaftar dalam pangkalan data verifikasi.',
             ], 404);
         }
 
         return response()->json([
             'status'   => 'verified',
             'verified' => true,
-            'message'  => 'Sertifikat sah, resmi, dan terverifikasi di pangkalan data Aeterna.',
+            'message'  => 'Sertifikat terdaftar dan diterbitkan oleh mentor pembimbing.',
             'data'     => [
                 'certificate_code' => $certificate->certificate_code,
                 'recipient_name'   => $certificate->mentee->name ?? 'Peserta Terdaftar',
@@ -89,49 +101,63 @@ class CertificateController extends Controller
                 'skkni_reference'  => $certificate->skkni_reference,
                 'grade'            => $certificate->grade,
                 'competencies'     => $certificate->competencies ?? [],
-                'issue_date'       => $certificate->issue_date->format('d F Y'),
+                'issue_date'       => $certificate->issue_date?->format('d F Y'),
                 'status'           => $certificate->status,
-                'mentor_name'      => $certificate->mentor->name ?? 'Senior Mentor Aeterna',
+                'mentor_name'      => $certificate->mentor->name ?? 'Mentor Pembimbing',
             ],
         ]);
     }
 
     /**
      * POST /api/certificates
-     * Penerbitan sertifikat baru oleh Admin atau Mentor
+     * Penerbitan catatan/berkas sertifikat oleh Mentor kepada Mentee bimbingannya (atau Admin)
      */
     public function store(Request $request): JsonResponse
     {
-        $request->validate([
-            'user_id'       => 'required|exists:users,id',
-            'title'         => 'required|string|max:255',
-            'program_track' => 'required|string|max:255',
-            'grade'         => 'nullable|string',
-            'competencies'  => 'nullable|array',
+        $validated = $request->validate([
+            'user_id'         => 'required|integer|exists:users,id',
+            'title'           => 'required|string|max:255',
+            'program_track'   => 'required|string|max:255',
+            'skkni_reference' => 'nullable|string|max:255',
+            'grade'           => 'nullable|string|max:100',
+            'competencies'    => 'nullable|array',
+            'credential_url'  => 'nullable|url|max:500',
         ]);
 
-        $code = 'CERT-SKKNI-' . date('Y') . '-AET-' . strtoupper(Str::random(6));
+        $issuer = $request->user();
+
+        if (!$issuer->hasRole('Admin')) {
+            $hasPairing = Pairing::where('mentor_id', $issuer->id)
+                ->where('mentee_id', $validated['user_id'])
+                ->exists();
+
+            if (!$hasPairing) {
+                return response()->json([
+                    'status'  => 'forbidden',
+                    'message' => 'Anda hanya dapat menerbitkan sertifikat untuk mentee bimbingan Anda.',
+                ], 403);
+            }
+        }
+
+        $code = 'CERT-MCLS-' . date('Y') . '-' . strtoupper(Str::random(6));
 
         $certificate = Certificate::create([
             'certificate_code' => $code,
-            'user_id'          => $request->user_id,
-            'mentor_id'        => $request->user()->id,
-            'title'            => $request->title,
-            'program_track'    => $request->program_track,
-            'skkni_reference'  => $request->skkni_reference ?? 'SKKNI No. 282 Tahun 2016 Bidang Pemrograman Web',
-            'grade'            => $request->grade ?? 'Sangat Baik (A)',
-            'competencies'     => $request->competencies ?? [
-                'Penerapan Standar Arsitektur Web & RESTful API',
-                'Manajemen Basis Data Relasional & Transaksi',
-                'Implementasi Pengamanan Otentikasi & Autorisasi User'
-            ],
+            'user_id'          => $validated['user_id'],
+            'mentor_id'        => $issuer->id,
+            'title'            => $validated['title'],
+            'program_track'    => $validated['program_track'],
+            'skkni_reference'  => $validated['skkni_reference'] ?? 'Evaluasi Program Mentoring',
+            'grade'            => $validated['grade'] ?? 'Lulus',
+            'competencies'     => $validated['competencies'] ?? [],
+            'credential_url'   => $validated['credential_url'] ?? null,
             'issue_date'       => now()->toDateString(),
             'status'           => 'active',
         ]);
 
         return response()->json([
             'status'  => 'success',
-            'message' => 'Sertifikat resmi berhasil diterbitkan.',
+            'message' => 'Catatan sertifikat mentor berhasil diterbitkan.',
             'data'    => $certificate,
         ], 201);
     }

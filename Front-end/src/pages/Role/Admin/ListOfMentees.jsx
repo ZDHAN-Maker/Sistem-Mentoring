@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
+import { useAuth } from "../../../context/useAuth";
 import { 
   Users, 
   UserCheck, 
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 
 const ListOfMentees = () => {
+  const { user: currentUser } = useAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("all"); // 'all', 'Mentee', 'Mentor', 'Admin'
@@ -36,6 +38,25 @@ const ListOfMentees = () => {
   useEffect(() => {
     fetchUsers();
   }, []);
+
+  const handleToggleActive = async (targetUser) => {
+    const nextState = !targetUser.is_active;
+    try {
+      await api.put(`/users/${targetUser.id}`, { is_active: nextState });
+      setUsers((prev) =>
+        prev.map((u) => (u.id === targetUser.id ? { ...u, is_active: nextState } : u))
+      );
+      setFeedback({
+        type: "success",
+        message: `Akun "${targetUser.name}" berhasil ${nextState ? "diaktifkan" : "dinonaktifkan"}.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err.response?.data?.message || "Gagal memperbarui status akun.",
+      });
+    }
+  };
 
   const handleDeleteUser = async (userId, userName) => {
     if (!window.confirm(`Apakah Anda yakin ingin menghapus akun "${userName}"? Tindakan ini tidak dapat dibatalkan.`)) {
@@ -155,7 +176,7 @@ const ListOfMentees = () => {
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 flex items-center justify-center text-gray-500">
-            <RefreshCw className="animate-spin text-[#b38867] mr-3" size={20} />
+            <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={20} />
             <span>Memuat data pengguna...</span>
           </div>
         ) : (
@@ -201,28 +222,42 @@ const ListOfMentees = () => {
                           </div>
                         </td>
                         <td className="py-4 px-6">
-                          <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                              u.is_active
-                                ? "bg-green-100 text-green-700"
-                                : "bg-red-100 text-red-600"
-                            }`}
-                          >
-                            <span className={`w-1.5 h-1.5 rounded-full ${u.is_active ? "bg-green-500" : "bg-red-500"}`}></span>
-                            {u.is_active ? "Aktif" : "Non-aktif"}
-                          </span>
+                          {currentUser?.id !== u.id ? (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleActive(u)}
+                              title="Klik untuk ubah status aktif"
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition ${
+                                u.is_active
+                                  ? "bg-green-100 text-green-700 hover:bg-green-200"
+                                  : "bg-red-100 text-red-600 hover:bg-red-200"
+                              }`}
+                            >
+                              <span className={`w-1.5 h-1.5 rounded-full ${u.is_active ? "bg-green-500" : "bg-red-500"}`}></span>
+                              {u.is_active ? "Aktif" : "Non-aktif"}
+                            </button>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
+                              <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                              Aktif (Anda)
+                            </span>
+                          )}
                         </td>
                         <td className="py-4 px-6 text-xs text-gray-500">
                           {u.created_at ? new Date(u.created_at).toLocaleDateString("id-ID") : "-"}
                         </td>
                         <td className="py-4 px-6 text-center">
-                          <button
-                            onClick={() => handleDeleteUser(u.id, u.name)}
-                            className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-                            title="Hapus Pengguna"
-                          >
-                            <Trash2 size={16} />
-                          </button>
+                          {currentUser?.id !== u.id ? (
+                            <button
+                              onClick={() => handleDeleteUser(u.id, u.name)}
+                              className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                              title="Hapus Pengguna"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          ) : (
+                            <span className="text-[11px] text-gray-300">—</span>
+                          )}
                         </td>
                       </tr>
                     );

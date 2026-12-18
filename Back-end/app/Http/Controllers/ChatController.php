@@ -20,58 +20,106 @@ class ChatController extends Controller
     }
 
     /**
+     * Pastikan pengirim hanya dapat berinteraksi dengan kontak yang memiliki relasi pairing (kecuali Admin).
+     */
+    private function canChatWith(User $user, User $target): bool
+    {
+        if ($user->id === $target->id) {
+            return false;
+        }
+
+        if ($user->hasRole('Admin') || $target->hasRole('Admin')) {
+            return true;
+        }
+
+        if ($user->hasRole('Mentor')) {
+            return Pairing::where('mentor_id', $user->id)
+                ->where('mentee_id', $target->id)
+                ->exists();
+        }
+
+        if ($user->hasRole('Mentee')) {
+            return Pairing::where('mentee_id', $user->id)
+                ->where('mentor_id', $target->id)
+                ->exists();
+        }
+
+        return false;
+    }
+
+    /**
      * GET /api/chat/contacts
-     * Mendapatkan daftar kontak chat aktif (Mentor/Mentee) beserta preview pesan terakhir
+     * Mendapatkan daftar kontak chat yang berelasi (pairing) beserta preview pesan terakhir tanpa N+1 query.
      */
     public function getContacts(Request $request): JsonResponse
     {
         $user = $request->user();
         $isMentee = $user->hasRole('Mentee');
         $isMentor = $user->hasRole('Mentor');
+        $isAdmin  = $user->hasRole('Admin');
 
-        $contactUsers = collect();
         $pairedIds = [];
-
-        if ($isMentee) {
-            // Mentee dapat berkonsultasi dengan semua mentor aktif
-            $pairedIds = Pairing::where('mentee_id', $user->id)->pluck('mentor_id')->toArray();
-            $contactUsers = User::whereHas('roles', function($q) {
-                $q->where('name', 'Mentor');
-            })->where('id', '!=', $user->id)->get();
+        if ($isAdmin) {
+            $contactUsers = User::with('roles:id,name')
+                ->where('id', '!=', $user->id)
+                ->where('is_active', true)
+                ->get();
+        } elseif ($isMentee) {
+            $pairedIds = Pairing::where('mentee_id', $user->id)->pluck('mentor_id')->unique()->values()->toArray();
+            $contactUsers = User::with('roles:id,name')
+                ->whereIn('id', $pairedIds)
+                ->where('is_active', true)
+                ->get();
         } elseif ($isMentor) {
-            // Mentor dapat membimbing dan merespons semua mentee
-            $pairedIds = Pairing::where('mentor_id', $user->id)->pluck('mentee_id')->toArray();
-            $contactUsers = User::whereHas('roles', function($q) {
-                $q->where('name', 'Mentee');
-            })->where('id', '!=', $user->id)->get();
+            $pairedIds = Pairing::where('mentor_id', $user->id)->pluck('mentee_id')->unique()->values()->toArray();
+            $contactUsers = User::with('roles:id,name')
+                ->whereIn('id', $pairedIds)
+                ->where('is_active', true)
+                ->get();
         } else {
-            // Admin bisa chat dengan mentor atau mentee mana saja
-            $contactUsers = User::where('id', '!=', $user->id)->get();
+            $contactUsers = collect();
         }
 
-        // Format data kontak dengan pesan terakhir, jumlah unread, dan status pairing
-        $formattedContacts = $contactUsers->map(function ($contact) use ($user, $pairedIds, $isMentee, $isMentor) {
-            $lastMessage = ChatMessage::where(function ($q) use ($user, $contact) {
-                $q->where('sender_id', $user->id)->where('receiver_id', $contact->id);
-            })->orWhere(function ($q) use ($user, $contact) {
-                $q->where('sender_id', $contact->id)->where('receiver_id', $user->id);
-            })->latest('created_at')->first();
+        $contactIds = $contactUsers->pluck('id')->all();
+        if (empty($contactIds)) {
+            return response()->json(['status' => 'success', 'data' => []]);
+        }
 
-            $unreadCount = ChatMessage::where('sender_id', $contact->id)
-                ->where('receiver_id', $user->id)
-                ->where('is_read', false)
-                ->count();
+        // Batch query jumlah unread per kontak (1 query)
+        $unreadCounts = ChatMessage::selectRaw('sender_id, COUNT(*) as cnt')
+            ->whereIn('sender_id', $contactIds)
+            ->where('receiver_id', $user->id)
+            ->where('is_read', false)
+            ->groupBy('sender_id')
+            ->pluck('cnt', 'sender_id');
+
+        // Batch query pesan terakhir per percakapan (1 query)
+        $recentMessages = ChatMessage::where(function ($q) use ($user, $contactIds) {
+            $q->where('sender_id', $user->id)->whereIn('receiver_id', $contactIds);
+        })->orWhere(function ($q) use ($user, $contactIds) {
+            $q->whereIn('sender_id', $contactIds)->where('receiver_id', $user->id);
+        })->orderByDesc('created_at')->get();
+
+        $lastMessageByContact = [];
+        foreach ($recentMessages as $msg) {
+            $otherId = (int) $msg->sender_id === (int) $user->id ? (int) $msg->receiver_id : (int) $msg->sender_id;
+            if (!isset($lastMessageByContact[$otherId])) {
+                $lastMessageByContact[$otherId] = $msg;
+            }
+        }
+
+        $formattedContacts = $contactUsers->map(function ($contact) use ($pairedIds, $isMentee, $isMentor, $unreadCounts, $lastMessageByContact) {
+            $lastMessage = $lastMessageByContact[$contact->id] ?? null;
+            $unreadCount = (int) ($unreadCounts[$contact->id] ?? 0);
 
             $isPaired = in_array($contact->id, $pairedIds);
-            $pairedLabel = null;
-            if ($isPaired) {
-                $pairedLabel = $isMentee ? 'Mentor Pembimbing' : ($isMentor ? 'Mentee Bimbingan' : 'Bimbingan');
-            }
+            $pairedLabel = $isPaired
+                ? ($isMentee ? 'Mentor Pembimbing' : ($isMentor ? 'Mentee Bimbingan' : 'Bimbingan'))
+                : null;
 
             return [
                 'id'           => $contact->id,
                 'name'         => $contact->name,
-                'email'        => $contact->email,
                 'role'         => $contact->roles->first()->name ?? 'User',
                 'avatar'       => $contact->name ? strtoupper(substr($contact->name, 0, 1)) : 'U',
                 'is_paired'    => $isPaired,
@@ -82,11 +130,6 @@ class ChatController extends Controller
             ];
         });
 
-        // Urutkan kontak:
-        // 1. Pesan belum dibaca (unread_count > 0)
-        // 2. Chat terbaru (last_time desc)
-        // 3. Kontak yang berstatus bimbingan resmi (is_paired = true)
-        // 4. Nama alfabetis
         $sortedContacts = $formattedContacts->sort(function ($a, $b) {
             if ($a['unread_count'] > 0 && $b['unread_count'] === 0) return -1;
             if ($a['unread_count'] === 0 && $b['unread_count'] > 0) return 1;
@@ -111,22 +154,33 @@ class ChatController extends Controller
 
     /**
      * GET /api/chat/messages/{contactId}
-     * Mengambil riwayat percakapan dengan kontak tertentu
+     * Mengambil riwayat percakapan dengan kontak terkait
      */
     public function getMessages(Request $request, int $contactId): JsonResponse
     {
         $user = $request->user();
+        $contact = User::findOrFail($contactId);
 
-        // Ambil pesan bolak-balik antara user dan kontak
+        if (!$this->canChatWith($user, $contact)) {
+            return response()->json([
+                'status'  => 'forbidden',
+                'message' => 'Anda tidak memiliki akses percakapan dengan pengguna ini.',
+            ], 403);
+        }
+
+        $limit = min(max((int) $request->input('limit', 150), 1), 300);
+
         $messages = ChatMessage::where(function ($q) use ($user, $contactId) {
             $q->where('sender_id', $user->id)->where('receiver_id', $contactId);
         })->orWhere(function ($q) use ($user, $contactId) {
             $q->where('sender_id', $contactId)->where('receiver_id', $user->id);
         })
-        ->orderBy('created_at', 'asc')
-        ->get();
+        ->orderBy('created_at', 'desc')
+        ->take($limit)
+        ->get()
+        ->reverse()
+        ->values();
 
-        // Tandai pesan dari kontak sebagai telah dibaca
         ChatMessage::where('sender_id', $contactId)
             ->where('receiver_id', $user->id)
             ->where('is_read', false)
@@ -148,12 +202,19 @@ class ChatController extends Controller
     public function sendMessage(Request $request): JsonResponse
     {
         $request->validate([
-            'receiver_id' => 'required|exists:users,id',
+            'receiver_id' => 'required|integer|exists:users,id',
             'message'     => 'required|string|max:2000',
         ]);
 
         $sender = $request->user();
         $receiver = User::findOrFail($request->receiver_id);
+
+        if (!$this->canChatWith($sender, $receiver)) {
+            return response()->json([
+                'status'  => 'forbidden',
+                'message' => 'Anda hanya dapat mengirim pesan kepada pasangan mentoring Anda.',
+            ], 403);
+        }
 
         $chatMessage = ChatMessage::create([
             'sender_id'   => $sender->id,
@@ -162,7 +223,6 @@ class ChatController extends Controller
             'is_read'     => false,
         ]);
 
-        // Kirim notifikasi sistem kepada penerima pesan
         try {
             $this->notificationService->sendNotification(
                 $receiver,
@@ -188,6 +248,14 @@ class ChatController extends Controller
     public function markAsRead(Request $request, int $contactId): JsonResponse
     {
         $user = $request->user();
+        $contact = User::findOrFail($contactId);
+
+        if (!$this->canChatWith($user, $contact)) {
+            return response()->json([
+                'status'  => 'forbidden',
+                'message' => 'Akses ditolak.',
+            ], 403);
+        }
 
         ChatMessage::where('sender_id', $contactId)
             ->where('receiver_id', $user->id)

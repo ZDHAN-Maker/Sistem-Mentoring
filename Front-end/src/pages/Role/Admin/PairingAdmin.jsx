@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   UserPlus, 
   CheckCircle2, 
@@ -506,7 +507,7 @@ const PairingAdmin = () => {
             className="p-2.5 text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition shadow-sm"
             title="Refresh Data"
           >
-            <RefreshCw size={18} className={loading ? "animate-spin text-[#b38867]" : ""} />
+            <RefreshCw size={18} className={loading ? "animate-spin text-[#9a6f00]" : ""} />
           </button>
 
           <button
@@ -514,7 +515,7 @@ const PairingAdmin = () => {
               setFeedback(null);
               setShowCreateModal(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-sm font-semibold rounded-xl shadow-sm transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-sm font-semibold rounded-xl shadow-sm transition"
           >
             <UserPlus size={18} />
             Buat Pairing Baru
@@ -548,11 +549,11 @@ const PairingAdmin = () => {
 
         <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-[#b38867] uppercase tracking-wider">Langganan Berjalan</p>
-            <h3 className="text-2xl font-bold text-[#b38867] mt-1">{stats.activeSub}</h3>
+            <p className="text-xs font-semibold text-[#9a6f00] uppercase tracking-wider">Langganan Berjalan</p>
+            <h3 className="text-2xl font-bold text-[#9a6f00] mt-1">{stats.activeSub}</h3>
             <p className="text-xs text-gray-400 mt-0.5">Masa aktif valid</p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-[#b38867]/10 text-[#b38867] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#F4B840]/15 text-[#9a6f00] flex items-center justify-center">
             <Crown size={22} />
           </div>
         </div>
@@ -591,7 +592,7 @@ const PairingAdmin = () => {
       {/* Filter & Search Bar */}
       <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 w-full">
         {/* Input Cari */}
-        <div className="flex-1 flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-[#b38867] focus-within:bg-white transition">
+        <div className="flex-1 flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-xl border border-gray-200 focus-within:border-[#F4B840] focus-within:bg-white transition">
           <Search size={18} className="text-gray-400 flex-shrink-0" />
           <input
             type="text"
@@ -618,7 +619,7 @@ const PairingAdmin = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs px-3 py-2 bg-white border border-gray-200 rounded-xl text-gray-700 outline-none focus:ring-1 focus:ring-[#b38867]"
+            className="text-xs px-3 py-2 bg-white border border-gray-200 rounded-xl text-gray-700 outline-none focus:ring-1 focus:ring-[#F4B840]/40"
           >
             <option value="all">Semua Status</option>
             <option value="active">Aktif</option>
@@ -629,7 +630,7 @@ const PairingAdmin = () => {
           <select
             value={planFilter}
             onChange={(e) => setPlanFilter(e.target.value)}
-            className="text-xs px-3 py-2 bg-white border border-gray-200 rounded-xl text-gray-700 outline-none focus:ring-1 focus:ring-[#b38867] max-w-[160px] truncate"
+            className="text-xs px-3 py-2 bg-white border border-gray-200 rounded-xl text-gray-700 outline-none focus:ring-1 focus:ring-[#F4B840]/40 max-w-[160px] truncate"
           >
             <option value="all">Semua Paket</option>
             {subscriptionPlans.map((sp) => (
@@ -646,7 +647,7 @@ const PairingAdmin = () => {
                 setStatusFilter("all");
                 setPlanFilter("all");
               }}
-              className="text-xs text-[#b38867] hover:underline px-2 py-1"
+              className="text-xs text-[#9a6f00] hover:underline px-2 py-1"
             >
               Reset Filter
             </button>
@@ -658,7 +659,7 @@ const PairingAdmin = () => {
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden w-full">
         {loading ? (
           <div className="p-16 flex flex-col items-center justify-center text-gray-500 gap-3">
-            <RefreshCw className="animate-spin text-[#b38867]" size={28} />
+            <RefreshCw className="animate-spin text-[#9a6f00]" size={28} />
             <span className="text-sm font-medium">Memuat data pasangan mentoring...</span>
           </div>
         ) : (
@@ -702,7 +703,7 @@ const PairingAdmin = () => {
                         {/* Mentor & Workload */}
                         <td className="py-4 px-5">
                           <div className="flex items-start gap-3">
-                            <div className="w-9 h-9 rounded-full bg-[#b38867]/15 text-[#b38867] flex items-center justify-center font-bold text-sm flex-shrink-0">
+                            <div className="w-9 h-9 rounded-full bg-[#F4B840]/15 text-[#9a6f00] flex items-center justify-center font-bold text-sm flex-shrink-0">
                               {p.mentor?.avatar ? (
                                 <img src={p.mentor.avatar} alt="Mentor" className="w-full h-full rounded-full object-cover" />
                               ) : (
@@ -734,7 +735,7 @@ const PairingAdmin = () => {
                                   {mentorWA && (
                                     <a
                                       href={`https://wa.me/${mentorWA}?text=${encodeURIComponent(
-                                        `Halo Mentor ${p.mentor?.name || ""}, ini dari Admin Aeterna Mentoring terkait sesi bimbingan bersama mentee ${p.mentee?.name || ""}.`
+                                        `Halo Mentor ${p.mentor?.name || ""}, ini dari Admin Maccalos terkait sesi bimbingan bersama mentee ${p.mentee?.name || ""}.`
                                       )}`}
                                       target="_blank"
                                       rel="noopener noreferrer"
@@ -788,7 +789,7 @@ const PairingAdmin = () => {
                                   {menteeWA && (
                                     <a
                                       href={`https://wa.me/${menteeWA}?text=${encodeURIComponent(
-                                        `Halo ${p.mentee?.name || ""}, ini dari Admin Aeterna Mentoring terkait sesi bimbingan Anda bersama mentor ${p.mentor?.name || ""}.`
+                                        `Halo ${p.mentee?.name || ""}, ini dari Admin Maccalos terkait sesi bimbingan Anda bersama mentor ${p.mentor?.name || ""}.`
                                       )}`}
                                       target="_blank"
                                       rel="noopener noreferrer"
@@ -811,7 +812,7 @@ const PairingAdmin = () => {
                         <td className="py-4 px-5">
                           <div className="space-y-1.5">
                             <div className="flex items-center gap-1.5">
-                              <Crown size={14} className="text-[#b38867]" />
+                              <Crown size={14} className="text-[#9a6f00]" />
                               <span className="font-semibold text-gray-800 text-xs">
                                 {p.subscription_name || p.subscription_plan?.title || "Paket Mentoring Standar"}
                               </span>
@@ -918,7 +919,7 @@ const PairingAdmin = () => {
                                       )}`}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="text-[10px] text-[#b38867] hover:underline flex items-center gap-1"
+                                      className="text-[10px] text-[#9a6f00] hover:underline flex items-center gap-1"
                                       title="Kirim pengingat via WhatsApp"
                                     >
                                       <BellRing size={10} /> Ingatkan Mentor
@@ -1031,7 +1032,7 @@ const PairingAdmin = () => {
                         {!searchTerm && statusFilter === "all" && planFilter === "all" && (
                           <button
                             onClick={() => setShowCreateModal(true)}
-                            className="mt-1 text-xs font-semibold text-[#b38867] hover:underline"
+                            className="mt-1 text-xs font-semibold text-[#9a6f00] hover:underline"
                           >
                             + Pasangkan Mentor & Mentee Sekarang
                           </button>
@@ -1050,12 +1051,12 @@ const PairingAdmin = () => {
       {/* MODAL 1: BUAT PASANGAN MENTORING (SMART MATCHMAKING)     */}
       {/* ======================================================== */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden my-6 animate-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setShowCreateModal(false)}>
+          <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Modal Header */}
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#b38867]/15 text-[#b38867] flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-[#F4B840]/15 text-[#9a6f00] flex items-center justify-center font-bold">
                   <UserPlus size={20} />
                 </div>
                 <div>
@@ -1074,7 +1075,7 @@ const PairingAdmin = () => {
             </div>
 
             {/* Modal Body / Form */}
-            <form onSubmit={handleCreatePairing} className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+            <form onSubmit={handleCreatePairing} className="p-5 space-y-5 overflow-y-auto flex-1 maccalos-scroll-light">
               {/* 1. Pilih Mentee Pertama (Untuk Smart Matching Mentor) */}
               <div>
                 <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
@@ -1085,7 +1086,7 @@ const PairingAdmin = () => {
                   value={formData.mentee_id}
                   onChange={handleInputChange}
                   required
-                  className="w-full p-3 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#b38867]/20 focus:border-[#b38867] outline-none transition"
+                  className="w-full p-3 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#F4B840]/40 focus:border-[#F4B840] outline-none transition"
                 >
                   <option value="">-- Pilih Mentee Terdaftar --</option>
                   {mentees.map((m) => (
@@ -1150,7 +1151,7 @@ const PairingAdmin = () => {
                   value={formData.mentor_id}
                   onChange={handleInputChange}
                   required
-                  className="w-full p-3 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#b38867]/20 focus:border-[#b38867] outline-none transition"
+                  className="w-full p-3 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#F4B840]/40 focus:border-[#F4B840] outline-none transition"
                 >
                   <option value="">-- Pilih Mentor Pembimbing --</option>
                   {displayedMentors.map((m) => {
@@ -1167,10 +1168,10 @@ const PairingAdmin = () => {
 
                 {/* Mentor Preview & Capacity Card */}
                 {selectedMentor && (
-                  <div className="mt-2.5 p-3.5 rounded-xl bg-[#b38867]/5 border border-[#b38867]/20 space-y-2 text-xs">
+                  <div className="mt-2.5 p-3.5 rounded-xl bg-[#F4B840]/15 border border-[#F4B840]/40 space-y-2 text-xs">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-[#b38867] text-white flex items-center justify-center font-bold text-xs">
+                        <div className="w-8 h-8 rounded-full bg-[#14171F] text-[#F4B840] flex items-center justify-center font-bold text-xs">
                           {selectedMentor.name.charAt(0).toUpperCase()}
                         </div>
                         <div>
@@ -1186,7 +1187,7 @@ const PairingAdmin = () => {
                     </div>
 
                     {/* Kuota & Kapasitas Indicator */}
-                    <div className="pt-2 border-t border-[#b38867]/15 flex items-center justify-between">
+                    <div className="pt-2 border-t border-[#14171F]/15 flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-gray-600 font-medium">Beban Bimbingan:</span>
                         <span className={`px-2 py-0.5 rounded-md font-bold text-[11px] ${
@@ -1230,7 +1231,7 @@ const PairingAdmin = () => {
                   name="subscription_plan_id"
                   value={formData.subscription_plan_id}
                   onChange={handlePlanSelect}
-                  className="w-full p-3 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#b38867]/20 focus:border-[#b38867] outline-none transition"
+                  className="w-full p-3 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#F4B840]/40 focus:border-[#F4B840] outline-none transition"
                 >
                   <option value="">-- Pilih Paket Langganan (Opsional) --</option>
                   {subscriptionPlans.map((sp) => (
@@ -1246,7 +1247,7 @@ const PairingAdmin = () => {
                     value={formData.subscription_name}
                     onChange={handleInputChange}
                     placeholder="Atau tulis nama paket khusus (misal: Paket Intensif Fast-Track)..."
-                    className="mt-2 w-full p-2.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                    className="mt-2 w-full p-2.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                   />
                 )}
               </div>
@@ -1257,7 +1258,7 @@ const PairingAdmin = () => {
                   <span className="text-xs font-semibold text-gray-700 uppercase tracking-wider">
                     4. Durasi & Masa Aktif
                   </span>
-                  <span className="text-xs text-[#b38867] font-semibold">
+                  <span className="text-xs text-[#9a6f00] font-semibold">
                     {formData.duration_months} Bulan Bimbingan
                   </span>
                 </div>
@@ -1270,7 +1271,7 @@ const PairingAdmin = () => {
                       onClick={() => setFormData(prev => ({ ...prev, duration_months: m }))}
                       className={`py-2 text-xs font-semibold rounded-lg border transition ${
                         Number(formData.duration_months) === m
-                          ? "bg-[#b38867] text-white border-[#b38867] shadow-sm"
+                          ? "bg-[#14171F] text-[#F4B840] border-[#14171F] shadow-sm"
                           : "bg-white text-gray-700 border-gray-200 hover:bg-gray-100"
                       }`}
                     >
@@ -1289,7 +1290,7 @@ const PairingAdmin = () => {
                       name="started_at"
                       value={formData.started_at}
                       onChange={handleInputChange}
-                      className="w-full p-2 text-xs bg-white border border-gray-200 rounded-lg outline-none focus:border-[#b38867]"
+                      className="w-full p-2 text-xs bg-white border border-gray-200 rounded-lg outline-none focus:border-[#F4B840]"
                     />
                   </div>
                   <div>
@@ -1301,13 +1302,13 @@ const PairingAdmin = () => {
                       name="ended_at"
                       value={formData.ended_at}
                       onChange={handleInputChange}
-                      className="w-full p-2 text-xs bg-white border border-gray-200 rounded-lg outline-none focus:border-[#b38867]"
+                      className="w-full p-2 text-xs bg-white border border-gray-200 rounded-lg outline-none focus:border-[#F4B840]"
                     />
                   </div>
                 </div>
 
                 <div className="text-[11px] text-gray-500 bg-white p-2.5 rounded-lg border border-gray-100 flex items-center gap-2">
-                  <Calendar size={13} className="text-[#b38867]" />
+                  <Calendar size={13} className="text-[#9a6f00]" />
                   <span>
                     Masa aktif bimbingan: <strong>{formatDateIndo(formData.started_at)}</strong> sampai <strong>{formatDateIndo(formData.ended_at)}</strong>
                   </span>
@@ -1325,7 +1326,7 @@ const PairingAdmin = () => {
                   value={formData.notes}
                   onChange={handleInputChange}
                   placeholder="Misal: Batch 1 - Fokus Pengembangan Frontend Web & React..."
-                  className="w-full p-3 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#b38867]/20 focus:border-[#b38867] outline-none transition resize-none"
+                  className="w-full p-3 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#F4B840]/40 focus:border-[#F4B840] outline-none transition resize-none"
                 />
               </div>
 
@@ -1341,7 +1342,7 @@ const PairingAdmin = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl shadow-sm transition disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#F4B840] bg-[#14171F] hover:bg-black rounded-xl shadow-sm transition disabled:opacity-50"
                 >
                   {submitting ? (
                     <>
@@ -1358,17 +1359,17 @@ const PairingAdmin = () => {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ======================================================== */}
       {/* MODAL 2: PERPANJANG MASA LANGGANAN (EXTEND PAIRING)      */}
       {/* ======================================================== */}
       {pairingToExtend && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setPairingToExtend(null)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Header */}
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/50 to-white">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/50 to-white shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
                   <CalendarPlus size={20} />
@@ -1498,17 +1499,17 @@ const PairingAdmin = () => {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ======================================================== */}
       {/* MODAL 3: KONFIRMASI AKHIRI SESI DENGAN EVALUASI & SERTIF */}
       {/* ======================================================== */}
       {pairingToEnd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setPairingToEnd(null)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Header Alert */}
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50 to-white">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50 to-white shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
                   <Award size={22} />
@@ -1531,7 +1532,7 @@ const PairingAdmin = () => {
             </div>
 
             {/* Form Body */}
-            <div className="p-6 space-y-4">
+            <div className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               {/* Info Pasangan Ringkas */}
               <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-left text-xs space-y-2">
                 <div className="flex justify-between items-center pb-2 border-b border-gray-200">
@@ -1572,7 +1573,7 @@ const PairingAdmin = () => {
                   id="certCheck"
                   checked={endData.certificate_eligible}
                   onChange={(e) => setEndData(prev => ({ ...prev, certificate_eligible: e.target.checked }))}
-                  className="w-4 h-4 text-[#b38867] rounded focus:ring-[#b38867]"
+                  className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
                 />
                 <label htmlFor="certCheck" className="text-xs text-purple-900 font-semibold cursor-pointer">
                   Terbitkan e-Sertifikat Kelulusan Resmi untuk Mentee
@@ -1621,19 +1622,19 @@ const PairingAdmin = () => {
               </button>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ======================================================== */}
       {/* MODAL 4: DETAIL LENGKAP PAIRING & KONTAK                 */}
       {/* ======================================================== */}
       {selectedPairingDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden my-6 animate-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setSelectedPairingDetail(null)}>
+          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Header */}
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#b38867]/15 text-[#b38867] flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-[#F4B840]/15 text-[#9a6f00] flex items-center justify-center font-bold">
                   <ShieldCheck size={20} />
                 </div>
                 <div>
@@ -1665,22 +1666,22 @@ const PairingAdmin = () => {
             </div>
 
             {/* Content Body */}
-            <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+            <div className="p-5 space-y-6 overflow-y-auto flex-1 maccalos-scroll-light">
               {/* Mentor & Mentee Cards Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Mentor Card */}
-                <div className="p-4 rounded-2xl bg-[#b38867]/5 border border-[#b38867]/20 space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F4B840]/15 border border-[#F4B840]/40 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-[#b38867] uppercase tracking-wider">
+                    <span className="text-[11px] font-bold text-[#9a6f00] uppercase tracking-wider">
                       Profil Mentor
                     </span>
-                    <span className="text-[10px] bg-[#b38867] text-white px-2 py-0.5 rounded-full font-medium">
+                    <span className="text-[10px] bg-[#14171F] text-[#F4B840] px-2 py-0.5 rounded-full font-medium">
                       Pembimbing
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-[#b38867] text-white flex items-center justify-center font-bold text-base flex-shrink-0">
+                    <div className="w-12 h-12 rounded-full bg-[#14171F] text-[#F4B840] flex items-center justify-center font-bold text-base flex-shrink-0">
                       {selectedPairingDetail.mentor?.avatar ? (
                         <img src={selectedPairingDetail.mentor.avatar} alt="Mentor" className="w-full h-full rounded-full object-cover" />
                       ) : (
@@ -1695,7 +1696,7 @@ const PairingAdmin = () => {
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-[#b38867]/15 space-y-2 text-xs">
+                  <div className="pt-2 border-t border-[#14171F]/15 space-y-2 text-xs">
                     <div className="flex items-center justify-between">
                       <span className="text-gray-500">Nomor WhatsApp/HP:</span>
                       <span className="font-semibold text-gray-800">
@@ -1803,12 +1804,12 @@ const PairingAdmin = () => {
               <div className="p-5 rounded-2xl bg-gray-50 border border-gray-200 space-y-4">
                 <div className="flex items-center justify-between border-b border-gray-200 pb-3">
                   <div className="flex items-center gap-2">
-                    <Crown size={18} className="text-[#b38867]" />
+                    <Crown size={18} className="text-[#9a6f00]" />
                     <span className="font-bold text-gray-800 text-sm">
                       Masa Langganan & Durasi Bimbingan
                     </span>
                   </div>
-                  <span className="font-semibold text-sm text-[#b38867]">
+                  <span className="font-semibold text-sm text-[#9a6f00]">
                     {selectedPairingDetail.subscription_name || selectedPairingDetail.subscription_plan?.title || "Paket Mentoring Standar"}
                   </span>
                 </div>
@@ -1839,7 +1840,7 @@ const PairingAdmin = () => {
 
                   <div className="p-3 bg-white rounded-xl border border-gray-100">
                     <span className="text-gray-400 block text-[11px]">Persentase</span>
-                    <span className="font-bold text-[#b38867] text-sm mt-0.5 block">
+                    <span className="font-bold text-[#9a6f00] text-sm mt-0.5 block">
                       {getProgressPercentage(selectedPairingDetail.started_at, selectedPairingDetail.ended_at)}%
                     </span>
                   </div>
@@ -1853,7 +1854,7 @@ const PairingAdmin = () => {
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
                     <div
-                      className="bg-[#b38867] h-full rounded-full transition-all duration-500"
+                      className="bg-[#F4B840] h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${getProgressPercentage(
                           selectedPairingDetail.started_at,
@@ -1877,7 +1878,7 @@ const PairingAdmin = () => {
             </div>
 
             {/* Footer */}
-            <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+            <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 {selectedPairingDetail.status === "active" && (
                   <>
@@ -1908,7 +1909,7 @@ const PairingAdmin = () => {
               </button>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../../../axiosInstance";
 import { useAuth } from "../../../context/useAuth";
+import TwoFactorSettingsCard from "../../../components/TwoFactorSettingsCard";
 import { 
   User, 
   Shield, 
@@ -12,12 +14,44 @@ import {
   AlertCircle, 
   Bell, 
   BookOpen,
-  Link as LinkIcon
+  Link as LinkIcon,
+  Crown,
+  Users,
+  UserPlus
 } from "lucide-react";
 
+const WORKSPACE_PLANS = [
+  {
+    code: "starter",
+    name: "Starter",
+    monthly: "Rp 50.000",
+    yearly: "Rp 500.000",
+    yearlyEquiv: "Setara Rp 41.667/bln • Gratis 2 bulan",
+    summary: "Maks. 15 mentee, 2 kelas, 40 soal & 3 ujian, Live 1-on-1 (2 org), storage 250 MB, 1 mentor.",
+  },
+  {
+    code: "pro",
+    name: "Pro",
+    monthly: "Rp 99.000",
+    yearly: "Rp 990.000",
+    yearlyEquiv: "Setara Rp 82.500/bln • Gratis 2 bulan",
+    summary: "Hingga 75 mentee, 15 kelas, 300 soal & 20 ujian, Live 6 org (180 mnt), storage 1 GB, export PDF/Excel.",
+  },
+  {
+    code: "studio",
+    name: "Studio",
+    monthly: "Rp 299.000",
+    yearly: "Rp 2.990.000",
+    yearlyEquiv: "Setara Rp 249.167/bln • Gratis 2 bulan",
+    summary: "Hingga 250 mentee, 50 kelas, 5 mentor, 1.500 soal & 100 ujian, Live 8 org (3 room), storage 4 GB, broadcast.",
+  },
+];
+
 export default function SettingsMentor() {
-  const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState("profile"); // 'profile', 'expertises', 'security', 'notifications'
+  const { user, updateUser } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = searchParams.get("tab") || "profile";
+  const [activeTab, setActiveTab] = useState(initialTab); // 'profile', 'expertises', 'workspace', 'security', 'notifications'
 
   // Profile Form
   const [profileData, setProfileData] = useState({
@@ -46,9 +80,34 @@ export default function SettingsMentor() {
     inapp_sound: true,
   });
 
-  const [loading, setLoading] = useState(false);
+  // Workspace & Quota State
+  const [workspaceData, setWorkspaceData] = useState(null);
+  const [billingCycle, setBillingCycle] = useState("yearly");
+  const [newMentorForm, setNewMentorForm] = useState({ name: "", email: "", password: "" });
+
+  const [, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
+
+  useEffect(() => {
+    const tabParam = searchParams.get("tab");
+    if (tabParam && ["profile", "expertises", "workspace", "security", "notifications"].includes(tabParam)) {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams]);
+
+  const fetchWorkspace = async () => {
+    try {
+      const res = await api.get("/workspace/me");
+      const data = res.data?.data || null;
+      setWorkspaceData(data);
+      if (data?.subscription?.billing_cycle) {
+        setBillingCycle(data.subscription.billing_cycle);
+      }
+    } catch {
+      // ignore if user has no workspace context
+    }
+  };
 
   useEffect(() => {
     if (user) {
@@ -61,7 +120,64 @@ export default function SettingsMentor() {
       }));
     }
     fetchExpertises();
+    fetchWorkspace();
+    const onWorkspaceUpdated = () => fetchWorkspace();
+    window.addEventListener("maccalos:workspace-updated", onWorkspaceUpdated);
+    return () => window.removeEventListener("maccalos:workspace-updated", onWorkspaceUpdated);
   }, [user]);
+
+  const handlePlanChange = async (planCode) => {
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const res = await api.post("/workspace/subscription", {
+        plan_code: planCode,
+        billing_cycle: billingCycle,
+      });
+      setWorkspaceData(res.data?.data || null);
+      window.dispatchEvent(new CustomEvent("maccalos:workspace-updated"));
+      setFeedback({
+        type: "success",
+        message: res.data?.message || `Paket berhasil diubah ke ${planCode.toUpperCase()}.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err.response?.data?.message || "Gagal memperbarui paket workspace.",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddMentor = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const payload = {
+        name: newMentorForm.name.trim(),
+        email: newMentorForm.email.trim(),
+      };
+      if (newMentorForm.password.trim()) {
+        payload.password = newMentorForm.password.trim();
+      }
+      const res = await api.post("/workspace/mentors", payload);
+      setNewMentorForm({ name: "", email: "", password: "" });
+      await fetchWorkspace();
+      setFeedback({
+        type: "success",
+        message: res.data?.message || "Akun mentor baru berhasil ditambahkan ke workspace.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err.response?.data?.message || "Gagal menambahkan mentor ke workspace.",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const fetchExpertises = async () => {
     setLoading(true);
@@ -95,8 +211,12 @@ export default function SettingsMentor() {
         bio: profileData.bio,
       });
 
-      if (profileData.meeting_url) {
-        localStorage.setItem("mentor_default_meet", profileData.meeting_url);
+      if (res.data?.data) updateUser(res.data.data);
+
+      if (profileData.meeting_url?.trim()) {
+        localStorage.setItem("mentor_default_meet", profileData.meeting_url.trim());
+      } else {
+        localStorage.removeItem("mentor_default_meet");
       }
 
       setFeedback({ type: "success", message: res.data?.message || "Profil mentor berhasil diperbarui." });
@@ -191,7 +311,7 @@ export default function SettingsMentor() {
           onClick={() => { setActiveTab("profile"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "profile"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -200,10 +320,10 @@ export default function SettingsMentor() {
         </button>
 
         <button
-          onClick={() => { setActiveTab("expertises"); setFeedback(null); }}
+          onClick={() => { setActiveTab("expertises"); setSearchParams({ tab: "expertises" }); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "expertises"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -212,10 +332,22 @@ export default function SettingsMentor() {
         </button>
 
         <button
+          onClick={() => { setActiveTab("workspace"); setSearchParams({ tab: "workspace" }); setFeedback(null); }}
+          className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
+            activeTab === "workspace"
+              ? "border-[#F4B840] text-[#9a6f00]"
+              : "border-transparent text-gray-500 hover:text-gray-700"
+          }`}
+        >
+          <Crown size={16} />
+          Paket &amp; Kuota
+        </button>
+
+        <button
           onClick={() => { setActiveTab("security"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "security"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -227,7 +359,7 @@ export default function SettingsMentor() {
           onClick={() => { setActiveTab("notifications"); setFeedback(null); }}
           className={`pb-3 text-sm font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all ${
             activeTab === "notifications"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -238,15 +370,15 @@ export default function SettingsMentor() {
 
       {/* Tab 1: Profil Mentor */}
       {activeTab === "profile" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl animate-maccalos-tab-in">
           <form onSubmit={handleProfileSubmit} className="space-y-5">
             <div className="flex items-center gap-5 pb-5 border-b border-gray-100">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#b38867] to-[#7B5E4A] text-white font-bold text-2xl flex items-center justify-center shadow-xs">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#14171F] to-[#262B3A] text-white font-bold text-2xl flex items-center justify-center shadow-xs">
                 {profileData.name?.charAt(0) || "M"}
               </div>
               <div>
                 <h3 className="font-bold text-gray-800 text-base">{profileData.name || "Mentor"}</h3>
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-[#7B5E4A] border border-amber-200 inline-block mt-1">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-[#9a6f00] border border-amber-200 inline-block mt-1">
                   Mentor Profesional
                 </span>
               </div>
@@ -261,7 +393,7 @@ export default function SettingsMentor() {
                 value={profileData.name}
                 onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
                 required
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -274,7 +406,7 @@ export default function SettingsMentor() {
                 value={profileData.email}
                 onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
                 required
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -287,7 +419,7 @@ export default function SettingsMentor() {
                 value={profileData.phone}
                 onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
                 placeholder="Contoh: 081234567890"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -300,7 +432,7 @@ export default function SettingsMentor() {
                 value={profileData.bio}
                 onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })}
                 placeholder="Ceritakan latar belakang industri, keahlian, dan metodologi bimbingan Anda..."
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none leading-relaxed"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none leading-relaxed"
               />
             </div>
 
@@ -315,7 +447,7 @@ export default function SettingsMentor() {
                   value={profileData.meeting_url}
                   onChange={(e) => setProfileData({ ...profileData, meeting_url: e.target.value })}
                   placeholder="https://meet.google.com/xxx-yyyy-zzz"
-                  className="w-full pl-10 pr-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                  className="w-full pl-10 pr-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
                 />
               </div>
               <span className="text-[11px] text-gray-400 mt-1 block">
@@ -327,7 +459,7 @@ export default function SettingsMentor() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
               >
                 <Save size={16} />
                 {saving ? "Menyimpan..." : "Simpan Profil Mentor"}
@@ -339,7 +471,7 @@ export default function SettingsMentor() {
 
       {/* Tab 2: Bidang Keahlian */}
       {activeTab === "expertises" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl space-y-6">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl space-y-6 animate-maccalos-tab-in">
           <div className="space-y-1 pb-4 border-b border-gray-100">
             <h3 className="font-bold text-gray-800 text-base">Bidang Spesialisasi & Kurikulum</h3>
             <p className="text-xs text-gray-500">
@@ -365,7 +497,7 @@ export default function SettingsMentor() {
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <BookOpen size={16} className={checked ? "text-[#b38867]" : "text-gray-400"} />
+                        <BookOpen size={16} className={checked ? "text-[#9a6f00]" : "text-gray-400"} />
                         <h4 className="font-bold text-xs sm:text-sm text-gray-800">{exp.title}</h4>
                       </div>
                       <p className="text-xs text-gray-500 leading-relaxed">
@@ -377,7 +509,7 @@ export default function SettingsMentor() {
                       type="checkbox"
                       checked={checked}
                       onChange={() => {}}
-                      className="mt-1 w-4 h-4 text-[#b38867] rounded focus:ring-[#b38867] pointer-events-none"
+                      className="mt-1 w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40 pointer-events-none"
                     />
                   </div>
                 );
@@ -389,7 +521,7 @@ export default function SettingsMentor() {
             <button
               onClick={handleSaveExpertises}
               disabled={saving}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
             >
               <Save size={16} />
               {saving ? "Menyimpan..." : "Simpan Pilihan Keahlian"}
@@ -398,9 +530,203 @@ export default function SettingsMentor() {
         </div>
       )}
 
+      {/* Tab 3b: Paket & Kuota Workspace */}
+      {activeTab === "workspace" && (
+        <div className="space-y-6 max-w-4xl animate-maccalos-tab-in">
+          <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+              <div>
+                <h3 className="font-bold text-gray-900 text-base">
+                  {workspaceData?.workspace?.name || "Workspace Mentoring Anda"}
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Paket Aktif:{" "}
+                  <strong className="text-gray-900 uppercase">
+                    {workspaceData?.subscription?.plan_title || "Starter"}
+                  </strong>{" "}
+                  ({workspaceData?.subscription?.billing_cycle === "yearly" ? "Tahunan" : "Bulanan"})
+                </p>
+              </div>
+              <div className="inline-flex bg-gray-100 p-1 rounded-xl border border-gray-200">
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle("yearly")}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold ${
+                    billingCycle === "yearly" ? "maccalos-accent-pill" : "text-gray-600"
+                  }`}
+                >
+                  Tahunan (Gratis 2 Bln)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle("monthly")}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold ${
+                    billingCycle === "monthly" ? "maccalos-accent-pill" : "text-gray-600"
+                  }`}
+                >
+                  Bulanan
+                </button>
+              </div>
+            </div>
+
+            {workspaceData && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                  <span className="text-xs text-gray-500 block">Mentee Aktif</span>
+                  <span className="text-base font-extrabold text-gray-900">
+                    {workspaceData.usage?.mentees ?? 0} / {workspaceData.limits?.max_mentees ?? "∞"}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                  <span className="text-xs text-gray-500 block">Kelas Mentoring</span>
+                  <span className="text-base font-extrabold text-gray-900">
+                    {workspaceData.usage?.classes ?? 0} / {workspaceData.limits?.max_classes ?? "∞"}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                  <span className="text-xs text-gray-500 block">Bank Soal</span>
+                  <span className="text-base font-extrabold text-gray-900">
+                    {workspaceData.usage?.questions ?? 0} / {workspaceData.limits?.max_questions ?? "∞"}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                  <span className="text-xs text-gray-500 block">Paket Ujian</span>
+                  <span className="text-base font-extrabold text-gray-900">
+                    {workspaceData.usage?.exams ?? 0} / {workspaceData.limits?.max_exams ?? "∞"}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                  <span className="text-xs text-gray-500 block">Storage Dokumen</span>
+                  <span className="text-base font-extrabold text-gray-900">
+                    {workspaceData.usage?.storage_mb ?? 0} / {workspaceData.limits?.max_storage_mb ?? 250} MB
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                  <span className="text-xs text-gray-500 block">Akun Mentor</span>
+                  <span className="text-base font-extrabold text-gray-900">
+                    {workspaceData.usage?.mentors ?? 1} / {workspaceData.limits?.max_mentors ?? "∞"}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {WORKSPACE_PLANS.map((plan) => {
+                const isCurrent = workspaceData?.subscription?.plan_code === plan.code;
+                const price = billingCycle === "yearly" ? plan.yearly : plan.monthly;
+                return (
+                  <div
+                    key={plan.code}
+                    className={`rounded-2xl border p-4 flex flex-col justify-between space-y-4 ${
+                      isCurrent
+                        ? "border-[#F4B840] bg-amber-50/40"
+                        : "border-gray-200 bg-white"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-extrabold text-gray-900 text-sm">{plan.name}</h4>
+                        {isCurrent && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold maccalos-accent-pill">
+                            Aktif
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-lg font-black text-gray-900 mt-1.5">
+                        {price}
+                        <span className="text-xs font-normal text-gray-500">
+                          {billingCycle === "yearly" ? " /tahun" : " /bln"}
+                        </span>
+                      </p>
+                      {billingCycle === "yearly" && (
+                        <p className="text-[11px] font-semibold text-[#8a5d05] mt-0.5">
+                          {plan.yearlyEquiv}
+                        </p>
+                      )}
+                      <p className="text-xs text-gray-600 mt-2">{plan.summary}</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isCurrent || saving}
+                      onClick={() => handlePlanChange(plan.code)}
+                      className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition disabled:opacity-50 ${
+                        isCurrent
+                          ? "bg-gray-100 text-gray-500 cursor-default"
+                          : "maccalos-accent-pill cursor-pointer"
+                      }`}
+                    >
+                      {isCurrent ? "Paket Saat Ini" : `Pilih ${plan.name}`}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Multi-Mentor Management (Studio / Multi-Mentor Plan) */}
+          <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div>
+                <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
+                  <Users size={18} className="text-[#9a6f00]" />
+                  Tim Mentor Workspace
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Tambahkan rekan mentor ke dalam workspace Anda (tersedia pada paket Studio hingga 5 mentor).
+                </p>
+              </div>
+            </div>
+
+            {workspaceData?.members?.length > 0 && (
+              <div className="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">
+                {workspaceData.members.map((member) => (
+                  <div key={member.id} className="px-4 py-2.5 flex items-center justify-between text-xs bg-white">
+                    <div>
+                      <span className="font-bold text-gray-800">{member.user?.name || "Mentor"}</span>
+                      <span className="text-gray-400 ml-2">{member.user?.email}</span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-stone-100 text-stone-700">
+                      {member.member_role}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <form onSubmit={handleAddMentor} className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <input
+                type="text"
+                placeholder="Nama lengkap mentor"
+                value={newMentorForm.name}
+                onChange={(e) => setNewMentorForm({ ...newMentorForm, name: e.target.value })}
+                required
+                className="px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
+              />
+              <input
+                type="email"
+                placeholder="Email mentor"
+                value={newMentorForm.email}
+                onChange={(e) => setNewMentorForm({ ...newMentorForm, email: e.target.value })}
+                required
+                className="px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 maccalos-accent-pill text-xs font-bold rounded-xl transition cursor-pointer disabled:opacity-50"
+              >
+                <UserPlus size={14} />
+                Tambah Mentor
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* Tab 3: Keamanan */}
       {activeTab === "security" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
+        <div className="space-y-6 animate-maccalos-tab-in">
+          <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
           <form onSubmit={handlePasswordSubmit} className="space-y-5">
             <div className="space-y-1 pb-4 border-b border-gray-100">
               <h3 className="font-bold text-gray-800 text-base">Ganti Kata Sandi</h3>
@@ -419,7 +745,7 @@ export default function SettingsMentor() {
                 onChange={(e) => setPasswordData({ ...passwordData, old_password: e.target.value })}
                 required
                 placeholder="Masukkan kata sandi lama Anda"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -433,7 +759,7 @@ export default function SettingsMentor() {
                 onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
                 required
                 placeholder="Masukkan kata sandi baru"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -447,7 +773,7 @@ export default function SettingsMentor() {
                 onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
                 required
                 placeholder="Ketik ulang kata sandi baru"
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
               />
             </div>
 
@@ -455,19 +781,21 @@ export default function SettingsMentor() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
               >
                 <Key size={16} />
                 {saving ? "Memproses..." : "Perbarui Kata Sandi"}
               </button>
             </div>
           </form>
+          </div>
+          <TwoFactorSettingsCard />
         </div>
       )}
 
       {/* Tab 4: Preferensi Notifikasi */}
       {activeTab === "notifications" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl space-y-5">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl space-y-5 animate-maccalos-tab-in">
           <div className="space-y-1 pb-4 border-b border-gray-100">
             <h3 className="font-bold text-gray-800 text-base">Preferensi Notifikasi Bimbingan</h3>
             <p className="text-xs text-gray-500">
@@ -485,7 +813,7 @@ export default function SettingsMentor() {
                 type="checkbox"
                 checked={notifPrefs.email_on_submission}
                 onChange={(e) => setNotifPrefs({ ...notifPrefs, email_on_submission: e.target.checked })}
-                className="w-4 h-4 text-[#b38867] rounded focus:ring-[#b38867]"
+                className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
 
@@ -498,7 +826,7 @@ export default function SettingsMentor() {
                 type="checkbox"
                 checked={notifPrefs.email_on_schedule}
                 onChange={(e) => setNotifPrefs({ ...notifPrefs, email_on_schedule: e.target.checked })}
-                className="w-4 h-4 text-[#b38867] rounded focus:ring-[#b38867]"
+                className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
           </div>
@@ -506,7 +834,7 @@ export default function SettingsMentor() {
           <div className="pt-3">
             <button
               onClick={() => setFeedback({ type: "success", message: "Preferensi notifikasi berhasil disimpan." })}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition"
+              className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
             >
               <Save size={16} />
               Simpan Preferensi

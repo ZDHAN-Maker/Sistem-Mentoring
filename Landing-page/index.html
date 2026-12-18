@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/maccalos-logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Maccalos — Platform website mentoring siap pakai. Berlangganan satu workspace untuk mengelola murid, materi belajar, tugas, jadwal sesi 1-on-1, chat, dan laporan progres dengan 0% potongan komisi."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>Maccalos — Platform Mentoring Terarah</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('maccalos_console_theme_v2');
+          if (t !== 'light') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#FAF8F5] text-stone-900 antialiased selection:bg-[#b38867]/25 selection:text-stone-900">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

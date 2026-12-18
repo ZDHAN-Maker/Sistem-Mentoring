@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   FileText, 
   Search, 
@@ -39,7 +40,7 @@ const ProgressReportAdmin = () => {
     const term = searchTerm.toLowerCase();
     const mentorName = r.mentor?.name?.toLowerCase() || r.pairing?.mentor?.name?.toLowerCase() || "";
     const menteeName = r.pairing?.mentee?.name?.toLowerCase() || "";
-    const notes = r.notes?.toLowerCase() || "";
+    const notes = (r.note || r.notes || r.feedback || "").toLowerCase();
     return mentorName.includes(term) || menteeName.includes(term) || notes.includes(term);
   });
 
@@ -59,7 +60,7 @@ const ProgressReportAdmin = () => {
       sheetName: "Laporan Perkembangan",
       headers,
       rows,
-      title: "Laporan Perkembangan Mentoring Aeterna Platform (Admin)",
+      title: "Laporan Perkembangan Mentoring Maccalos (Admin)",
     });
   };
 
@@ -75,7 +76,7 @@ const ProgressReportAdmin = () => {
     ]);
 
     exportToPDF({
-      title: "AETERNA MENTORING - LAPORAN PERKEMBANGAN MENTEE",
+      title: "MACCALOS - LAPORAN PERKEMBANGAN MENTEE",
       subTitle: "Rekapitulasi Evaluasi & Perkembangan Seluruh Program Bimbingan (Admin)",
       fileName: `laporan-perkembangan-admin-${new Date().toISOString().slice(0, 10)}`,
       headers,
@@ -134,7 +135,7 @@ const ProgressReportAdmin = () => {
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 flex items-center justify-center text-gray-500">
-            <RefreshCw className="animate-spin text-[#b38867] mr-3" size={20} />
+            <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={20} />
             <span>Memuat laporan perkembangan...</span>
           </div>
         ) : (
@@ -168,12 +169,12 @@ const ProgressReportAdmin = () => {
                         <td className="py-4 px-6 font-medium text-gray-800">{mentorName}</td>
                         <td className="py-4 px-6 font-medium text-gray-800">{menteeName}</td>
                         <td className="py-4 px-6 text-xs text-gray-600 max-w-sm truncate">
-                          {r.notes || r.feedback || "Tidak ada catatan terlampir."}
+                          {r.note || r.notes || r.feedback || "Tidak ada catatan terlampir."}
                         </td>
                         <td className="py-4 px-6 text-center">
                           <button
                             onClick={() => setSelectedReport(r)}
-                            className="px-3 py-1.5 text-xs font-medium text-[#b38867] bg-[#b38867]/10 hover:bg-[#b38867]/20 rounded-lg transition"
+                            className="px-3 py-1.5 text-xs font-medium text-[#9a6f00] bg-[#F4B840]/15 hover:bg-[#F4B840]/15 rounded-lg transition"
                           >
                             Detail
                           </button>
@@ -197,8 +198,8 @@ const ProgressReportAdmin = () => {
 
       {/* Modal Detail Laporan */}
       {selectedReport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setSelectedReport(null)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-6 border-b border-gray-100 flex items-center justify-between">
               <h2 className="text-lg font-bold text-gray-800">Detail Laporan Perkembangan</h2>
               <button
@@ -209,7 +210,7 @@ const ProgressReportAdmin = () => {
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-sm">
+            <div className="p-6 space-y-4 text-sm overflow-y-auto flex-1 maccalos-scroll-light">
               <div className="grid grid-cols-2 gap-4 pb-4 border-b border-gray-100">
                 <div>
                   <p className="text-xs text-gray-400 uppercase font-medium">Mentor Pembuat</p>
@@ -246,7 +247,7 @@ const ProgressReportAdmin = () => {
               <div>
                 <p className="text-xs text-gray-400 uppercase font-medium">Catatan / Evaluasi Perkembangan</p>
                 <div className="mt-1 p-3.5 bg-gray-50 rounded-xl text-gray-700 leading-relaxed whitespace-pre-wrap border border-gray-100">
-                  {selectedReport.notes || "Tidak ada catatan evaluasi."}
+                  {selectedReport.note || selectedReport.notes || "Tidak ada catatan evaluasi."}
                 </div>
               </div>
 
@@ -269,7 +270,7 @@ const ProgressReportAdmin = () => {
               </div>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

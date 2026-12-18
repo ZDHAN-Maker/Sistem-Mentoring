@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import api from "../../../axiosInstance";
+import api, { getStorageUrl } from "../../../axiosInstance";
 import { 
   BookOpen, 
   Video, 
@@ -80,6 +80,7 @@ export default function LearningActivities() {
       });
     } catch (err) {
       console.error("Gagal memperbarui status materi:", err);
+      setError("Gagal memperbarui status progres materi. Silakan coba lagi.");
     } finally {
       setUpdatingId(null);
     }
@@ -139,14 +140,14 @@ export default function LearningActivities() {
               {completedCount} dari {materials.length} Materi Diselesaikan
             </h3>
           </div>
-          <span className="text-2xl font-black text-[#b38867]">
+          <span className="text-2xl font-black text-[#9a6f00]">
             {progressPct}%
           </span>
         </div>
 
         <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
           <div
-            className="bg-gradient-to-r from-[#b38867] to-[#7B5E4A] h-full rounded-full transition-all duration-500"
+            className="bg-gradient-to-r from-[#14171F] to-[#262B3A] h-full rounded-full transition-all duration-500"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -161,7 +162,7 @@ export default function LearningActivities() {
               onClick={() => setSelectedType(type)}
               className={`px-4 py-2 rounded-xl text-xs font-semibold capitalize whitespace-nowrap transition-all ${
                 selectedType === type
-                  ? "bg-[#b38867] text-white shadow-xs"
+                  ? "bg-[#14171F] text-[#F4B840] shadow-xs"
                   : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
               }`}
             >
@@ -177,7 +178,7 @@ export default function LearningActivities() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari materi pembelajaran..."
-            className="w-full pl-10 pr-4 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#b38867] focus:outline-none"
+            className="w-full pl-10 pr-4 py-2 text-xs bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
           />
         </div>
       </div>
@@ -198,7 +199,7 @@ export default function LearningActivities() {
         </div>
       ) : filteredMaterials.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-gray-300 p-8">
-          <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 text-[#b38867]">
+          <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 text-[#9a6f00]">
             <BookOpen className="w-8 h-8 opacity-60" />
           </div>
           <h3 className="text-base font-semibold text-gray-800">Belum ada materi pembelajaran</h3>
@@ -268,27 +269,30 @@ export default function LearningActivities() {
                     )}
                   </button>
 
-                  {m.external_url ? (
-                    <a
-                      href={m.external_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#b38867] hover:bg-[#a27355] text-white transition"
-                    >
-                      Buka Tautan
-                      <ExternalLink size={12} />
-                    </a>
-                  ) : m.file_path ? (
-                    <a
-                      href={`http://localhost:8000/storage/${m.file_path}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#b38867] hover:bg-[#a27355] text-white transition"
-                    >
-                      <Download size={12} />
-                      Unduh Berkas
-                    </a>
-                  ) : null}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {m.external_url && (
+                      <a
+                        href={m.external_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#14171F] hover:bg-black text-[#F4B840] transition"
+                      >
+                        Buka Tautan
+                        <ExternalLink size={12} />
+                      </a>
+                    )}
+                    {m.file_path && (
+                      <a
+                        href={getStorageUrl(m.file_path)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-800 hover:bg-black text-white transition"
+                      >
+                        <Download size={12} />
+                        Unduh Berkas
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
             );

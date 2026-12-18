@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   Package, 
   Plus, 
@@ -184,7 +185,7 @@ const SubscriptionPlansAdmin = () => {
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Manajemen Paket Langganan</h1>
           <p className="text-gray-500 text-sm mt-1">
-            Atur paket, harga, fitur, dan penawaran yang tampil di halaman publik /Langganan.
+            Atur paket, harga, fitur, dan penawaran yang tampil di Landing Page Maccalos.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -197,7 +198,7 @@ const SubscriptionPlansAdmin = () => {
           </button>
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-sm font-semibold rounded-xl shadow-sm transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-sm font-semibold rounded-xl shadow-sm transition"
           >
             <Plus size={18} />
             Tambah Paket
@@ -227,7 +228,7 @@ const SubscriptionPlansAdmin = () => {
       {/* Grid Paket */}
       {loading ? (
         <div className="p-12 flex items-center justify-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-          <RefreshCw className="animate-spin text-[#b38867] mr-3" size={20} />
+          <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={20} />
           <span>Memuat paket langganan...</span>
         </div>
       ) : plans.length > 0 ? (
@@ -236,11 +237,11 @@ const SubscriptionPlansAdmin = () => {
             <div
               key={p.id}
               className={`bg-white rounded-2xl border ${
-                p.is_popular ? "border-[#b38867] shadow-lg ring-1 ring-[#b38867]/20" : "border-gray-200 shadow-sm"
+                p.is_popular ? "border-[#14171F] shadow-lg ring-1 ring-[#F4B840]/20" : "border-gray-200 shadow-sm"
               } p-6 flex flex-col justify-between relative transition hover:shadow-md`}
             >
               {p.is_popular && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#b38867] text-white text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#14171F] text-[#F4B840] text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
                   <Sparkles size={12} /> Paling Populer
                 </div>
               )}
@@ -264,7 +265,7 @@ const SubscriptionPlansAdmin = () => {
                 </div>
 
                 <h3 className="text-xl font-bold text-gray-800">{p.title}</h3>
-                <p className="text-2xl font-extrabold text-[#b38867] mt-2">{p.price}</p>
+                <p className="text-2xl font-extrabold text-[#9a6f00] mt-2">{p.price}</p>
 
                 {/* Features */}
                 <div className="mt-5 space-y-2.5 pt-4 border-t border-gray-100">
@@ -296,7 +297,7 @@ const SubscriptionPlansAdmin = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => openEditModal(p)}
-                    className="p-2 text-gray-600 hover:text-[#b38867] hover:bg-[#b38867]/10 rounded-xl transition"
+                    className="p-2 text-gray-600 hover:text-[#9a6f00] hover:bg-[#F4B840]/15 rounded-xl transition"
                     title="Ubah Paket"
                   >
                     <Edit size={16} />
@@ -319,7 +320,7 @@ const SubscriptionPlansAdmin = () => {
           <p className="text-sm">Belum ada paket langganan yang dibuat.</p>
           <button
             onClick={openCreateModal}
-            className="mt-3 text-xs font-semibold text-[#b38867] hover:underline"
+            className="mt-3 text-xs font-semibold text-[#9a6f00] hover:underline"
           >
             + Buat Paket Langganan Pertama
           </button>
@@ -328,9 +329,9 @@ const SubscriptionPlansAdmin = () => {
 
       {/* Modal Tambah/Edit Paket */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+        <ModalPortal onClose={() => setShowModal(false)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between shrink-0">
               <h2 className="text-lg font-bold text-gray-800">
                 {editingPlan ? "Ubah Paket Langganan" : "Tambah Paket Langganan Baru"}
               </h2>
@@ -339,7 +340,7 @@ const SubscriptionPlansAdmin = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+            <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2">
                   <label className="block text-xs font-semibold text-gray-600 mb-1">
@@ -351,7 +352,7 @@ const SubscriptionPlansAdmin = () => {
                     placeholder="Misal: Paket Pro Mentoring"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                    className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                   />
                 </div>
                 <div>
@@ -359,7 +360,7 @@ const SubscriptionPlansAdmin = () => {
                   <select
                     value={formData.icon}
                     onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
-                    className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                    className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                   >
                     <option value="package">📦 Standar</option>
                     <option value="crown">👑 Premium</option>
@@ -382,7 +383,7 @@ const SubscriptionPlansAdmin = () => {
                     placeholder="Rp 99.000 / bulan"
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                    className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                   />
                 </div>
                 <div>
@@ -393,7 +394,7 @@ const SubscriptionPlansAdmin = () => {
                     placeholder="99000"
                     value={formData.numeric_price}
                     onChange={(e) => setFormData({ ...formData, numeric_price: parseInt(e.target.value) || 0 })}
-                    className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                    className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                   />
                 </div>
               </div>
@@ -406,7 +407,7 @@ const SubscriptionPlansAdmin = () => {
                     placeholder="Beli Sekarang"
                     value={formData.button_text}
                     onChange={(e) => setFormData({ ...formData, button_text: e.target.value })}
-                    className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                    className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                   />
                 </div>
                 <div className="flex flex-col justify-end">
@@ -415,7 +416,7 @@ const SubscriptionPlansAdmin = () => {
                       type="checkbox"
                       checked={formData.is_popular}
                       onChange={(e) => setFormData({ ...formData, is_popular: e.target.checked })}
-                      className="rounded text-[#b38867] focus:ring-[#b38867] h-4 w-4"
+                      className="rounded text-[#9a6f00] focus:ring-[#F4B840]/40 h-4 w-4"
                     />
                     Tandai Paling Populer
                   </label>
@@ -429,7 +430,7 @@ const SubscriptionPlansAdmin = () => {
                   <button
                     type="button"
                     onClick={handleAddFeatureField}
-                    className="text-xs font-semibold text-[#b38867] hover:underline"
+                    className="text-xs font-semibold text-[#9a6f00] hover:underline"
                   >
                     + Tambah Fitur
                   </button>
@@ -443,14 +444,14 @@ const SubscriptionPlansAdmin = () => {
                         title="Tersedia di paket ini?"
                         checked={f.available}
                         onChange={(e) => handleFeatureChange(idx, "available", e.target.checked)}
-                        className="rounded text-[#b38867] focus:ring-[#b38867] h-4 w-4"
+                        className="rounded text-[#9a6f00] focus:ring-[#F4B840]/40 h-4 w-4"
                       />
                       <input
                         type="text"
                         placeholder="Contoh: Sertifikat Resmi"
                         value={f.text}
                         onChange={(e) => handleFeatureChange(idx, "text", e.target.value)}
-                        className="flex-1 p-2 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-[#b38867] outline-none"
+                        className="flex-1 p-2 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                       />
                       {formData.features.length > 1 && (
                         <button
@@ -478,14 +479,14 @@ const SubscriptionPlansAdmin = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 text-xs font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl transition disabled:opacity-50"
+                  className="px-5 py-2.5 text-xs font-semibold text-[#F4B840] bg-[#14171F] hover:bg-black rounded-xl transition disabled:opacity-50"
                 >
                   {submitting ? "Menyimpan..." : "Simpan Paket"}
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

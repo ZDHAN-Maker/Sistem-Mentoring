@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   Calendar as CalendarIcon, 
   Clock, 
@@ -98,6 +99,16 @@ export default function MentoringSchedule() {
     return `${y}-${m}-${d}`;
   };
 
+  // Format YYYY-MM-DDTHH:mm lokal untuk <input type="datetime-local">
+  const formatLocalDateTime = (date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    const hh = String(date.getHours()).padStart(2, "0");
+    const mm = String(date.getMinutes()).padStart(2, "0");
+    return `${y}-${m}-${d}T${hh}:${mm}`;
+  };
+
   // Buka Modal Buat Jadwal
   const openCreateModal = (targetDate = null) => {
     let startStr, endStr;
@@ -108,18 +119,20 @@ export default function MentoringSchedule() {
     } else {
       const now = new Date();
       now.setHours(now.getHours() + 1, 0, 0, 0);
-      startStr = now.toISOString().slice(0, 16);
+      startStr = formatLocalDateTime(now);
       const end = new Date(now);
       end.setHours(end.getHours() + 1);
-      endStr = end.toISOString().slice(0, 16);
+      endStr = formatLocalDateTime(end);
     }
+
+    const savedDefaultMeet = localStorage.getItem("mentor_default_meet") || "https://meet.google.com/new";
 
     setFormData({
       pairing_id: mentees.length > 0 ? mentees[0].pairing_id : "",
       title: "",
       description: "",
       location: "Online Video Call",
-      meeting_link: "https://meet.google.com/new",
+      meeting_link: savedDefaultMeet,
       start_time: startStr,
       end_time: endStr,
     });
@@ -382,7 +395,7 @@ export default function MentoringSchedule() {
             className="p-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition shadow-sm"
             title="Refresh Data"
           >
-            <RefreshCw size={18} className={loading ? "animate-spin text-[#b38867]" : ""} />
+            <RefreshCw size={18} className={loading ? "animate-spin text-[#9a6f00]" : ""} />
           </button>
 
           {/* Toggle View: Kalender Besar vs List View */}
@@ -395,7 +408,7 @@ export default function MentoringSchedule() {
                   : "text-gray-500 hover:text-gray-800"
               }`}
             >
-              <CalendarDays size={14} className="text-[#b38867]" />
+              <CalendarDays size={14} className="text-[#9a6f00]" />
               <span>Kalender Besar</span>
             </button>
             <button
@@ -413,7 +426,7 @@ export default function MentoringSchedule() {
 
           <button
             onClick={() => openCreateModal()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-sm font-semibold rounded-xl shadow-sm transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-sm font-semibold rounded-xl shadow-sm transition"
           >
             <Plus size={18} />
             <span>Buat Jadwal Baru</span>
@@ -448,7 +461,7 @@ export default function MentoringSchedule() {
           {/* Calendar Toolbar Header */}
           <div className="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gradient-to-r from-gray-50/60 to-white">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-[#b38867]/15 text-[#b38867] rounded-xl border border-[#b38867]/30">
+              <div className="p-2.5 bg-[#F4B840]/15 text-[#9a6f00] rounded-xl border border-[#F4B840]/40">
                 <CalendarIcon size={22} />
               </div>
               <div>
@@ -527,12 +540,12 @@ export default function MentoringSchedule() {
                     <span
                       className={`text-xs md:text-sm font-bold w-6 h-6 flex items-center justify-center rounded-full transition ${
                         cell.isToday
-                          ? "bg-[#b38867] text-white shadow-sm"
+                          ? "maccalos-accent-pill shadow-sm"
                           : !cell.isCurrentMonth
                           ? "text-gray-300"
                           : isSunday
                           ? "text-rose-600"
-                          : "text-gray-700 group-hover:text-[#b38867]"
+                          : "text-gray-700 group-hover:text-stone-900"
                       }`}
                     >
                       {cell.dayNumber}
@@ -559,11 +572,11 @@ export default function MentoringSchedule() {
                               className={`text-[11px] p-1.5 rounded-lg border leading-tight truncate transition ${
                                 isComp
                                   ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                                  : "bg-white text-gray-800 border-amber-200 shadow-2xs group-hover:border-[#b38867]"
+                                  : "bg-white text-gray-800 border-amber-200 shadow-2xs group-hover:border-[#F4B840]"
                               }`}
                             >
                               <div className="flex items-center gap-1">
-                                <Clock size={10} className={isComp ? "text-emerald-600" : "text-[#b38867]"} />
+                                <Clock size={10} className={isComp ? "text-emerald-600" : "text-[#9a6f00]"} />
                                 <span className="font-bold">
                                   {sch.start_time
                                     ? new Date(sch.start_time).toLocaleTimeString("id-ID", {
@@ -586,7 +599,7 @@ export default function MentoringSchedule() {
                       </>
                     ) : (
                       <div className="h-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <span className="text-[11px] text-[#b38867] font-semibold flex items-center gap-1">
+                        <span className="text-[11px] text-[#9a6f00] font-semibold flex items-center gap-1">
                           <Plus size={12} /> Tambah Jadwal
                         </span>
                       </div>
@@ -610,7 +623,7 @@ export default function MentoringSchedule() {
           <div className="p-4 bg-gray-50 flex flex-wrap items-center justify-between gap-4 text-xs text-gray-600">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[#b38867]"></span>
+                <span className="w-3 h-3 rounded-full bg-[#F4B840]"></span>
                 <span className="font-medium">Hari Ini</span>
               </div>
               <div className="flex items-center gap-2">
@@ -670,7 +683,7 @@ export default function MentoringSchedule() {
 
           {loading ? (
             <div className="p-12 text-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-              <RefreshCw className="animate-spin text-[#b38867] mr-3" size={20} />
+              <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={20} />
               <span>Memuat agenda bimbingan...</span>
             </div>
           ) : filteredSchedules.length > 0 ? (
@@ -709,7 +722,7 @@ export default function MentoringSchedule() {
 
                         {mentee?.name && (
                           <span className="text-xs font-semibold text-gray-700 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-200 flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-[#b38867]"></span>
+                            <span className="w-2 h-2 rounded-full bg-[#F4B840]"></span>
                             Mentee: {mentee.name}
                           </span>
                         )}
@@ -722,7 +735,7 @@ export default function MentoringSchedule() {
 
                       <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-600">
                         <div className="flex items-center gap-1.5 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-100">
-                          <Clock size={13} className="text-[#b38867]" />
+                          <Clock size={13} className="text-[#9a6f00]" />
                           <span>
                             {sch.start_time
                               ? new Date(sch.start_time).toLocaleString("id-ID", {
@@ -812,7 +825,7 @@ export default function MentoringSchedule() {
                         {(sch.status === "planned" || sch.status === "ongoing" || sch.status === "scheduled") && (
                           <button
                             onClick={() => openCompleteModal(sch)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-[#b38867] hover:bg-[#a27355] text-white rounded-xl transition shadow-sm"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold bg-[#14171F] hover:bg-black text-[#F4B840] rounded-xl transition shadow-sm"
                           >
                             <CheckSquare size={13} />
                             <span>Selesaikan Sesi</span>
@@ -847,7 +860,7 @@ export default function MentoringSchedule() {
               <p className="text-sm font-semibold text-gray-600">Tidak ada jadwal bimbingan.</p>
               <button
                 onClick={() => openCreateModal()}
-                className="mt-3 text-xs font-semibold text-[#b38867] hover:underline"
+                className="mt-3 text-xs font-semibold text-[#9a6f00] hover:underline"
               >
                 + Buat Jadwal Pertemuan Baru
               </button>
@@ -860,12 +873,12 @@ export default function MentoringSchedule() {
       {/* POP-UP 1: DETAIL SESI PADA TANGGAL YANG DIKLIK (INTERACTIVE)    */}
       {/* ============================================================== */}
       {selectedDayData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setSelectedDayData(null)}>
+          <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Modal Header */}
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white shrink-0">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-[#b38867] text-white rounded-xl shadow-sm">
+                <div className="p-2.5 bg-[#14171F] text-[#F4B840] rounded-xl shadow-sm">
                   <CalendarIcon size={20} />
                 </div>
                 <div>
@@ -887,14 +900,14 @@ export default function MentoringSchedule() {
             </div>
 
             {/* List Jadwal di Tanggal Ini */}
-            <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto">
+            <div className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
                   Daftar Sesi pada Tanggal Ini:
                 </span>
                 <button
                   onClick={() => openCreateModal(selectedDayData.date)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs font-bold rounded-xl shadow-sm transition"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs font-bold rounded-xl shadow-sm transition"
                 >
                   <Plus size={14} />
                   <span>+ Tambah Jadwal Baru</span>
@@ -934,7 +947,7 @@ export default function MentoringSchedule() {
 
                     <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-gray-600">
                       <div className="flex items-center gap-1 font-semibold text-gray-700 bg-white px-2 py-1 rounded-md border border-gray-200">
-                        <Clock size={12} className="text-[#b38867]" />
+                        <Clock size={12} className="text-[#9a6f00]" />
                         <span>
                           {sch.start_time
                             ? new Date(sch.start_time).toLocaleTimeString("id-ID", {
@@ -991,7 +1004,7 @@ export default function MentoringSchedule() {
                         {!isCompleted && (
                           <button
                             onClick={() => openCompleteModal(sch)}
-                            className="px-2.5 py-1 text-xs font-bold bg-[#b38867] hover:bg-[#a27355] text-white rounded-lg transition"
+                            className="px-2.5 py-1 text-xs font-bold bg-[#14171F] hover:bg-black text-[#F4B840] rounded-lg transition"
                           >
                             Selesaikan Sesi
                           </button>
@@ -1011,7 +1024,7 @@ export default function MentoringSchedule() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end">
+            <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end shrink-0">
               <button
                 onClick={() => setSelectedDayData(null)}
                 className="px-4 py-2 text-xs font-semibold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-xl transition"
@@ -1020,16 +1033,16 @@ export default function MentoringSchedule() {
               </button>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ============================================================== */}
       {/* POP-UP 2: MODAL BUAT JADWAL BARU (PREFILL TANGGAL OTOMATIS)     */}
       {/* ============================================================== */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
+        <ModalPortal onClose={() => setShowModal(false)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 bg-amber-50 text-amber-800 rounded-xl">
                   <Plus size={18} />
@@ -1044,7 +1057,7 @@ export default function MentoringSchedule() {
               </button>
             </div>
 
-            <form onSubmit={handleCreateSchedule} className="p-6 space-y-4">
+            <form onSubmit={handleCreateSchedule} className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
                   Pilih Mentee Bimbingan <span className="text-red-500">*</span>
@@ -1053,7 +1066,7 @@ export default function MentoringSchedule() {
                   required
                   value={formData.pairing_id}
                   onChange={(e) => setFormData({ ...formData, pairing_id: e.target.value })}
-                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                 >
                   <option value="">-- Pilih Mentee --</option>
                   {mentees.map((m) => (
@@ -1077,7 +1090,7 @@ export default function MentoringSchedule() {
                   placeholder="Misal: Review Progres UI Figma & Sesi QnA"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                 />
               </div>
 
@@ -1091,7 +1104,7 @@ export default function MentoringSchedule() {
                     required
                     value={formData.start_time}
                     onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
-                    className="w-full p-2 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                    className="w-full p-2 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                   />
                 </div>
                 <div>
@@ -1103,7 +1116,7 @@ export default function MentoringSchedule() {
                     required
                     value={formData.end_time}
                     onChange={(e) => setFormData({ ...formData, end_time: e.target.value })}
-                    className="w-full p-2 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                    className="w-full p-2 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                   />
                 </div>
               </div>
@@ -1117,7 +1130,7 @@ export default function MentoringSchedule() {
                   placeholder="https://meet.google.com/xxx-xxxx-xxx"
                   value={formData.meeting_link}
                   onChange={(e) => setFormData({ ...formData, meeting_link: e.target.value })}
-                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none"
+                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
                 />
               </div>
 
@@ -1130,7 +1143,7 @@ export default function MentoringSchedule() {
                   placeholder="Persiapan sebelum sesi: siapkan pertanyaan dan link repo/figma..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none resize-none leading-relaxed"
+                  className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none resize-none leading-relaxed"
                 />
               </div>
 
@@ -1145,23 +1158,23 @@ export default function MentoringSchedule() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 text-xs font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl transition disabled:opacity-50 shadow-sm"
+                  className="px-5 py-2.5 text-xs font-semibold text-[#F4B840] bg-[#14171F] hover:bg-black rounded-xl transition disabled:opacity-50 shadow-sm"
                 >
                   {submitting ? "Menyimpan..." : "Simpan Jadwal"}
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ============================================================== */}
       {/* POP-UP 3: SELESAIKAN SESI & CATAT NOTULENSI                     */}
       {/* ============================================================== */}
       {showCompleteModal && completingSchedule && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+        <ModalPortal onClose={() => setShowCompleteModal(false)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <div className="p-2 bg-emerald-50 text-emerald-700 rounded-xl">
                   <CheckSquare size={18} />
@@ -1176,7 +1189,7 @@ export default function MentoringSchedule() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveCompletion} className="p-6 space-y-4">
+            <form onSubmit={handleSaveCompletion} className="p-5 space-y-4 overflow-y-auto flex-1 maccalos-scroll-light">
               <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl text-xs space-y-1">
                 <p className="font-bold text-gray-800">{completingSchedule.title}</p>
                 <p className="text-gray-500">
@@ -1202,7 +1215,7 @@ export default function MentoringSchedule() {
                       value="attended"
                       checked={completeForm.attendance_status === "attended"}
                       onChange={() => setCompleteForm({ ...completeForm, attendance_status: "attended" })}
-                      className="text-[#b38867]"
+                      className="text-[#9a6f00]"
                     />
                     <UserCheck size={16} className="text-emerald-600" />
                     <span>Mentee Hadir</span>
@@ -1221,7 +1234,7 @@ export default function MentoringSchedule() {
                       value="absent"
                       checked={completeForm.attendance_status === "absent"}
                       onChange={() => setCompleteForm({ ...completeForm, attendance_status: "absent" })}
-                      className="text-[#b38867]"
+                      className="text-[#9a6f00]"
                     />
                     <UserX size={16} className="text-rose-600" />
                     <span>Mentee Tidak Hadir / Izin</span>
@@ -1239,7 +1252,7 @@ export default function MentoringSchedule() {
                   placeholder="Tuliskan pokok bahasan hari ini, kemajuan mentee, materi yang telah dipelajari, serta PR / penugasan untuk sesi berikutnya..."
                   value={completeForm.session_notes}
                   onChange={(e) => setCompleteForm({ ...completeForm, session_notes: e.target.value })}
-                  className="w-full p-3 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#b38867] outline-none leading-relaxed resize-none"
+                  className="w-full p-3 text-xs border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none leading-relaxed resize-none"
                 />
                 <p className="text-[11px] text-gray-400 mt-1">
                   Catatan ini akan tersimpan di riwayat bimbingan mentee untuk bahan evaluasi bersama.
@@ -1265,7 +1278,7 @@ export default function MentoringSchedule() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

@@ -13,15 +13,18 @@ import {
 const TutoringScheduleAdmin = () => {
   const [schedules, setSchedules] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
 
   const fetchSchedules = async () => {
     setLoading(true);
+    setError("");
     try {
       const res = await api.get("/schedules");
       setSchedules(res.data.data || res.data || []);
     } catch (err) {
       console.error("Gagal mengambil jadwal:", err);
+      setError("Gagal memuat jadwal bimbingan.");
     } finally {
       setLoading(false);
     }
@@ -34,8 +37,9 @@ const TutoringScheduleAdmin = () => {
   const filteredSchedules = schedules.filter((s) => {
     const term = searchTerm.toLowerCase();
     const title = s.title?.toLowerCase() || "";
-    const mentorName = s.mentor?.name?.toLowerCase() || "";
-    return title.includes(term) || mentorName.includes(term);
+    const mentorName = (s.pairing?.mentor?.name || s.mentor?.name || "").toLowerCase();
+    const menteeName = (s.pairing?.mentee?.name || "").toLowerCase();
+    return title.includes(term) || mentorName.includes(term) || menteeName.includes(term);
   });
 
   return (
@@ -74,10 +78,16 @@ const TutoringScheduleAdmin = () => {
         )}
       </div>
 
+      {error && (
+        <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
+          {error}
+        </div>
+      )}
+
       {/* Grid Kartu Jadwal */}
       {loading ? (
         <div className="p-12 flex items-center justify-center text-gray-500 bg-white rounded-2xl border border-gray-200">
-          <RefreshCw className="animate-spin text-[#b38867] mr-3" size={20} />
+          <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={20} />
           <span>Memuat jadwal bimbingan...</span>
         </div>
       ) : filteredSchedules.length > 0 ? (
@@ -102,10 +112,10 @@ const TutoringScheduleAdmin = () => {
 
                 <div className="mt-4 space-y-2 text-xs text-gray-600">
                   <div className="flex items-center gap-2">
-                    <CalendarIcon size={15} className="text-[#b38867]" />
+                    <CalendarIcon size={15} className="text-[#9a6f00]" />
                     <span>
-                      {sch.schedule_date
-                        ? new Date(sch.schedule_date).toLocaleDateString("id-ID", {
+                      {sch.start_time || sch.schedule_date
+                        ? new Date(sch.start_time || sch.schedule_date).toLocaleDateString("id-ID", {
                             weekday: "short",
                             day: "numeric",
                             month: "short",
@@ -117,8 +127,15 @@ const TutoringScheduleAdmin = () => {
 
                   {sch.start_time && (
                     <div className="flex items-center gap-2">
-                      <Clock size={15} className="text-[#b38867]" />
-                      <span>{sch.start_time} - {sch.end_time || "Selesai"}</span>
+                      <Clock size={15} className="text-[#9a6f00]" />
+                      <span>
+                        {new Date(sch.start_time).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
+                        {" - "}
+                        {sch.end_time
+                          ? new Date(sch.end_time).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+                          : "Selesai"}{" "}
+                        WIB
+                      </span>
                     </div>
                   )}
 
@@ -133,8 +150,11 @@ const TutoringScheduleAdmin = () => {
                 </div>
               </div>
 
-              <div className="pt-3 mt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-400">
-                <span>Mentor: {sch.mentor?.name || "Mentor"}</span>
+              <div className="pt-3 mt-4 border-t border-gray-100 flex items-center justify-between gap-2 text-xs text-gray-500">
+                <span className="truncate">Mentor: <strong className="text-gray-700">{sch.pairing?.mentor?.name || sch.mentor?.name || "Mentor"}</strong></span>
+                {sch.pairing?.mentee?.name && (
+                  <span className="truncate">Mentee: <strong className="text-gray-700">{sch.pairing.mentee.name}</strong></span>
+                )}
               </div>
             </div>
           ))}

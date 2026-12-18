@@ -1,82 +1,75 @@
 // src/App.jsx
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/useAuth';
-import Program from './pages/Program';
-import Login from './Auth/Login';
-import Register from './Auth/Register';
-import DashboardAdmin from './pages/Role/Admin/DashboardAdmin';
-import DashboardMentor from './pages/Role/Mentor/DashboardMentor';
-import DashboardMentee from './pages/Role/Mentee/DashboardMentee';
+import { ThemeProvider } from './context/ThemeContext';
 import ProtectedRoute from './components/PrivateRoute';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import Langganan from './pages/Langganan';
-import ELearning from './pages/E-Learning';
-import VerifyCertificate from './pages/VerifyCertificate';
+import QuotaUpgradeModal from './components/QuotaUpgradeModal';
+
+const Login = lazy(() => import('./Auth/Login'));
+const Register = lazy(() => import('./Auth/Register'));
+const VerifyCertificate = lazy(() => import('./pages/VerifyCertificate'));
+const DashboardAdmin = lazy(() => import('./pages/Role/Admin/DashboardAdmin'));
+const DashboardMentor = lazy(() => import('./pages/Role/Mentor/DashboardMentor'));
+const DashboardMentee = lazy(() => import('./pages/Role/Mentee/DashboardMentee'));
+
+const RouteLoader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-[#F5F4F0] dark:bg-[#0B0C0E] text-stone-500 dark:text-zinc-400 font-mono text-xs tracking-wider uppercase">
+    Memuat Maccalos Console...
+  </div>
+);
 
 const AppContent = () => {
   const { isAuthenticated, role, loading } = useAuth();
-  const location = useLocation();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-500 font-medium">
-        Memuat aplikasi...
-      </div>
-    );
+    return <RouteLoader />;
   }
 
-  // Halaman publik (tidak perlu login)
-  const currentPath = location.pathname.toLowerCase();
-  const isPublicPage = (
-    ['/login', '/register', '/program', '/langganan', '/e-learning', '/elearning'].includes(currentPath) ||
-    currentPath.startsWith('/verify-certificate')
-  ) && !isAuthenticated;
-
   return (
-    <>
-      {isPublicPage && <Header />}
+    <Suspense fallback={<RouteLoader />}>
       <Routes>
-        {/* Halaman Publik */}
-        <Route path='/program' element={<Program />} />
-        
-        <Route path='/langganan' element={<Langganan />} />
-        <Route path='/Langganan' element={<Navigate to='/langganan' replace />} />
-        
-        <Route path='/e-learning' element={<ELearning />} />
-        <Route path='/E-Learning' element={<Navigate to='/e-learning' replace />} />
-        <Route path='/elearning' element={<Navigate to='/e-learning' replace />} />
+        {/* Verifikasi Sertifikat Publik */}
+        <Route path="/verify-certificate" element={<VerifyCertificate />} />
+        <Route path="/verify-certificate/:code" element={<VerifyCertificate />} />
 
-        <Route path='/verify-certificate' element={<VerifyCertificate />} />
-        <Route path='/verify-certificate/:code' element={<VerifyCertificate />} />
-
-        {/* Jika user sudah login, arahkan ke dashboard sesuai role */}
+        {/* Root Portal: langsung ke dashboard jika sudah login, atau ke /login */}
         <Route
-          path='/'
+          path="/"
           element={
             isAuthenticated ? (
-              <Navigate to={`/${role}-dashboard`} />
+              <Navigate to={`/${role}-dashboard`} replace />
             ) : (
-              <Navigate to='/login' />
+              <Navigate to="/login" replace />
             )
           }
         />
 
         {/* Auth Routes */}
-        <Route path='/login' element={<Login />} />
-        <Route path='/register' element={<Register />} />
+        <Route
+          path="/login"
+          element={
+            isAuthenticated ? <Navigate to={`/${role}-dashboard`} replace /> : <Login />
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            isAuthenticated ? <Navigate to={`/${role}-dashboard`} replace /> : <Register />
+          }
+        />
 
         {/* Admin Dashboard */}
         <Route
-          path='/admin-dashboard/*'
+          path="/admin-dashboard/*"
           element={
-            <ProtectedRoute allowedRole='admin'>
+            <ProtectedRoute allowedRole="admin">
               <DashboardAdmin />
             </ProtectedRoute>
           }
         />
 
-        {/* Mentor Dashboard - SEMUA route mentor di-handle di sini */}
+        {/* Mentor Dashboard */}
         <Route
           path="/mentor-dashboard/*"
           element={
@@ -86,7 +79,7 @@ const AppContent = () => {
           }
         />
 
-        {/* Mentee Dashboard - SEMUA route mentee di-handle di sini */}
+        {/* Mentee Dashboard */}
         <Route
           path="/mentee-dashboard/*"
           element={
@@ -97,17 +90,28 @@ const AppContent = () => {
         />
 
         {/* Fallback 404 Route */}
-        <Route path="*" element={<Navigate to="/program" replace />} />
+        <Route
+          path="*"
+          element={
+            isAuthenticated ? (
+              <Navigate to={`/${role}-dashboard`} replace />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
       </Routes>
-      {isPublicPage && <Footer />}
-    </>
+    </Suspense>
   );
 };
 
 const App = () => (
-  <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-    <AppContent />
-  </Router>
+  <ThemeProvider>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <QuotaUpgradeModal />
+      <AppContent />
+    </Router>
+  </ThemeProvider>
 );
 
 export default App;

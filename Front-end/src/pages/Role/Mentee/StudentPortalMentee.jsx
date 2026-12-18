@@ -50,7 +50,7 @@ export default function StudentPortalMentee() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-16 text-gray-500">
-        <RefreshCw className="animate-spin text-[#b38867] mr-3" size={24} />
+        <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={24} />
         <span className="font-medium">Memuat Portal Siswa...</span>
       </div>
     );
@@ -85,7 +85,7 @@ export default function StudentPortalMentee() {
       {/* Profile Overview Card */}
       <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-[#b38867] to-[#7B5E4A] text-white flex items-center justify-center font-bold text-3xl shadow">
+          <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-[#14171F] to-[#262B3A] text-white flex items-center justify-center font-bold text-3xl shadow">
             {user?.name?.charAt(0) || "M"}
           </div>
 
@@ -101,7 +101,7 @@ export default function StudentPortalMentee() {
             </div>
 
             <p className="text-xs text-gray-600 max-w-xl">
-              Terdaftar sebagai peserta bimbingan intensif platform Sistem Mentoring Aeterna.
+              Terdaftar sebagai peserta bimbingan intensif platform Maccalos.
             </p>
           </div>
         </div>
@@ -121,8 +121,8 @@ export default function StudentPortalMentee() {
         <div className="p-5 bg-white rounded-2xl border border-gray-200 shadow-xs">
           <span className="text-xs font-semibold text-gray-500 block mb-1">Kemajuan Materi</span>
           <div className="flex items-center justify-between">
-            <span className="text-2xl font-black text-[#b38867]">{stats?.progress_belajar_persen ?? 0}%</span>
-            <BookOpen className="w-6 h-6 text-[#b38867]" />
+            <span className="text-2xl font-black text-[#9a6f00]">{stats?.progress_belajar_persen ?? 0}%</span>
+            <BookOpen className="w-6 h-6 text-[#9a6f00]" />
           </div>
           <p className="text-[11px] text-gray-400 mt-1">{stats?.materi_selesai ?? 0} modul selesai</p>
         </div>
@@ -151,7 +151,7 @@ export default function StudentPortalMentee() {
         {/* Mentorship Status */}
         <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
           <h3 className="font-bold text-gray-800 text-base flex items-center gap-2">
-            <UserCheck size={18} className="text-[#b38867]" />
+            <UserCheck size={18} className="text-[#9a6f00]" />
             Status Bimbingan Terkini
           </h3>
 
@@ -171,7 +171,7 @@ export default function StudentPortalMentee() {
               <div className="pt-2 flex gap-2">
                 <Link
                   to="/mentee-dashboard/mentor"
-                  className="w-full text-center py-2 text-xs font-semibold text-[#7B5E4A] bg-amber-50 hover:bg-amber-100 rounded-xl transition"
+                  className="w-full text-center py-2 text-xs font-semibold text-[#9a6f00] bg-amber-50 hover:bg-amber-100 rounded-xl transition"
                 >
                   Lihat Profil Lengkap Mentor &rarr;
                 </Link>
@@ -182,35 +182,63 @@ export default function StudentPortalMentee() {
           )}
         </div>
 
-        {/* Subscription Plan Card */}
+        {/* Subscription / Class Membership Card */}
         <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-gray-800 text-base flex items-center gap-2">
               <CreditCard size={18} className="text-indigo-600" />
-              Paket Langganan Mentoring
+              Status Keanggotaan Kelas
             </h3>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-              Active Member
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                mentorData?.mentor
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  : "bg-amber-50 text-amber-700 border-amber-200"
+              }`}
+            >
+              {mentorData?.mentor
+                ? mentorData.status === "active"
+                  ? "Aktif di Kelas"
+                  : mentorData.status || "Terdaftar"
+                : "Belum Gabung Kelas"}
             </span>
           </div>
+          {mentorData?.mentor ? (
+            <p className="text-xs text-gray-600 leading-relaxed">
+              Anda terhubung pada{" "}
+              <strong className="text-gray-900">
+                {mentorData.mentoring_class?.title || "Kelas Mentoring Privat"}
+              </strong>{" "}
+              bersama mentor{" "}
+              <strong className="text-gray-900">{mentorData.mentor.name}</strong>.
+            </p>
+          ) : (
+            <p className="text-xs text-gray-600 leading-relaxed">
+              Anda belum bergabung ke kelas mentor mana pun. Gunakan kode undangan dari mentor Anda di halaman Mentor Saya.
+            </p>
+          )}
+          <div className="pt-1">
+            <Link
+              to="/mentee-dashboard/mentor"
+              className="text-xs font-bold text-[#9a6f00] hover:underline"
+            >
+              {mentorData?.mentor ? "Lihat Detail Mentor &rarr;" : "Masukkan Kode Undangan Kelas &rarr;"}
+            </Link>
+          </div>
 
-          <p className="text-xs text-gray-600 leading-relaxed">
-            Akses tak terbatas ke seluruh materi pembelajaran, review tugas langsung dari praktisi industri, dan sesi konsultasi intensif 1-on-1.
-          </p>
-
-          <div className="p-3.5 bg-indigo-50/50 rounded-xl border border-indigo-100/70 text-xs space-y-1">
-            <span className="font-semibold text-indigo-900">Perlu sesi mentoring tambahan atau ganti mentor?</span>
-            <p className="text-indigo-700 text-[11px]">
-              Tingkatkan paket langganan Anda untuk mendapatkan kuota sesi lebih banyak dan fleksibilitas jadwal.
+          <div className="p-3.5 bg-stone-50 rounded-xl border border-stone-200/80 text-xs space-y-1">
+            <span className="font-semibold text-gray-800">Butuh jadwal konsultasi atau pindah kelas?</span>
+            <p className="text-gray-500 text-[11px]">
+              Hubungi mentor pembimbing Anda lewat chat atau masukkan kode undangan kelas baru di menu Mentor Saya.
             </p>
           </div>
 
-          <div className="pt-2 flex gap-2">
+          <div className="pt-1 flex gap-2">
             <Link
-              to="/langganan"
-              className="w-full text-center py-2.5 text-xs font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl shadow-xs transition"
+              to="/mentee-dashboard/mentor"
+              className="w-full text-center py-2.5 text-xs font-semibold text-[#F4B840] bg-[#14171F] hover:bg-black rounded-xl shadow-xs transition"
             >
-              Lihat Pilihan Paket Langganan
+              {mentorData?.mentor ? "Kelola Bimbingan & Mentor" : "Gabung dengan Kode Undangan"}
             </Link>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import api from "../../../axiosInstance";
+import api, { getStorageUrl } from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   CheckCircle2, 
   Clock, 
@@ -138,7 +139,7 @@ export default function MyTasks() {
           onClick={() => setActiveTab("all")}
           className={`pb-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
             activeTab === "all"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -148,7 +149,7 @@ export default function MyTasks() {
           onClick={() => setActiveTab("pending")}
           className={`pb-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
             activeTab === "pending"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -158,7 +159,7 @@ export default function MyTasks() {
           onClick={() => setActiveTab("submitted")}
           className={`pb-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
             activeTab === "submitted"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -168,7 +169,7 @@ export default function MyTasks() {
           onClick={() => setActiveTab("reviewed")}
           className={`pb-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
             activeTab === "reviewed"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -192,7 +193,7 @@ export default function MyTasks() {
         </div>
       ) : filteredTasks.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-gray-300 p-8">
-          <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-4 text-[#b38867]">
+          <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-4 text-[#9a6f00]">
             <CheckCircle2 className="w-8 h-8 opacity-60" />
           </div>
           <h3 className="text-base font-semibold text-gray-800">Tidak ada tugas pada kategori ini</h3>
@@ -201,7 +202,7 @@ export default function MyTasks() {
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div key={activeTab} className="space-y-4 animate-maccalos-tab-in maccalos-stagger-children">
           {filteredTasks.map(task => {
             const sub = submissionMap[task.id];
             const isReviewed = sub && (sub.status === "reviewed" || sub.status === "completed");
@@ -269,7 +270,7 @@ export default function MyTasks() {
                   <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-2.5 text-xs">
                     <div className="flex items-center justify-between font-semibold text-gray-700">
                       <span className="flex items-center gap-1.5">
-                        <Send size={14} className="text-[#b38867]" />
+                        <Send size={14} className="text-[#9a6f00]" />
                         Jawaban Anda:
                       </span>
                       <span className="text-gray-400 font-normal">
@@ -286,7 +287,7 @@ export default function MyTasks() {
                     )}
                     {sub.file_path && (
                       <a
-                        href={`http://localhost:8000/storage/${sub.file_path}`}
+                        href={getStorageUrl(sub.file_path)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-indigo-600 hover:underline font-medium"
@@ -315,7 +316,7 @@ export default function MyTasks() {
                 <div className="flex justify-end pt-2">
                   <button
                     onClick={() => handleOpenSubmit(task)}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#b38867] hover:bg-[#a27355] text-white text-xs font-semibold rounded-xl shadow-xs transition"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs font-semibold rounded-xl shadow-xs transition"
                   >
                     <Upload size={14} />
                     {sub ? "Kumpulkan Ulang / Perbarui Jawaban" : "Kerjakan & Kumpulkan Tugas"}
@@ -329,8 +330,8 @@ export default function MyTasks() {
 
       {/* Modal Submit Task */}
       {showSubmitModal && selectedTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in duration-200">
+        <ModalPortal onClose={() => setShowSubmitModal(false)}>
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto maccalos-scroll-light animate-maccalos-modal-enter">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
                 <h3 className="font-bold text-gray-800 text-lg">Pengumpulan Tugas</h3>
@@ -367,7 +368,7 @@ export default function MyTasks() {
                   value={answer}
                   onChange={(e) => setAnswer(e.target.value)}
                   placeholder="Tuliskan jawaban atau sertakan link tugas Anda..."
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#b38867] focus:outline-none text-xs"
+                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none text-xs"
                 />
               </div>
 
@@ -378,7 +379,7 @@ export default function MyTasks() {
                 <input
                   type="file"
                   onChange={(e) => setFile(e.target.files[0] || null)}
-                  className="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#b38867]/10 file:text-[#b38867] hover:file:bg-[#b38867]/20 cursor-pointer"
+                  className="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#F4B840]/15 file:text-[#9a6f00] hover:file:bg-[#F4B840]/15 cursor-pointer"
                 />
               </div>
 
@@ -393,7 +394,7 @@ export default function MyTasks() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-[#F4B840] bg-[#14171F] hover:bg-black rounded-xl transition disabled:opacity-50"
                 >
                   <Send size={14} />
                   {submitting ? "Mengirim..." : "Kirim Tugas"}
@@ -401,7 +402,7 @@ export default function MyTasks() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

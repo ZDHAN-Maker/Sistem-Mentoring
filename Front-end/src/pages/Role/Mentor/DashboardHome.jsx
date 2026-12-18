@@ -2,6 +2,11 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import api from "../../../axiosInstance";
 import PlanBadgeIcon from "../../../components/PlanBadgeIcon";
+import {
+  CircularArcGauge,
+  CommandKpiStrip,
+  GlowingSplineChart,
+} from "../../../components/ConsoleTelemetry";
 import { 
   Users, 
   Calendar, 
@@ -39,6 +44,7 @@ const DashboardHome = () => {
   const [schedules, setSchedules] = useState([]);
   const [mentees, setMentees] = useState([]);
   const [submissions, setSubmissions] = useState([]);
+  const [workspaceData, setWorkspaceData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [copiedPhone, setCopiedPhone] = useState(null);
   const [selectedMentee, setSelectedMentee] = useState(null);
@@ -46,17 +52,19 @@ const DashboardHome = () => {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [dashRes, schRes, menteeRes, subRes] = await Promise.all([
+      const [dashRes, schRes, menteeRes, subRes, wsRes] = await Promise.all([
         api.get("/dashboard"),
         api.get("/schedules"),
         api.get("/my-mentees"),
-        api.get("/submissions?per_page=6").catch(() => ({ data: { data: [] } }))
+        api.get("/submissions?per_page=6").catch(() => ({ data: { data: [] } })),
+        api.get("/workspace/me").catch(() => ({ data: { data: null } }))
       ]);
 
       setStats(dashRes.data?.cards || {});
       setSchedules(schRes.data?.data || schRes.data || []);
       setMentees(menteeRes.data?.data || menteeRes.data || []);
       setSubmissions(subRes.data?.data || []);
+      setWorkspaceData(wsRes.data?.data || null);
     } catch (err) {
       console.error("Gagal mengambil data dashboard mentor:", err);
     } finally {
@@ -66,6 +74,9 @@ const DashboardHome = () => {
 
   useEffect(() => {
     fetchDashboardData();
+    const onWorkspaceUpdated = () => fetchDashboardData();
+    window.addEventListener("maccalos:workspace-updated", onWorkspaceUpdated);
+    return () => window.removeEventListener("maccalos:workspace-updated", onWorkspaceUpdated);
   }, []);
 
   // Format nomor WA
@@ -129,7 +140,7 @@ const DashboardHome = () => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center p-20 gap-3">
-        <RefreshCw className="animate-spin text-[#b38867]" size={36} />
+        <RefreshCw className="animate-spin text-[#9a6f00]" size={36} />
         <span className="text-gray-600 font-medium text-sm">Menyiapkan panel kerja bimbingan mentor...</span>
       </div>
     );
@@ -137,30 +148,197 @@ const DashboardHome = () => {
 
   return (
     <div className="space-y-6">
-      {/* 1. Header Salam & Quick Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800">Panel Kerja Mentor</h1>
-          <p className="text-gray-500 text-sm mt-1">
-            Pantau perkembangan mentee, jadwal sesi bimbingan, materi pembelajaran, dan evaluasi tugas.
-          </p>
+      {/* 1. Command Console Hero Banner (with Atmospheric Background Image) */}
+      <div className="rounded-2xl bg-[#111215] text-white p-6 sm:p-7 border border-[#23262D] shadow-xl relative overflow-hidden">
+        <img
+          src="/assets/maccalos-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none select-none animate-maccalos-bg-drift"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0B0C0E]/92 via-[#111215]/78 to-[#0B0C0E]/88 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl pointer-events-none animate-maccalos-glow-slow"
+          style={{ backgroundColor: "var(--maccalos-accent-soft)" }}
+        />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                LIVE
+              </span>
+              <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em]">
+                COMMAND &bull; {workspaceData?.workspace?.name || "WORKSPACE MENTORING"} &bull; PAKET {workspaceData?.subscription?.plan_title || "Starter"} &bull; 0% KOMISI
+              </span>
+            </div>
+            <h1 className="font-display text-2xl sm:text-[28px] font-black uppercase tracking-tight text-white">
+              PANEL KERJA MENTOR
+            </h1>
+            <p className="text-zinc-400 text-xs sm:text-sm max-w-xl">
+              Pantau progres mentee, kelola kelas &amp; kode undangan, jalankan sesi Maccalos Live, serta koreksi tugas dan ujian dari satu konsol.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={fetchDashboardData}
+              className="p-2.5 text-zinc-300 bg-[#141519]/90 hover:bg-[#1E2025] border border-[#23262D] rounded-full transition cursor-pointer"
+              title="Refresh Data"
+            >
+              <RefreshCw size={15} className={loading ? "animate-spin text-[#F4B840]" : ""} />
+            </button>
+            <Link
+              to="/mentor-dashboard/live"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#141519]/90 hover:bg-[#1E2025] border border-[#23262D] text-white text-xs font-bold rounded-full transition"
+            >
+              <Video size={14} className="text-[#F4B840]" />
+              <span>Maccalos Live</span>
+            </Link>
+            <Link
+              to="/mentor-dashboard/schedules"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-extrabold rounded-full transition-all duration-300 hover:-translate-y-0.5 maccalos-accent-pill"
+            >
+              <PlusCircle size={15} />
+              <span>+ Jadwal Sesi</span>
+            </Link>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            onClick={fetchDashboardData}
-            className="p-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition shadow-sm"
-            title="Refresh Data"
-          >
-            <RefreshCw size={18} className={loading ? "animate-spin text-[#b38867]" : ""} />
-          </button>
-          <Link
-            to="/mentor-dashboard/schedules"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-sm font-semibold rounded-xl shadow-sm transition"
-          >
-            <PlusCircle size={18} />
-            <span>Buat Jadwal Sesi</span>
-          </Link>
+        {/* Integrated Quota Telemetry Wells inside Command Hero */}
+        {workspaceData && (
+          <div className="relative z-10 mt-5 pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 maccalos-stagger-children">
+            {[
+              {
+                label: "MENTEE AKTIF",
+                used: workspaceData.usage?.mentees ?? 0,
+                limit: workspaceData.limits?.max_mentees,
+              },
+              {
+                label: "KELAS MENTORING",
+                used: workspaceData.usage?.classes ?? 0,
+                limit: workspaceData.limits?.max_classes,
+              },
+              {
+                label: "AKUN MENTOR",
+                used: workspaceData.usage?.mentors ?? 1,
+                limit: workspaceData.limits?.max_mentors,
+              },
+            ].map((item) => {
+              const pct = item.limit ? Math.min(100, Math.round((item.used / item.limit) * 100)) : 20;
+              const isFull = Boolean(item.limit && item.used >= item.limit);
+              return (
+                <div
+                  key={item.label}
+                  className="rounded-xl bg-[#0E1013]/85 border border-[#23262D] px-4 py-3 flex flex-col justify-between gap-2 backdrop-blur-sm"
+                >
+                  <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.12em]">
+                    <span className="font-semibold text-zinc-400">{item.label}</span>
+                    <span className={`font-extrabold tabular-nums text-xs ${isFull ? "text-[#F4B840]" : "text-white"}`}>
+                      {item.used} <span className="text-zinc-500">/ {item.limit ?? "∞"}</span>
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-[#1F2228] rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full animate-maccalos-bar-fill"
+                      style={{
+                        width: `${Math.max(item.used > 0 ? 8 : 0, pct)}%`,
+                        backgroundColor: isFull ? "var(--maccalos-accent)" : "#10B981",
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {workspaceData && (
+          <div className="relative z-10 mt-3 flex justify-end">
+            <Link
+              to="/mentor-dashboard/settings?tab=workspace"
+              className="font-mono text-[11px] font-bold text-[#F4B840] hover:underline inline-flex items-center gap-1"
+            >
+              <span>Kelola Paket &amp; Upgrade Kapasitas</span>
+              <ArrowRight size={12} />
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* 1B. Agenvolt Horizontal Telemetry KPI Strip */}
+      <CommandKpiStrip
+        items={[
+          {
+            label: "MENTEE BIMBINGAN",
+            value: stats?.pairing_aktif ?? mentees.filter((m) => m.status === "active").length,
+            suffix: `/ ${mentees.length}`,
+            sub: "Sedang aktif bimbingan",
+            highlight: true,
+          },
+          {
+            label: "PERLU DINILAI",
+            value: pendingSubmissionsCount,
+            badge: pendingSubmissionsCount > 0 ? "ACTION" : "CLEAR",
+            sub: pendingSubmissionsCount > 0 ? "Menunggu review mentor" : "Semua tugas sudah dinilai",
+          },
+          {
+            label: "SESI TERLAKSANA",
+            value: totalCompletedSchedules,
+            suffix: `/ ${schedules.length}`,
+            sub: "Sesi selesai dengan notulensi",
+          },
+          {
+            label: "RATA-RATA PROGRES",
+            value: `${averageTaskProgress}%`,
+            sub: "Penyelesaian modul & latihan",
+            highlight: true,
+          },
+        ]}
+      />
+
+      {/* 1C. Signature Bento Row: Circular Gauge + Glowing Spline Stream */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-5">
+          <CircularArcGauge
+            overline="KAPASITAS WORKSPACE"
+            title="UTILISASI KUOTA MENTEE"
+            percentage={
+              workspaceData?.limits?.max_mentees
+                ? Math.min(
+                    100,
+                    Math.round(
+                      ((workspaceData.usage?.mentees ?? 0) / workspaceData.limits.max_mentees) * 100
+                    )
+                  )
+                : averageTaskProgress
+            }
+            centerSub={workspaceData?.limits?.max_mentees ? "KUOTA TERISI" : "PROGRES RATA2"}
+            footerLeft={`PAKET ${String(workspaceData?.subscription?.plan_title || "STARTER").toUpperCase()}`}
+            footerRight={`${workspaceData?.usage?.mentees ?? 0} / ${workspaceData?.limits?.max_mentees ?? "∞"} MENTEE`}
+          />
+        </div>
+        <div className="lg:col-span-7">
+          <GlowingSplineChart
+            overline="ACTIVITY TELEMETRY"
+            title="TREN BIMBINGAN & PENUGASAN"
+            metricLabel="TOTAL SESI + TUGAS"
+            metricValue={`${schedules.length + (stats?.tugas_diberikan ?? 0)}`}
+            series={[
+              { label: "MATERI", value: (stats?.materi_terbit ?? 0) * 10 + 12 },
+              { label: "KELAS", value: (workspaceData?.usage?.classes ?? 0) * 15 + 18 },
+              { label: "TUGAS", value: (stats?.tugas_diberikan ?? 0) * 12 + 20 },
+              { label: "SUBMISI", value: submissions.length * 14 + 26 },
+              { label: "SESI", value: schedules.length * 14 + 22 },
+              { label: "PROGRES", value: Math.max(15, averageTaskProgress) },
+            ]}
+          />
         </div>
       </div>
 
@@ -169,7 +347,7 @@ const DashboardHome = () => {
         <div className="bg-gradient-to-r from-amber-500/15 via-amber-600/10 to-white p-5 rounded-2xl border border-amber-300 shadow-sm animate-in fade-in duration-300">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="p-3 bg-[#b38867] text-white rounded-xl shadow-sm shrink-0">
+              <div className="p-3 bg-[#14171F] text-[#F4B840] rounded-xl shadow-sm shrink-0">
                 <Calendar size={24} />
               </div>
               <div>
@@ -264,211 +442,224 @@ const DashboardHome = () => {
       )}
 
       {/* 4. Primary KPI Metrics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 maccalos-stagger-children">
         {/* Card 1: Mentee Aktif */}
         <Link
           to="/mentor-dashboard/mentees"
-          className="bg-white p-5 rounded-2xl border border-blue-200 shadow-sm hover:shadow-md transition flex items-center justify-between group"
+          className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 hover:-translate-y-1 transition-all duration-500 flex items-start justify-between group"
         >
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Mentee Bimbingan</p>
-            <p className="text-3xl font-extrabold text-gray-800 mt-1.5">
+            <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Mentee Bimbingan</p>
+            <p className="font-display text-3xl font-extrabold text-stone-900 mt-1.5">
               {stats?.pairing_aktif ?? mentees.filter(m => m.status === 'active').length}
-              <span className="text-xs font-medium text-gray-400 ml-1.5">/ {mentees.length} Total</span>
+              <span className="text-xs font-semibold text-stone-400 ml-1.5">/ {mentees.length}</span>
             </p>
-            <p className="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
+            <p className="text-[11px] text-emerald-600 font-semibold mt-1.5 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              Bimbingan Sedang Aktif
+              Sedang Aktif
             </p>
           </div>
-          <div className="p-3.5 rounded-2xl bg-blue-50 text-blue-600 group-hover:scale-105 transition-transform">
-            <Users size={24} />
+          <div className="w-11 h-11 rounded-xl bg-[#F5F4F0] dark:bg-[#0E1013] border border-transparent dark:border-[#23262D] text-[#14171F] dark:text-[#F4B840] group-hover:bg-[#14171F] group-hover:text-[#F4B840] transition-colors flex items-center justify-center shrink-0">
+            <Users size={20} />
           </div>
         </Link>
 
         {/* Card 2: Tugas Perlu Dinilai */}
         <Link
           to="/mentor-dashboard/reports"
-          className={`bg-white p-5 rounded-2xl border shadow-sm hover:shadow-md transition flex items-center justify-between group ${
-            pendingSubmissionsCount > 0 ? "border-rose-300 bg-rose-50/20" : "border-gray-200"
+          className={`bg-white p-5 rounded-2xl border shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex items-start justify-between group ${
+            pendingSubmissionsCount > 0 ? "border-rose-200" : "border-stone-200/90 hover:border-stone-300"
           }`}
         >
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Perlu Dinilai</p>
-            <p className={`text-3xl font-extrabold mt-1.5 ${pendingSubmissionsCount > 0 ? "text-rose-600" : "text-gray-800"}`}>
+            <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Perlu Dinilai</p>
+            <p className={`font-display text-3xl font-extrabold mt-1.5 ${pendingSubmissionsCount > 0 ? "text-rose-600" : "text-stone-900"}`}>
               {pendingSubmissionsCount}
             </p>
-            <p className="text-[11px] text-gray-500 mt-1">
-              {pendingSubmissionsCount > 0 ? "Segera berikan feedback" : "Semua tugas telah dinilai"}
+            <p className="text-[11px] text-stone-500 mt-1.5 font-medium">
+              {pendingSubmissionsCount > 0 ? "Segera berikan feedback" : "Semua sudah dinilai"}
             </p>
           </div>
-          <div className={`p-3.5 rounded-2xl group-hover:scale-105 transition-transform ${
-            pendingSubmissionsCount > 0 ? "bg-rose-100 text-rose-700" : "bg-gray-100 text-gray-600"
+          <div className={`w-11 h-11 rounded-xl transition-colors flex items-center justify-center shrink-0 ${
+            pendingSubmissionsCount > 0
+              ? "bg-rose-50 text-rose-600 dark:text-rose-400"
+              : "bg-[#F5F4F0] dark:bg-[#0E1013] border border-transparent dark:border-[#23262D] text-[#14171F] dark:text-[#F4B840] group-hover:bg-[#14171F] group-hover:text-[#F4B840]"
           }`}>
-            <Award size={24} />
+            <Award size={20} />
           </div>
         </Link>
 
         {/* Card 3: Sesi Terlaksana */}
         <Link
           to="/mentor-dashboard/schedules"
-          className="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm hover:shadow-md transition flex items-center justify-between group"
+          className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 hover:-translate-y-0.5 transition-all duration-300 flex items-start justify-between group"
         >
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Sesi Terlaksana</p>
-            <p className="text-3xl font-extrabold text-gray-800 mt-1.5">
+            <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Sesi Terlaksana</p>
+            <p className="font-display text-3xl font-extrabold text-stone-900 mt-1.5">
               {totalCompletedSchedules}
-              <span className="text-xs font-medium text-gray-400 ml-1.5">/ {schedules.length} Sesi</span>
+              <span className="text-xs font-semibold text-stone-400 ml-1.5">/ {schedules.length}</span>
             </p>
-            <p className="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
-              <CheckCircle2 size={12} />
-              Telah Diberi Notulensi
+            <p className="text-[11px] text-stone-500 font-medium mt-1.5 flex items-center gap-1">
+              <CheckCircle2 size={12} className="text-emerald-600" />
+              Dengan notulensi
             </p>
           </div>
-          <div className="p-3.5 rounded-2xl bg-emerald-50 text-emerald-600 group-hover:scale-105 transition-transform">
-            <CheckSquare size={24} />
+          <div className="w-11 h-11 rounded-xl bg-[#F5F4F0] dark:bg-[#0E1013] border border-transparent dark:border-[#23262D] text-[#14171F] dark:text-[#F4B840] group-hover:bg-[#14171F] group-hover:text-[#F4B840] transition-colors flex items-center justify-center shrink-0">
+            <CheckSquare size={20} />
           </div>
         </Link>
 
         {/* Card 4: Rata-Rata Progres Belajar Mentee */}
-        <div className="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+        <div className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs flex flex-col justify-between">
+          <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Rata-rata Progres</p>
-              <p className="text-3xl font-extrabold text-gray-800 mt-1.5">{averageTaskProgress}%</p>
+              <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Rata-rata Progres</p>
+              <p className="font-display text-3xl font-extrabold text-stone-900 mt-1.5">{averageTaskProgress}%</p>
             </div>
-            <div className="p-3.5 rounded-2xl bg-amber-50 text-amber-700">
-              <TrendingUp size={24} />
+            <div className="w-11 h-11 rounded-xl bg-[#14171F] text-[#F4B840] flex items-center justify-center shrink-0">
+              <TrendingUp size={20} />
             </div>
           </div>
           <div className="mt-3">
-            <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#b38867] rounded-full transition-all duration-500"
+                className="h-full bg-[#F4B840] rounded-full transition-all duration-500"
                 style={{ width: `${averageTaskProgress}%` }}
               />
             </div>
-            <p className="text-[10px] text-gray-400 mt-1">Penyelesaian latihan & modul tugas</p>
+            <p className="text-[10px] text-stone-400 mt-1.5 font-medium">Penyelesaian latihan &amp; modul</p>
           </div>
         </div>
       </div>
 
       {/* 5. Secondary Quick Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs maccalos-stagger-children">
         <Link
           to="/mentor-dashboard/materials"
-          className="bg-white p-3.5 rounded-xl border border-gray-200 shadow-2xs hover:bg-gray-50 transition flex items-center justify-between"
+          className="bg-white px-4 py-3 rounded-xl border border-stone-200/90 hover:border-stone-300 shadow-2xs transition flex items-center justify-between group"
         >
           <div className="flex items-center gap-2.5">
-            <BookOpen size={16} className="text-amber-600" />
-            <span className="font-semibold text-gray-700">Materi Terbit</span>
+            <BookOpen size={15} className="text-[#9a6f00] dark:text-[#F4B840] transition" />
+            <span className="font-semibold text-stone-700">Materi Terbit</span>
           </div>
-          <span className="font-extrabold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-md">
+          <span className="font-extrabold text-stone-900 bg-stone-100 px-2.5 py-0.5 rounded-lg">
             {stats?.total_materi ?? 0}
           </span>
         </Link>
 
         <Link
           to="/mentor-dashboard/tasks"
-          className="bg-white p-3.5 rounded-xl border border-gray-200 shadow-2xs hover:bg-gray-50 transition flex items-center justify-between"
+          className="bg-white px-4 py-3 rounded-xl border border-stone-200/90 hover:border-stone-300 shadow-2xs transition flex items-center justify-between group"
         >
           <div className="flex items-center gap-2.5">
-            <FileText size={16} className="text-purple-600" />
-            <span className="font-semibold text-gray-700">Tugas Diberikan</span>
+            <FileText size={15} className="text-sky-600 dark:text-sky-400 transition" />
+            <span className="font-semibold text-stone-700">Tugas Diberikan</span>
           </div>
-          <span className="font-extrabold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-md">
+          <span className="font-extrabold text-stone-900 bg-stone-100 px-2.5 py-0.5 rounded-lg">
             {stats?.total_tugas ?? 0}
           </span>
         </Link>
 
         <Link
           to="/mentor-dashboard/reports"
-          className="bg-white p-3.5 rounded-xl border border-gray-200 shadow-2xs hover:bg-gray-50 transition flex items-center justify-between"
+          className="bg-white px-4 py-3 rounded-xl border border-stone-200/90 hover:border-stone-300 shadow-2xs transition flex items-center justify-between group"
         >
           <div className="flex items-center gap-2.5">
-            <Clock size={16} className="text-teal-600" />
-            <span className="font-semibold text-gray-700">Progress Report</span>
+            <Clock size={15} className="text-emerald-600 dark:text-emerald-400 transition" />
+            <span className="font-semibold text-stone-700">Progress Report</span>
           </div>
-          <span className="font-extrabold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-md">
+          <span className="font-extrabold text-stone-900 bg-stone-100 px-2.5 py-0.5 rounded-lg">
             {stats?.progress_report_dibuat ?? 0}
           </span>
         </Link>
 
         <Link
           to="/mentor-dashboard/schedules"
-          className="bg-white p-3.5 rounded-xl border border-gray-200 shadow-2xs hover:bg-gray-50 transition flex items-center justify-between"
+          className="bg-white px-4 py-3 rounded-xl border border-stone-200/90 hover:border-stone-300 shadow-2xs transition flex items-center justify-between group"
         >
           <div className="flex items-center gap-2.5">
-            <CalendarDays size={16} className="text-blue-600" />
-            <span className="font-semibold text-gray-700">Jadwal Mendatang</span>
+            <CalendarDays size={15} className="text-violet-600 dark:text-violet-400 transition" />
+            <span className="font-semibold text-stone-700">Jadwal Mendatang</span>
           </div>
-          <span className="font-extrabold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-md">
+          <span className="font-extrabold text-stone-900 bg-stone-100 px-2.5 py-0.5 rounded-lg">
             {schedules.filter((s) => s.status === "planned" || s.status === "scheduled").length}
           </span>
         </Link>
       </div>
 
       {/* 6. Aksi Cepat Hub */}
-      <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-        <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wider mb-3">
-          Aksi Cepat Mentor
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <Link
-            to="/mentor-dashboard/tasks"
-            className="p-3.5 rounded-xl border border-purple-200 bg-purple-50/40 hover:bg-purple-50 transition flex items-center justify-between group"
-          >
-            <div className="flex items-center gap-2.5">
-              <PlusCircle className="text-purple-600" size={18} />
-              <div>
-                <p className="font-bold text-gray-800 text-xs">Beri Tugas</p>
-                <p className="text-[10px] text-gray-500">Tugaskan Latihan Baru</p>
-              </div>
-            </div>
-            <ArrowRight size={14} className="text-purple-600 group-hover:translate-x-1 transition-transform" />
-          </Link>
-
-          <Link
-            to="/mentor-dashboard/schedules"
-            className="p-3.5 rounded-xl border border-blue-200 bg-blue-50/40 hover:bg-blue-50 transition flex items-center justify-between group"
-          >
-            <div className="flex items-center gap-2.5">
-              <Calendar className="text-blue-600" size={18} />
-              <div>
-                <p className="font-bold text-gray-800 text-xs">Atur Jadwal</p>
-                <p className="text-[10px] text-gray-500">Kalender Bimbingan</p>
-              </div>
-            </div>
-            <ArrowRight size={14} className="text-blue-600 group-hover:translate-x-1 transition-transform" />
-          </Link>
-
-          <Link
-            to="/mentor-dashboard/materials"
-            className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/40 hover:bg-amber-50 transition flex items-center justify-between group"
-          >
-            <div className="flex items-center gap-2.5">
-              <BookOpen className="text-amber-600" size={18} />
-              <div>
-                <p className="font-bold text-gray-800 text-xs">Upload Modul</p>
-                <p className="text-[10px] text-gray-500">Materi & Tautan</p>
-              </div>
-            </div>
-            <ArrowRight size={14} className="text-amber-600 group-hover:translate-x-1 transition-transform" />
-          </Link>
-
-          <Link
-            to="/mentor-dashboard/reports"
-            className="p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 hover:bg-rose-50 transition flex items-center justify-between group"
-          >
-            <div className="flex items-center gap-2.5">
-              <CheckSquare className="text-rose-600" size={18} />
-              <div>
-                <p className="font-bold text-gray-800 text-xs">Review Tugas</p>
-                <p className="text-[10px] text-gray-500">Nilai & Evaluasi</p>
-              </div>
-            </div>
-            <ArrowRight size={14} className="text-rose-600 group-hover:translate-x-1 transition-transform" />
-          </Link>
+      <div className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs">
+        <div className="flex items-center justify-between mb-3.5">
+          <h2 className="text-xs font-bold text-stone-500 uppercase tracking-wider">
+            Aksi Cepat Mentor
+          </h2>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 maccalos-stagger-children">
+          {[
+            {
+              to: "/mentor-dashboard/tasks",
+              icon: PlusCircle,
+              title: "Beri Tugas",
+              sub: "Tugaskan latihan baru",
+              iconStyle:
+                "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-[#F4B840] dark:border-[#F4B840]/35",
+              cardHover: "hover:border-[#F4B840]",
+            },
+            {
+              to: "/mentor-dashboard/schedules",
+              icon: Calendar,
+              title: "Atur Jadwal",
+              sub: "Kalender sesi 1-on-1",
+              iconStyle:
+                "bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-400 dark:border-sky-500/35",
+              cardHover: "hover:border-sky-400",
+            },
+            {
+              to: "/mentor-dashboard/materials",
+              icon: BookOpen,
+              title: "Upload Modul",
+              sub: "Materi & tautan belajar",
+              iconStyle:
+                "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/35",
+              cardHover: "hover:border-emerald-400",
+            },
+            {
+              to: "/mentor-dashboard/reports",
+              icon: CheckSquare,
+              title: "Review Tugas",
+              sub: "Beri nilai & evaluasi",
+              iconStyle:
+                "bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-500/15 dark:text-violet-400 dark:border-violet-500/35",
+              cardHover: "hover:border-violet-400",
+            },
+          ].map((action) => {
+            const Icon = action.icon;
+            return (
+              <Link
+                key={action.to}
+                to={action.to}
+                className={`p-3.5 rounded-2xl border border-stone-200/90 dark:border-[#23262D] bg-[#FAF8F4] dark:bg-[#0E1013] hover:bg-white dark:hover:bg-[#191C23] ${action.cardHover} hover:shadow-sm hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between group`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`w-10 h-10 rounded-xl border transition-colors flex items-center justify-center shrink-0 ${action.iconStyle}`}
+                  >
+                    <Icon size={17} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-stone-900 dark:text-white text-xs truncate">
+                      {action.title}
+                    </p>
+                    <p className="text-[10px] text-stone-500 dark:text-zinc-400 truncate">
+                      {action.sub}
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight size={14} className="text-stone-400 group-hover:text-[#9a6f00] group-hover:translate-x-0.5 transition-all shrink-0" />
+              </Link>
+            );
+          })}
         </div>
       </div>
 
@@ -490,7 +681,7 @@ const DashboardHome = () => {
                   <p className="text-xs text-gray-400">Status masa aktif, kontak WhatsApp, dan progres tugas</p>
                 </div>
               </div>
-              <Link to="/mentor-dashboard/mentees" className="text-xs text-[#b38867] font-bold hover:underline flex items-center gap-1">
+              <Link to="/mentor-dashboard/mentees" className="text-xs text-[#9a6f00] font-bold hover:underline flex items-center gap-1">
                 <span>Kelola Semua</span>
                 <ChevronRight size={14} />
               </Link>
@@ -511,7 +702,7 @@ const DashboardHome = () => {
                     >
                       {/* Avatar & Kontak Mentee */}
                       <div className="flex items-start gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-full bg-[#b38867]/20 text-[#b38867] font-bold flex items-center justify-center text-sm border border-[#b38867]/30 shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-[#F4B840]/15 text-[#9a6f00] font-bold flex items-center justify-center text-sm border border-[#F4B840]/40 shrink-0">
                           {mentee?.name ? mentee.name.charAt(0).toUpperCase() : "M"}
                         </div>
                         <div className="min-w-0">
@@ -578,7 +769,7 @@ const DashboardHome = () => {
                           </div>
                           <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-[#b38867] rounded-full"
+                              className="h-full bg-[#F4B840] rounded-full"
                               style={{ width: `${stats.task_progress_pct ?? 0}%` }}
                             />
                           </div>
@@ -610,7 +801,7 @@ const DashboardHome = () => {
                   <p className="text-xs text-gray-400">Tugas yang baru diserahkan oleh mentee bimbingan</p>
                 </div>
               </div>
-              <Link to="/mentor-dashboard/reports" className="text-xs text-[#b38867] font-bold hover:underline flex items-center gap-1">
+              <Link to="/mentor-dashboard/reports" className="text-xs text-[#9a6f00] font-bold hover:underline flex items-center gap-1">
                 <span>Semua Submission</span>
                 <ChevronRight size={14} />
               </Link>
@@ -648,13 +839,13 @@ const DashboardHome = () => {
 
                       <div className="flex items-center gap-2 shrink-0">
                         {sub.grade !== null && sub.grade !== undefined && (
-                          <span className="font-bold text-[#7B5E4A] bg-amber-50 px-2 py-1 rounded border border-amber-200">
+                          <span className="font-bold text-[#9a6f00] bg-amber-50 px-2 py-1 rounded border border-amber-200">
                             {sub.grade}/100
                           </span>
                         )}
                         <Link
                           to="/mentor-dashboard/reports"
-                          className="px-3 py-1.5 bg-[#b38867] hover:bg-[#a27355] text-white text-[11px] font-semibold rounded-lg transition"
+                          className="px-3 py-1.5 maccalos-accent-pill text-[11px] font-bold rounded-lg transition"
                         >
                           {isReviewed ? "Ubah" : "Beri Nilai"}
                         </Link>
@@ -687,7 +878,7 @@ const DashboardHome = () => {
                     <p className="text-xs text-gray-400">Sesi pertemuan berikutnya</p>
                   </div>
                 </div>
-                <Link to="/mentor-dashboard/schedules" className="text-xs text-[#b38867] font-bold hover:underline">
+                <Link to="/mentor-dashboard/schedules" className="text-xs text-[#9a6f00] font-bold hover:underline">
                   Kalender
                 </Link>
               </div>
@@ -782,27 +973,27 @@ const DashboardHome = () => {
           </div>
 
           {/* Card: Panduan & Tips Mentoring Efektif */}
-          <div className="bg-gradient-to-br from-[#b38867]/10 via-[#b38867]/5 to-white rounded-2xl border border-[#b38867]/20 p-5 shadow-sm text-xs space-y-3">
-            <div className="flex items-center gap-2 text-[#7B5E4A] font-bold text-sm">
-              <Lightbulb size={18} className="text-[#b38867]" />
+          <div className="bg-gradient-to-br from-amber-50/50 to-white rounded-2xl border border-[#F4B840]/40 p-5 shadow-sm text-xs space-y-3">
+            <div className="flex items-center gap-2 text-[#9a6f00] font-bold text-sm">
+              <Lightbulb size={18} className="text-[#9a6f00]" />
               <span>Prinsip Pendampingan Efektif</span>
             </div>
 
             <ul className="space-y-2 text-gray-600 leading-relaxed">
               <li className="flex items-start gap-2">
-                <span className="text-[#b38867] font-bold">•</span>
+                <span className="text-[#9a6f00] font-bold">•</span>
                 <span>
                   <strong>Notulensi Pertemuan:</strong> Selalu catat poin bahasan dan PR mentee setelah sesi Google Meet selesai.
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-[#b38867] font-bold">•</span>
+                <span className="text-[#9a6f00] font-bold">•</span>
                 <span>
                   <strong>Kecepatan Review:</strong> Usahakan memberi nilai dan feedback tugas dalam waktu maksimal 2x24 jam.
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-[#b38867] font-bold">•</span>
+                <span className="text-[#9a6f00] font-bold">•</span>
                 <span>
                   <strong>Evaluasi Berkala:</strong> Buat <em>Progress Report</em> minimal 1 kali sebulan untuk rekap capaian mentee.
                 </span>

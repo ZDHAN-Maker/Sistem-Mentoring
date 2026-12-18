@@ -1,6 +1,6 @@
-// public/sw.js - Service Worker for Aeterna VAPID Web Push Notifications
+// public/sw.js - Service Worker for Maccalos VAPID Web Push Notifications
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
@@ -13,23 +13,23 @@ self.addEventListener('push', (event) => {
   if (event.data) {
     try {
       data = event.data.json();
-    } catch (e) {
+    } catch {
       data = {
-        title: 'Notifikasi Aeterna',
+        title: 'Notifikasi Maccalos',
         body: event.data.text(),
       };
     }
   }
 
-  const title = data.title || 'Aeterna Mentoring';
+  const title = data.title || 'Maccalos';
   const options = {
-    body: data.body || 'Anda memiliki aktivitas baru di platform.',
-    icon: data.icon || '/assets/Logo Sistem Mentoring.png',
-    badge: data.badge || '/assets/Logo Sistem Mentoring.png',
+    body: data.body || 'Anda memiliki aktivitas baru di platform Maccalos.',
+    icon: data.icon || '/assets/maccalos-logo.svg',
+    badge: data.badge || '/assets/maccalos-logo.svg',
     vibrate: [200, 100, 200],
-    tag: data.data?.type || 'aeterna-notification',
+    tag: data.data?.type || 'maccalos-notification',
     renotify: true,
-    data: data.data || { url: '/dashboard' },
+    data: data.data || { url: '/login' },
     actions: [
       { action: 'open', title: 'Lihat Aktivitas' },
       { action: 'close', title: 'Tutup' }
@@ -48,18 +48,16 @@ self.addEventListener('notificationclick', (event) => {
     return;
   }
 
-  const targetUrl = event.notification.data?.url || '/dashboard';
+  const targetUrl = event.notification.data?.url || '/login';
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      // Jika tab sudah terbuka, bawa ke depan dan arahkan URL
       for (const client of clientList) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
           client.navigate(targetUrl);
           return client.focus();
         }
       }
-      // Jika belum ada tab yang terbuka, buka window baru
       if (self.clients.openWindow) {
         return self.clients.openWindow(targetUrl);
       }

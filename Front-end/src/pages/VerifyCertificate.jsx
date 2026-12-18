@@ -44,7 +44,7 @@ export default function VerifyCertificate() {
       setCertData(null);
       setErrorMessage(
         err.response?.data?.message || 
-        "Nomor sertifikat tidak ditemukan atau belum terdaftar dalam pangkalan data verifikasi resmi Aeterna."
+        "Nomor sertifikat tidak ditemukan atau belum terdaftar dalam pangkalan data verifikasi resmi Maccalos."
       );
     } finally {
       setLoading(false);
@@ -69,15 +69,15 @@ export default function VerifyCertificate() {
         
         {/* Navigation Back */}
         <div className="flex items-center justify-between">
-          <Link
-            to="/program"
+          <a
+            href={import.meta.env.VITE_LANDING_URL || "http://localhost:5174"}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
           >
             <ArrowLeft size={14} />
-            <span>Kembali ke Beranda</span>
-          </Link>
+            <span>Kembali ke Beranda Maccalos</span>
+          </a>
           <span className="text-xs text-slate-400 font-medium">
-            Sistem Verifikasi Publik Aeterna
+            Sistem Verifikasi Publik Maccalos
           </span>
         </div>
 
@@ -85,13 +85,13 @@ export default function VerifyCertificate() {
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 shadow-2xs">
             <ShieldCheck size={14} />
-            <span>Pangkalan Data Sertifikasi Resmi SKKNI</span>
+            <span>Verifikasi Sertifikat Mentor</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
             Verifikasi Keaslian Sertifikat Digital
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto font-medium">
-            Masukkan nomor registrasi sertifikat digital untuk memvalidasi identitas pemilik, unit kompetensi yang dikuasai, dan legalitas akreditasi SKKNI.
+            Masukkan nomor registrasi sertifikat yang diterbitkan oleh mentor untuk memvalidasi identitas peserta, program mentoring, dan mentor penerbit.
           </p>
         </div>
 
@@ -104,15 +104,15 @@ export default function VerifyCertificate() {
                 type="text"
                 value={inputCode}
                 onChange={(e) => setInputCode(e.target.value)}
-                placeholder="Contoh: CERT-SKKNI-2026-AET-89412"
+                placeholder="Contoh: CERT-MCLS-2026-XXXXXX"
                 required
-                className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#b38867] focus:ring-2 focus:ring-[#b38867]/20 font-mono transition"
+                className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#F4B840] focus:ring-2 focus:ring-[#F4B840]/40 font-mono transition"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full sm:w-auto px-6 py-3 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-bold rounded-2xl shadow-md transition flex items-center justify-center gap-2 shrink-0 disabled:opacity-70"
+              className="w-full sm:w-auto px-6 py-3 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-bold rounded-2xl shadow-md transition flex items-center justify-center gap-2 shrink-0 disabled:opacity-70"
             >
               {loading ? (
                 <>
@@ -128,19 +128,10 @@ export default function VerifyCertificate() {
             </button>
           </form>
 
-          {/* Quick Demo Code Suggestion */}
+          {/* Petunjuk Format Kode */}
           <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-400">
-            <span>Contoh Nomor Registrasi Tersedia:</span>
-            <button
-              type="button"
-              onClick={() => {
-                setInputCode("CERT-SKKNI-2026-AET-89412");
-                handleVerify("CERT-SKKNI-2026-AET-89412");
-              }}
-              className="font-mono text-[#b38867] hover:underline font-bold"
-            >
-              CERT-SKKNI-2026-AET-89412
-            </button>
+            <span>Masukkan kode registrasi yang tertera pada berkas sertifikat mentor.</span>
+            <span className="font-mono text-slate-500 font-semibold">Format: CERT-MCLS-YYYY-XXXXXX</span>
           </div>
         </div>
 
@@ -161,12 +152,12 @@ export default function VerifyCertificate() {
                         Status Verifikasi: Sah & Resmi
                       </span>
                       <p className="text-xs text-emerald-700 font-medium">
-                        Sertifikat terdaftar sah dalam pangkalan data Aeterna Mentoring Academy.
+                        Sertifikat terdaftar sah dalam pangkalan data Maccalos.
                       </p>
                     </div>
                   </div>
                   <span className="text-[10px] font-mono font-bold text-emerald-900 bg-white/80 px-3 py-1 rounded-lg border border-emerald-200">
-                    VERIFIED • SKKNI
+                    VERIFIED • MENTOR ISSUED
                   </span>
                 </div>
 
@@ -186,19 +177,19 @@ export default function VerifyCertificate() {
 
                     <div className="space-y-2 text-xs">
                       <div className="flex items-center gap-2 text-slate-600">
-                        <BookOpen size={14} className="text-[#b38867]" />
+                        <BookOpen size={14} className="text-[#9a6f00]" />
                         <span>Program: <strong>{certData.title}</strong></span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-600">
-                        <Award size={14} className="text-[#b38867]" />
+                        <Award size={14} className="text-[#9a6f00]" />
                         <span>Keminatan / Track: <strong>{certData.program_track}</strong></span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-600">
-                        <Calendar size={14} className="text-[#b38867]" />
+                        <Calendar size={14} className="text-[#9a6f00]" />
                         <span>Tanggal Terbit: <strong>{certData.issue_date}</strong></span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-600">
-                        <User size={14} className="text-[#b38867]" />
+                        <User size={14} className="text-[#9a6f00]" />
                         <span>Mentor Penguji: <strong>{certData.mentor_name}</strong></span>
                       </div>
                     </div>
@@ -210,7 +201,7 @@ export default function VerifyCertificate() {
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                         Predikat Kelulusan
                       </span>
-                      <span className="text-base font-extrabold text-[#7B5E4A] block mt-0.5">
+                      <span className="text-base font-extrabold text-[#14171F] block mt-0.5">
                         {certData.grade}
                       </span>
                     </div>
@@ -243,7 +234,7 @@ export default function VerifyCertificate() {
 
                 {/* Issuer Guarantee */}
                 <div className="border-t border-slate-100 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
-                  <span>Diterbitkan resmi oleh <strong>PT Aeterna Solusi Digital</strong></span>
+                  <span>Diterbitkan oleh Mentor melalui platform <strong>Maccalos</strong></span>
                   <span className="font-mono text-[11px] text-slate-600">ID: {certData.certificate_code}</span>
                 </div>
 

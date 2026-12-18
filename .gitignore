@@ -12,10 +12,12 @@
 /Back-end/vendor/
 /Back-end/node_modules/
 /Front-end/node_modules/
+/Landing-page/node_modules/
 
 # Frontend Build
 /Front-end/dist/
 /Front-end/dist-ssr/
+/Landing-page/dist/
 
 # SQLite local database
 /Back-end/database/*.sqlite

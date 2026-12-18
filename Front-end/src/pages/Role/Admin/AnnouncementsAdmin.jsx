@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
+import ModalPortal from "../../../components/ModalPortal";
 import { 
   Bell, 
   CheckCheck, 
@@ -137,7 +138,7 @@ export default function AnnouncementsAdmin() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowBroadcastModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#b38867] hover:bg-[#a27355] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition"
           >
             <Megaphone size={16} />
             Siarkan Pengumuman
@@ -148,7 +149,7 @@ export default function AnnouncementsAdmin() {
             className="p-2.5 text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition shadow-xs"
             title="Refresh Data"
           >
-            <RefreshCw size={18} className={loading ? "animate-spin text-[#b38867]" : ""} />
+            <RefreshCw size={18} className={loading ? "animate-spin text-[#9a6f00]" : ""} />
           </button>
         </div>
       </div>
@@ -178,7 +179,7 @@ export default function AnnouncementsAdmin() {
             onClick={() => setFilterUnread(false)}
             className={`px-4 py-2 text-xs font-semibold rounded-xl transition ${
               !filterUnread
-                ? "bg-[#b38867] text-white shadow-xs"
+                ? "bg-[#14171F] text-[#F4B840] shadow-xs"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
@@ -186,16 +187,16 @@ export default function AnnouncementsAdmin() {
           </button>
           <button
             onClick={() => setFilterUnread(true)}
-            className={`px-4 py-2 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 ${
+            className={`px-4 py-2 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer ${
               filterUnread
-                ? "bg-[#b38867] text-white shadow-xs"
+                ? "maccalos-accent-pill shadow-xs"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
             <span>Belum Dibaca</span>
             {unreadCount > 0 && (
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                filterUnread ? "bg-white text-[#b38867]" : "bg-red-500 text-white"
+                filterUnread ? "bg-white text-[#9a6f00]" : "bg-red-500 text-white"
               }`}>
                 {unreadCount}
               </span>
@@ -206,7 +207,7 @@ export default function AnnouncementsAdmin() {
         {unreadCount > 0 && (
           <button
             onClick={handleMarkAllRead}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b38867] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9a6f00] hover:underline"
           >
             <CheckCheck size={16} />
             Tandai Semua Telah Dibaca
@@ -215,10 +216,10 @@ export default function AnnouncementsAdmin() {
       </div>
 
       {/* Notification List */}
-      <div className="space-y-3">
+      <div key={String(filterUnread)} className="space-y-3 animate-maccalos-tab-in maccalos-stagger-children">
         {loading ? (
           <div className="bg-white p-12 rounded-2xl border border-gray-200 text-center text-gray-400 text-sm">
-            <RefreshCw className="animate-spin text-[#b38867] mx-auto mb-2" size={24} />
+            <RefreshCw className="animate-spin text-[#9a6f00] mx-auto mb-2" size={24} />
             <span>Memuat daftar notifikasi...</span>
           </div>
         ) : notifications.length > 0 ? (
@@ -227,13 +228,13 @@ export default function AnnouncementsAdmin() {
               key={n.id}
               className={`p-5 rounded-2xl border transition flex items-start justify-between gap-4 ${
                 !n.is_read
-                  ? "bg-white border-[#b38867]/40 shadow-xs ring-1 ring-[#b38867]/15"
+                  ? "bg-white border-[#F4B840]/40 shadow-xs ring-1 ring-[#F4B840]/15"
                   : "bg-gray-50/70 border-gray-200"
               }`}
             >
               <div className="flex items-start gap-4">
                 <div className={`p-3 rounded-xl shrink-0 ${
-                  !n.is_read ? "bg-[#b38867]/15 text-[#b38867]" : "bg-gray-200 text-gray-500"
+                  !n.is_read ? "bg-[#F4B840]/15 text-[#9a6f00]" : "bg-gray-200 text-gray-500"
                 }`}>
                   <Bell size={20} />
                 </div>
@@ -243,7 +244,7 @@ export default function AnnouncementsAdmin() {
                       {n.title}
                     </h3>
                     {!n.is_read && (
-                      <span className="w-2 h-2 rounded-full bg-[#b38867] animate-pulse"></span>
+                      <span className="w-2 h-2 rounded-full bg-[#F4B840] animate-pulse"></span>
                     )}
                   </div>
                   <p className="text-xs text-gray-600 leading-relaxed max-w-3xl">
@@ -286,12 +287,12 @@ export default function AnnouncementsAdmin() {
 
       {/* MODAL SIARKAN PENGUMUMAN */}
       {showBroadcastModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in zoom-in-95 duration-200">
+        <ModalPortal onClose={() => setShowBroadcastModal(false)}>
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Header */}
             <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50 to-white">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#b38867]/15 text-[#b38867] flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-[#F4B840]/15 text-[#9a6f00] flex items-center justify-center font-bold">
                   <Megaphone size={20} />
                 </div>
                 <div>
@@ -316,7 +317,7 @@ export default function AnnouncementsAdmin() {
                 <select
                   value={broadcastForm.target_role}
                   onChange={(e) => setBroadcastForm(prev => ({ ...prev, target_role: e.target.value }))}
-                  className="w-full p-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl outline-none focus:bg-white focus:border-[#b38867]"
+                  className="w-full p-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl outline-none focus:bg-white focus:border-[#F4B840]"
                 >
                   <option value="all">Semua Pengguna (Mentor & Mentee)</option>
                   <option value="Mentor">Khusus Mentor</option>
@@ -334,7 +335,7 @@ export default function AnnouncementsAdmin() {
                   placeholder="Misal: Pemeliharaan Server / Webinar Khusus..."
                   value={broadcastForm.title}
                   onChange={(e) => setBroadcastForm(prev => ({ ...prev, title: e.target.value }))}
-                  className="w-full p-2.5 text-xs border border-gray-200 rounded-xl outline-none focus:border-[#b38867]"
+                  className="w-full p-2.5 text-xs border border-gray-200 rounded-xl outline-none focus:border-[#F4B840]"
                 />
               </div>
 
@@ -348,7 +349,7 @@ export default function AnnouncementsAdmin() {
                   placeholder="Tuliskan detail pengumuman yang ingin disampaikan..."
                   value={broadcastForm.message}
                   onChange={(e) => setBroadcastForm(prev => ({ ...prev, message: e.target.value }))}
-                  className="w-full p-2.5 text-xs border border-gray-200 rounded-xl outline-none focus:border-[#b38867] resize-none"
+                  className="w-full p-2.5 text-xs border border-gray-200 rounded-xl outline-none focus:border-[#F4B840] resize-none"
                 />
               </div>
 
@@ -364,7 +365,7 @@ export default function AnnouncementsAdmin() {
                 <button
                   type="submit"
                   disabled={broadcasting}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#b38867] hover:bg-[#a27355] rounded-xl shadow-xs transition disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#F4B840] bg-[#14171F] hover:bg-black rounded-xl shadow-xs transition disabled:opacity-50"
                 >
                   {broadcasting ? (
                     <>
@@ -381,7 +382,7 @@ export default function AnnouncementsAdmin() {
               </div>
             </form>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

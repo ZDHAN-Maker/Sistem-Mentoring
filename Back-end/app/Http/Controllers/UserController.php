@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\UserService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -26,12 +27,28 @@ class UserController extends Controller
 
     public function update(Request $request, $id)
     {
-        $data = $request->only(['name', 'email', 'phone', 'bio', 'password']);
-        $user = $this->userService->updateProfile($id, $data);
+        $validated = $request->validate([
+            'name'      => ['sometimes', 'required', 'string', 'max:255'],
+            'email'     => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($id)],
+            'phone'     => ['nullable', 'string', 'max:30'],
+            'bio'       => ['nullable', 'string', 'max:1000'],
+            'password'  => ['nullable', 'string', 'min:8'],
+            'is_active' => ['sometimes', 'boolean'],
+        ]);
+
+        if ((int) $request->user()->id === (int) $id && array_key_exists('is_active', $validated) && !$validated['is_active']) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Anda tidak dapat menonaktifkan akun Anda sendiri.'
+            ], 422);
+        }
+
+        $user = $this->userService->updateProfile($id, $validated);
 
         return response()->json([
-            'message' => 'Profile updated successfully',
-            'user' => $user
+            'status'  => 'success',
+            'message' => 'Data pengguna berhasil diperbarui.',
+            'user'    => $user->load('roles')
         ]);
     }
 
@@ -39,7 +56,7 @@ class UserController extends Controller
     {
         $request->validate([
             'old_password' => 'required',
-            'new_password' => 'required|min:6'
+            'new_password' => 'required|min:8'
         ]);
 
         $this->userService->changePassword($id, $request->old_password, $request->new_password);
@@ -52,10 +69,18 @@ class UserController extends Controller
      */
     public function updateMyProfile(Request $request)
     {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name'   => ['sometimes', 'required', 'string', 'max:255'],
+            'email'  => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone'  => ['nullable', 'string', 'max:30'],
+            'bio'    => ['nullable', 'string', 'max:1000'],
+            'avatar' => ['nullable', 'string', 'max:500'],
+        ]);
+
         try {
-            $user = $request->user();
-            $data = $request->only(['name', 'email', 'phone', 'bio', 'avatar']);
-            $updatedUser = $this->userService->updateProfile($user->id, $data);
+            $updatedUser = $this->userService->updateProfile($user->id, $validated);
 
             return response()->json([
                 'status'  => 'success',
@@ -65,7 +90,7 @@ class UserController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Gagal memperbarui profil: ' . $e->getMessage()
+                'message' => 'Gagal memperbarui profil.'
             ], 400);
         }
     }
@@ -75,28 +100,40 @@ class UserController extends Controller
      */
     public function changeMyPassword(Request $request)
     {
-        try {
-            $request->validate([
-                'old_password' => 'required',
-                'new_password' => 'required|min:6'
-            ]);
+        $request->validate([
+            'old_password' => 'required',
+            'new_password' => 'required|min:8'
+        ]);
 
+        try {
             $this->userService->changePassword($request->user()->id, $request->old_password, $request->new_password);
 
             return response()->json([
                 'status'  => 'success',
                 'message' => 'Password berhasil diubah.'
             ], 200);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Password lama tidak sesuai.'
+            ], 422);
         } catch (\Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => $e->getMessage()
+                'message' => 'Gagal mengubah password.'
             ], 400);
         }
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
+        if ((int) $request->user()->id === (int) $id) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Anda tidak dapat menghapus akun Anda sendiri.'
+            ], 422);
+        }
+
         $this->userService->deleteUser($id);
 
         return response()->json(['message' => 'User deleted successfully']);

@@ -9,7 +9,8 @@ import {
   RefreshCw, 
   CheckCircle2, 
   AlertCircle,
-  UserCheck
+  UserCheck,
+  FileText
 } from "lucide-react";
 
 export default function TutoringSchedule() {
@@ -71,7 +72,7 @@ export default function TutoringSchedule() {
           onClick={() => setFilter("all")}
           className={`pb-3 text-sm font-semibold border-b-2 transition-all ${
             filter === "all"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -81,7 +82,7 @@ export default function TutoringSchedule() {
           onClick={() => setFilter("upcoming")}
           className={`pb-3 text-sm font-semibold border-b-2 transition-all ${
             filter === "upcoming"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -91,7 +92,7 @@ export default function TutoringSchedule() {
           onClick={() => setFilter("past")}
           className={`pb-3 text-sm font-semibold border-b-2 transition-all ${
             filter === "past"
-              ? "border-[#b38867] text-[#b38867]"
+              ? "border-[#F4B840] text-[#9a6f00]"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
@@ -126,7 +127,7 @@ export default function TutoringSchedule() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div key={filter} className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-maccalos-tab-in maccalos-stagger-children">
           {filteredSchedules.map(sch => {
             const isUpcoming = new Date(sch.end_time || sch.start_time) >= now;
             return (
@@ -158,7 +159,7 @@ export default function TutoringSchedule() {
 
                   <div className="space-y-1.5 pt-2 border-t border-gray-100 text-xs text-gray-600">
                     <div className="flex items-center gap-2">
-                      <Clock size={14} className="text-[#b38867]" />
+                      <Clock size={14} className="text-[#9a6f00]" />
                       <span>
                         {new Date(sch.start_time).toLocaleString("id-ID", {
                           weekday: "long",
@@ -186,6 +187,25 @@ export default function TutoringSchedule() {
                       </div>
                     )}
                   </div>
+
+                  {sch.session_notes && (
+                    <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs space-y-1">
+                      <div className="flex items-center justify-between gap-2 font-bold text-[#9a6f00]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <FileText size={13} />
+                          Notulensi Sesi Mentor
+                        </span>
+                        {sch.attendance_status && (
+                          <span className="px-2 py-0.5 rounded-full bg-white text-[10px] border border-amber-200 capitalize">
+                            {sch.attendance_status}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+                        {sch.session_notes}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {sch.meeting_link && (

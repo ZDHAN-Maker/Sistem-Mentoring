@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\QuotaExceededException;
 use App\Http\Requests\StoreMaterialRequest;
 use App\Models\Material;
 use App\Models\Pairing;
@@ -26,22 +27,29 @@ class MaterialController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->hasRole('Mentor')) {
+        if ($user->hasRole('Admin')) {
+            $materials = Material::with(['mentor:id,name', 'pairing.mentee:id,name,email,avatar'])
+                ->latest()
+                ->get();
+        } else if ($user->hasRole('Mentor')) {
             // Mentor melihat semua materi yang dia buat
             $materials = Material::where('mentor_id', $user->id)
                 ->with(['pairing.mentee:id,name,email,avatar'])
                 ->latest()
                 ->get();
         } else if ($user->hasRole('Mentee')) {
-            // Mentee melihat materi dari pairing miliknya (materi spesifik ATAU materi general dari mentornya)
-            $mentorIds = Pairing::where('mentee_id', $user->id)->pluck('mentor_id');
-            $pairingIds = Pairing::where('mentee_id', $user->id)->pluck('id');
+            // Mentee melihat materi dari pairing aktif miliknya (materi spesifik ATAU materi general dari mentornya)
+            $activePairings = Pairing::where('mentee_id', $user->id)
+                ->where('status', 'active')
+                ->get(['id', 'mentor_id']);
+            $mentorIds = $activePairings->pluck('mentor_id')->unique();
+            $pairingIds = $activePairings->pluck('id');
 
             $materials = Material::where('status', 'published')
                 ->where(function ($query) use ($mentorIds, $pairingIds) {
-                    $query->whereIn('pairing_id', $pairingIds) // Materi spesifik untuk mentee ini
+                    $query->whereIn('pairing_id', $pairingIds)
                           ->orWhere(function ($q) use ($mentorIds) {
-                              $q->whereNull('pairing_id')->whereIn('mentor_id', $mentorIds); // Materi umum dari mentornya
+                              $q->whereNull('pairing_id')->whereIn('mentor_id', $mentorIds);
                           });
                 })->latest()->get();
         } else {
@@ -74,6 +82,8 @@ class MaterialController extends Controller
                 'count' => count($materials)
             ], 201);
 
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         } catch (Exception $e) {
             $statusCode = $e->getCode() === 403 ? 403 : 400;
             return response()->json([
@@ -100,6 +110,8 @@ class MaterialController extends Controller
                 'data' => $updatedMaterial
             ], 200);
 
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         } catch (Exception $e) {
             $statusCode = $e->getCode() === 403 ? 403 : 400;
             return response()->json([

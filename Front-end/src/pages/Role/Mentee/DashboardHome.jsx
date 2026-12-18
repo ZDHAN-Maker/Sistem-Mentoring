@@ -2,6 +2,11 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../context/useAuth";
 import api from "../../../axiosInstance";
+import {
+  CircularArcGauge,
+  CommandKpiStrip,
+  GlowingSplineChart,
+} from "../../../components/ConsoleTelemetry";
 import { 
   BookOpen, 
   Calendar, 
@@ -15,7 +20,8 @@ import {
   Video,
   ExternalLink,
   RefreshCw,
-  Bell
+  Bell,
+  KeyRound
 } from "lucide-react";
 
 export default function DashboardHome() {
@@ -25,6 +31,30 @@ export default function DashboardHome() {
   const [schedules, setSchedules] = useState([]);
   const [mentorData, setMentorData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [inviteCode, setInviteCode] = useState("");
+  const [joiningClass, setJoiningClass] = useState(false);
+  const [joinError, setJoinError] = useState("");
+
+  const handleJoinByCode = async (e) => {
+    e.preventDefault();
+    if (!inviteCode.trim()) return;
+    setJoiningClass(true);
+    setJoinError("");
+    try {
+      await api.post("/classes/join", {
+        invite_code: inviteCode.trim().toUpperCase(),
+      });
+      setInviteCode("");
+      await fetchDashboard();
+    } catch (err) {
+      setJoinError(
+        err.response?.data?.message ||
+          "Kode undangan tidak ditemukan atau kuota kelas penuh."
+      );
+    } finally {
+      setJoiningClass(false);
+    }
+  };
 
   const fetchDashboard = async () => {
     setLoading(true);
@@ -54,7 +84,7 @@ export default function DashboardHome() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-16 text-gray-500">
-        <RefreshCw className="animate-spin text-[#b38867] mr-3" size={24} />
+        <RefreshCw className="animate-spin text-[#9a6f00] mr-3" size={24} />
         <span className="font-medium">Memuat data dashboard mentee...</span>
       </div>
     );
@@ -102,59 +132,137 @@ export default function DashboardHome() {
   const pendingTasks = tasks.slice(0, 3);
 
   return (
-    <div className="space-y-8">
-      {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-[#b38867] to-[#7B5E4A] rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
-        <div className="relative z-10 max-w-2xl">
-          <span className="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-semibold uppercase tracking-wider mb-3">
-            Portal Mentee
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-bold">
-            Semangat Belajar, {user?.name || "Mentee"}! 👋
-          </h1>
-          <p className="mt-2 text-white/90 text-sm sm:text-base leading-relaxed">
-            Pantau materi pembelajaran, selesaikan tugas tepat waktu, dan jangan lewatkan sesi mentoring bersama pembimbing Anda.
-          </p>
+    <div className="space-y-6">
+      {/* Command Console Welcome Banner with Background Image */}
+      <div className="bg-[#111215] rounded-2xl p-6 sm:p-7 text-white border border-[#23262D] shadow-xl relative overflow-hidden">
+        <img
+          src="/assets/maccalos-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none select-none animate-maccalos-bg-drift"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0B0C0E]/92 via-[#111215]/78 to-[#0B0C0E]/88 pointer-events-none"
+        />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="max-w-2xl space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                ACTIVE
+              </span>
+              <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em]">
+                MENTEE CONSOLE &bull; PORTAL PEMBELAJARAN TERARAH
+              </span>
+            </div>
+            <h1 className="font-display text-2xl sm:text-[28px] font-black uppercase tracking-tight text-white">
+              HALO, {user?.name || "MENTEE"}
+            </h1>
+            <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
+              Pantau materi pembelajaran, kerjakan ujian CBT, selesaikan tugas tepat waktu, dan ikuti sesi Maccalos Live bersama pembimbing Anda.
+            </p>
+          </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Link
-              to="/mentee-dashboard/tasks"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#7B5E4A] font-semibold text-sm rounded-xl hover:bg-amber-50 shadow transition-colors"
+              to="/mentee-dashboard/live"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#141519]/90 hover:bg-[#1E2025] border border-[#23262D] text-white font-bold text-xs rounded-full transition"
             >
-              Lihat Tugas Saya
-              <ArrowRight size={16} />
+              <Video size={14} className="text-[#F4B840]" />
+              <span>Maccalos Live</span>
             </Link>
             <Link
-              to="/mentee-dashboard/schedule"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium text-sm rounded-xl transition-colors"
+              to="/mentee-dashboard/tasks"
+              className="inline-flex items-center gap-2 px-4 py-2 font-extrabold text-xs rounded-full transition maccalos-accent-pill"
             >
-              Jadwal Sesi Mentoring
+              <span>Lihat Tugas Saya</span>
+              <ArrowRight size={14} />
             </Link>
           </div>
         </div>
       </div>
 
+      {/* Horizontal KPI Telemetry Strip */}
+      <CommandKpiStrip
+        items={[
+          {
+            label: "PROGRES BELAJAR",
+            value: `${stats?.progress_belajar_persen ?? 0}%`,
+            sub: `${stats?.materi_selesai ?? 0} dari ${stats?.total_materi ?? 0} materi`,
+            highlight: true,
+          },
+          {
+            label: "TUGAS AKTIF",
+            value: stats?.tugas_aktif ?? 0,
+            badge: (stats?.tugas_aktif ?? 0) > 0 ? "OPEN" : "DONE",
+            sub: `${stats?.submission_saya ?? 0} sudah dikumpulkan`,
+          },
+          {
+            label: "NILAI TERAKHIR",
+            value: stats?.nilai_terakhir ? Number(stats.nilai_terakhir).toFixed(0) : "—",
+            sub: "Evaluasi pembimbing",
+            highlight: Boolean(stats?.nilai_terakhir),
+          },
+          {
+            label: "LAPORAN EVALUASI",
+            value: stats?.progress_report ?? 0,
+            sub: "Rekap perkembangan",
+          },
+        ]}
+      />
+
+      {/* Signature Bento Row: Circular Gauge + Spline Stream */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-5">
+          <CircularArcGauge
+            overline="PENCAPAIAN MODUL"
+            title="PROGRES BELAJAR"
+            percentage={stats?.progress_belajar_persen ?? 0}
+            centerSub="SELESAI"
+            footerLeft="MODUL MATERI"
+            footerRight={`${stats?.materi_selesai ?? 0} / ${stats?.total_materi ?? 0} MATERI`}
+          />
+        </div>
+        <div className="lg:col-span-7">
+          <GlowingSplineChart
+            overline="LEARNING TELEMETRY"
+            title="RITME AKTIVITAS MENTEE"
+            metricLabel="SUBMISI & SESI"
+            metricValue={`${(stats?.submission_saya ?? 0) + schedules.length}`}
+            series={[
+              { label: "MATERI", value: (stats?.materi_selesai ?? 0) * 15 + 15 },
+              { label: "TUGAS", value: (stats?.tugas_aktif ?? 0) * 14 + 20 },
+              { label: "KUMPUL", value: (stats?.submission_saya ?? 0) * 18 + 25 },
+              { label: "JADWAL", value: schedules.length * 14 + 20 },
+              { label: "EVAL", value: (stats?.progress_report ?? 0) * 20 + 22 },
+              { label: "SKOR", value: Math.max(18, stats?.progress_belajar_persen ?? 0) },
+            ]}
+          />
+        </div>
+      </div>
+
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 maccalos-stagger-children">
         {statCards.map((c, i) => {
           const Icon = c.icon;
           return (
             <div
               key={i}
-              className={`bg-white p-5 rounded-2xl border ${c.border} shadow-sm hover:shadow-md transition-shadow`}
+              className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 hover:-translate-y-1 transition-all duration-500 group"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
                     {c.title}
                   </p>
-                  <h3 className="text-2xl font-bold text-gray-800 mt-1">
+                  <h3 className="font-display text-2xl font-extrabold text-stone-900 mt-1.5">
                     {c.value}
                   </h3>
-                  <p className="text-xs text-gray-400 mt-1">{c.subtitle}</p>
+                  <p className="text-xs text-stone-500 mt-1 font-medium">{c.subtitle}</p>
                 </div>
-                <div className={`p-3 rounded-2xl ${c.color}`}>
-                  <Icon size={24} />
+                <div className="w-11 h-11 rounded-xl bg-[#F5F4F0] dark:bg-[#0E1013] border border-transparent dark:border-[#23262D] text-[#14171F] dark:text-[#F4B840] group-hover:bg-[#14171F] group-hover:text-[#F4B840] transition-colors flex items-center justify-center shrink-0">
+                  <Icon size={20} />
                 </div>
               </div>
             </div>
@@ -168,12 +276,12 @@ export default function DashboardHome() {
         <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-bold text-gray-800 flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-[#b38867]" />
+              <UserCheck className="w-5 h-5 text-[#9a6f00]" />
               Mentor Pembimbing
             </h3>
             <Link
               to="/mentee-dashboard/mentor"
-              className="text-xs font-semibold text-[#b38867] hover:underline"
+              className="text-xs font-semibold text-[#9a6f00] hover:underline"
             >
               Detail
             </Link>
@@ -182,7 +290,7 @@ export default function DashboardHome() {
           {mentorData?.mentor ? (
             <div className="space-y-4">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-amber-100 text-[#b38867] flex items-center justify-center font-bold text-xl uppercase border-2 border-[#b38867]/20">
+                <div className="w-14 h-14 rounded-full bg-amber-100 text-[#9a6f00] flex items-center justify-center font-bold text-xl uppercase border-2 border-[#F4B840]/40">
                   {mentorData.mentor.name?.charAt(0) || "M"}
                 </div>
                 <div>
@@ -210,7 +318,7 @@ export default function DashboardHome() {
                     {mentorData.mentor.learning_activities.map((act) => (
                       <span
                         key={act.id}
-                        className="px-2 py-0.5 rounded-lg text-xs bg-amber-50 text-[#7B5E4A] font-medium border border-amber-200/60"
+                        className="px-2 py-0.5 rounded-lg text-xs bg-amber-50 text-[#9a6f00] font-medium border border-amber-200/60"
                       >
                         {act.title}
                       </span>
@@ -227,14 +335,36 @@ export default function DashboardHome() {
               </Link>
             </div>
           ) : (
-            <div className="text-center py-8">
-              <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto text-gray-400 mb-3">
-                <UserCheck size={24} />
+            <div className="text-center py-6 space-y-3">
+              <div className="w-12 h-12 rounded-full bg-amber-50 flex items-center justify-center mx-auto text-[#9a6f00]">
+                <KeyRound size={22} />
               </div>
-              <p className="text-sm font-semibold text-gray-700">Belum Ada Mentor</p>
-              <p className="text-xs text-gray-400 mt-1">
-                Admin sedang memproses pasangan mentor terbaik untuk Anda.
-              </p>
+              <div>
+                <p className="text-sm font-semibold text-gray-700">Belum Ada Mentor</p>
+                <p className="text-xs text-gray-400 mt-1">
+                  Masukkan kode undangan kelas dari mentor Anda untuk langsung bergabung.
+                </p>
+              </div>
+              <form onSubmit={handleJoinByCode} className="space-y-2 pt-1">
+                <input
+                  type="text"
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+                  placeholder="Kode: MCLS-XXXX"
+                  disabled={joiningClass}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs font-bold uppercase tracking-wider text-center focus:ring-2 focus:ring-[#F4B840] focus:outline-none"
+                />
+                {joinError && (
+                  <p className="text-[11px] text-red-600 font-medium">{joinError}</p>
+                )}
+                <button
+                  type="submit"
+                  disabled={joiningClass || !inviteCode.trim()}
+                  className="w-full py-2 bg-[#191C23] hover:bg-black text-[#F4B840] text-xs font-bold rounded-xl transition disabled:opacity-50"
+                >
+                  {joiningClass ? "Memproses..." : "Gabung Kelas"}
+                </button>
+              </form>
             </div>
           )}
         </div>
@@ -248,7 +378,7 @@ export default function DashboardHome() {
             </h3>
             <Link
               to="/mentee-dashboard/schedule"
-              className="text-xs font-semibold text-[#b38867] hover:underline"
+              className="text-xs font-semibold text-[#9a6f00] hover:underline"
             >
               Semua
             </Link>
@@ -316,7 +446,7 @@ export default function DashboardHome() {
             </h3>
             <Link
               to="/mentee-dashboard/tasks"
-              className="text-xs font-semibold text-[#b38867] hover:underline"
+              className="text-xs font-semibold text-[#9a6f00] hover:underline"
             >
               Buka Semua
             </Link>
@@ -359,7 +489,7 @@ export default function DashboardHome() {
                   )}
                   <Link
                     to="/mentee-dashboard/tasks"
-                    className="mt-2 text-xs font-medium text-[#b38867] hover:underline inline-flex items-center gap-1"
+                    className="mt-2 text-xs font-medium text-[#9a6f00] hover:underline inline-flex items-center gap-1"
                   >
                     Kerjakan / Kumpulkan &rarr;
                   </Link>

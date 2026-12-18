@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import {
@@ -14,16 +14,29 @@ import {
   CreditCard,
   FileText,
   LogOut,
-  Sparkles,
-  ChevronRight,
   Settings,
-  MessageSquare
+  MessageSquare,
+  KeyRound,
+  ClipboardList,
+  Video,
+  X,
 } from "lucide-react";
 
 export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { role, user, logout } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const handleToggle = () => setMobileOpen((prev) => !prev);
+    window.addEventListener("maccalos:toggle-sidebar", handleToggle);
+    return () => window.removeEventListener("maccalos:toggle-sidebar", handleToggle);
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -34,7 +47,7 @@ export default function Sidebar() {
   const menuConfig = {
     admin: [
       {
-        section: "Utama",
+        section: "Ringkasan",
         items: [
           { name: "Dashboard", path: "/admin-dashboard", icon: LayoutDashboard },
         ],
@@ -47,7 +60,7 @@ export default function Sidebar() {
         ],
       },
       {
-        section: "Master Data & Akademik",
+        section: "Akademik & Paket",
         items: [
           { name: "Learning Activities", path: "/admin-dashboard/learning-activities", icon: BookOpen },
           { name: "Paket Langganan", path: "/admin-dashboard/plans", icon: CreditCard },
@@ -56,46 +69,39 @@ export default function Sidebar() {
         ],
       },
       {
-        section: "Komunikasi",
+        section: "Komunikasi & Sistem",
         items: [
-          { name: "Notifikasi & Pengumuman", path: "/admin-dashboard/announcements", icon: Bell },
-        ],
-      },
-      {
-        section: "Pengaturan",
-        items: [
-          { name: "Pengaturan Akun", path: "/admin-dashboard/settings", icon: Settings },
+          { name: "Pengumuman", path: "/admin-dashboard/announcements", icon: Bell },
+          { name: "Pengaturan", path: "/admin-dashboard/settings", icon: Settings },
         ],
       },
     ],
     mentor: [
       {
-        section: "Utama",
+        section: "Workspace",
         items: [
           { name: "Dashboard", path: "/mentor-dashboard", icon: LayoutDashboard },
+          { name: "Kelas & Undangan", path: "/mentor-dashboard/classes", icon: KeyRound },
           { name: "Daftar Mentee", path: "/mentor-dashboard/mentees", icon: Users },
         ],
       },
       {
-        section: "Aktivitas Bimbingan",
+        section: "Bimbingan",
         items: [
+          { name: "Maccalos Live", path: "/mentor-dashboard/live", icon: Video },
           { name: "Jadwal Mentoring", path: "/mentor-dashboard/schedules", icon: Calendar },
+          { name: "Bank Soal & Ujian", path: "/mentor-dashboard/exams", icon: ClipboardList },
           { name: "Beri Tugas", path: "/mentor-dashboard/tasks", icon: CheckSquare },
           { name: "Review & Feedback", path: "/mentor-dashboard/reports", icon: Award },
           { name: "Upload Materi", path: "/mentor-dashboard/materials", icon: BookOpen },
         ],
       },
       {
-        section: "Komunikasi",
+        section: "Komunikasi & Akun",
         items: [
-          { name: "Pesan & Chat Mentee", path: "/mentor-dashboard/chat", icon: MessageSquare },
+          { name: "Chat Mentee", path: "/mentor-dashboard/chat", icon: MessageSquare },
           { name: "Pengumuman", path: "/mentor-dashboard/announcements", icon: Bell },
-        ],
-      },
-      {
-        section: "Pengaturan",
-        items: [
-          { name: "Pengaturan Akun", path: "/mentor-dashboard/settings", icon: Settings },
+          { name: "Pengaturan & Paket", path: "/mentor-dashboard/settings", icon: Settings },
         ],
       },
     ],
@@ -111,24 +117,21 @@ export default function Sidebar() {
         section: "Pembelajaran",
         items: [
           { name: "Materi & Aktivitas", path: "/mentee-dashboard/learning-activities", icon: BookOpen },
+          { name: "Ujian & Kuis", path: "/mentee-dashboard/exams", icon: ClipboardList },
           { name: "Tugas Saya", path: "/mentee-dashboard/tasks", icon: CheckSquare },
-          { name: "Laporan Perkembangan", path: "/mentee-dashboard/reports", icon: FileText },
-          { name: "Sertifikat Saya", path: "/mentee-dashboard/certificates", icon: Award },
+          { name: "Laporan Progres", path: "/mentee-dashboard/reports", icon: FileText },
+          { name: "Sertifikat", path: "/mentee-dashboard/certificates", icon: Award },
         ],
       },
       {
-        section: "Bimbingan & Mentor",
+        section: "Bimbingan & Akun",
         items: [
-          { name: "Jadwal Bimbingan", path: "/mentee-dashboard/schedule", icon: Calendar },
-          { name: "Mentor Pembimbing", path: "/mentee-dashboard/mentor", icon: UserCheck },
+          { name: "Maccalos Live", path: "/mentee-dashboard/live", icon: Video },
+          { name: "Jadwal Sesi", path: "/mentee-dashboard/schedule", icon: Calendar },
+          { name: "Mentor Saya", path: "/mentee-dashboard/mentor", icon: UserCheck },
           { name: "Chat Mentor", path: "/mentee-dashboard/chat", icon: MessageSquare },
           { name: "Pengumuman", path: "/mentee-dashboard/announcements", icon: Bell },
-        ],
-      },
-      {
-        section: "Pengaturan",
-        items: [
-          { name: "Pengaturan Akun", path: "/mentee-dashboard/settings", icon: Settings },
+          { name: "Pengaturan", path: "/mentee-dashboard/settings", icon: Settings },
         ],
       },
     ],
@@ -136,133 +139,219 @@ export default function Sidebar() {
 
   const sections = menuConfig[role] || [];
 
-  const getRoleDisplayName = (r) => {
-    switch (r) {
-      case "admin":
-        return "Admin Panel";
-      case "mentor":
-        return "Mentor Panel";
-      case "mentee":
-        return "Mentee Panel";
-      default:
-        return "Portal Mentoring";
-    }
+  const getRoleBadge = (r) => {
+    if (r === "admin") return "Admin";
+    if (r === "mentor") return "Mentor";
+    if (r === "mentee") return "Mentee";
+    return "Portal";
   };
 
   const isItemActive = (path) => {
-    if (path === "/admin-dashboard" || path === "/mentor-dashboard" || path === "/mentee-dashboard") {
+    if (
+      path === "/admin-dashboard" ||
+      path === "/mentor-dashboard" ||
+      path === "/mentee-dashboard"
+    ) {
       return location.pathname === path || location.pathname === path + "/";
     }
     return location.pathname === path || location.pathname.startsWith(path + "/");
   };
 
   return (
-    <aside className="w-68 bg-white border-r border-gray-200 flex flex-col justify-between h-screen sticky top-0 z-20 select-none shadow-xs">
-      {/* Top Header / Logo Section */}
-      <div>
-        <div className="p-6 border-b border-gray-100 flex items-center gap-3.5 group cursor-pointer" onClick={() => navigate(`/${role}-dashboard`)}>
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#b38867]/20 to-[#b38867]/5 flex items-center justify-center p-2 border border-[#b38867]/20 group-hover:scale-105 group-hover:rotate-2 transition-all duration-300 shadow-xs">
-            <img
-              src="/assets/Logo Sistem Mentoring.png"
-              alt="Logo"
-              className="w-full h-full object-contain drop-shadow-xs"
-            />
-          </div>
-          <div className="min-w-0">
-            <h1 className="font-bold text-gray-900 text-base leading-tight tracking-tight">
-              Aeterna
-            </h1>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
-                {getRoleDisplayName(role)}
-              </span>
-            </div>
-          </div>
-        </div>
+    <>
+      {/* Mobile Backdrop */}
+      {mobileOpen && (
+        <div
+          onClick={() => setMobileOpen(false)}
+          className="lg:hidden fixed inset-0 bg-[#0B0D12]/65 backdrop-blur-md z-40 animate-maccalos-backdrop-in"
+        />
+      )}
 
-        {/* Scrollable Navigation Area */}
-        <div className="px-4 py-5 overflow-y-auto max-h-[calc(100vh-175px)] space-y-6">
-          {sections.map((sec, sIdx) => (
-            <div key={sIdx} className="space-y-1.5">
-              {/* Section Header */}
-              <div className="px-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                {sec.section}
-              </div>
+      <aside
+        className={`w-[244px] shrink-0 bg-[#111215] text-zinc-400 border-r border-[#1E2025] flex flex-col justify-between h-dvh fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:z-30 select-none transform transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        }`}
+      >
+        {/* Subtle ambient accent glow at top */}
+        <div
+          aria-hidden="true"
+          className="absolute top-0 inset-x-0 h-32 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(to bottom, var(--maccalos-accent-soft), transparent)",
+            opacity: 0.45,
+          }}
+        />
 
-              {/* Menu Items */}
-              <ul className="space-y-1">
-                {sec.items.map((item, iIdx) => {
-                  const Icon = item.icon;
-                  const active = isItemActive(item.path);
-
-                  return (
-                    <li key={iIdx}>
-                      <button
-                        onClick={() => navigate(item.path)}
-                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold group transition-all duration-200 ease-in-out relative ${
-                          active
-                            ? "bg-gradient-to-r from-[#b38867] to-[#9c7152] text-white shadow-sm shadow-[#b38867]/30 translate-x-1"
-                            : "text-gray-600 hover:text-[#7B5E4A] hover:bg-amber-50/70 hover:translate-x-1.5"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <Icon
-                            size={17}
-                            className={`transition-all duration-200 ${
-                              active
-                                ? "text-white scale-110"
-                                : "text-gray-400 group-hover:text-[#b38867] group-hover:scale-110 group-hover:rotate-2"
-                            }`}
-                          />
-                          <span className="truncate">{item.name}</span>
-                        </div>
-
-                        {/* Animated Arrow / Active Indicator */}
-                        {active ? (
-                          <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                        ) : (
-                          <ChevronRight
-                            size={14}
-                            className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 text-gray-400 group-hover:text-[#b38867]"
-                          />
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Bottom User Profile & Logout Section */}
-      <div className="p-4 border-t border-gray-100 bg-gray-50/60">
-        <div className="p-3 bg-white rounded-2xl border border-gray-200/80 shadow-xs flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#b38867] to-[#7B5E4A] text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
-              {user?.name?.charAt(0) || "U"}
+        {/* Brand Header */}
+        <div className="relative z-10 px-4 h-14 border-b border-[#1E2025] flex items-center justify-between shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate(`/${role}-dashboard`)}
+            className="flex items-center gap-2.5 group cursor-pointer text-left min-w-0"
+          >
+            <div className="w-8 h-8 rounded-xl bg-[#16181D] border border-[#23262D] p-1.5 flex items-center justify-center shrink-0 group-hover:border-[#F4B840] transition">
+              <img
+                src="/assets/maccalos-logo.svg"
+                alt="Maccalos"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-gray-800 truncate leading-none">
-                {user?.name || "Pengguna"}
-              </p>
-              <p className="text-[10px] text-gray-400 capitalize mt-1 truncate">
-                {role || "Member"}
+              <div className="flex items-center gap-1.5">
+                <span className="font-display font-extrabold text-white text-sm tracking-tight leading-none">
+                  Maccalos
+                </span>
+                <span className="px-1.5 py-0.5 rounded bg-[#F4B840]/15 text-[#F4B840] border border-[#F4B840]/30 font-mono text-[9px] font-bold uppercase tracking-wider leading-none">
+                  {getRoleBadge(role)}
+                </span>
+              </div>
+              <p className="font-mono text-[9px] text-zinc-500 uppercase tracking-[0.12em] mt-1 truncate">
+                COMMAND CONSOLE
               </p>
             </div>
-          </div>
+          </button>
 
           <button
-            onClick={handleLogout}
-            title="Keluar dari akun"
-            className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all duration-200 shrink-0 group"
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Tutup menu navigasi"
+            className="lg:hidden p-1.5 text-zinc-400 hover:text-white hover:bg-white/10 rounded-lg transition"
           >
-            <LogOut size={16} className="group-hover:rotate-12 transition-transform duration-200" />
+            <X size={17} />
           </button>
         </div>
-      </div>
-    </aside>
+
+        {/* Navigation Links */}
+        <nav className="relative z-10 flex-1 overflow-y-auto maccalos-scroll-dark px-3 py-3.5 space-y-4">
+          {sections.map((sec, sIdx) => {
+            const baseIndex = sections
+              .slice(0, sIdx)
+              .reduce((acc, s) => acc + s.items.length, 0);
+
+            return (
+              <div key={sIdx} className="space-y-1">
+                <div
+                  className="px-2.5 pb-0.5 font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em] animate-maccalos-menu-in"
+                  style={{ animationDelay: `${(baseIndex + sIdx) * 45}ms` }}
+                >
+                  {sec.section}
+                </div>
+
+                <ul className="space-y-0.5">
+                  {sec.items.map((item, iIdx) => {
+                    const Icon = item.icon;
+                    const active = isItemActive(item.path);
+                    const isLiveItem = item.path.endsWith("/live");
+                    const itemOrder = baseIndex + iIdx + sIdx + 1;
+
+                    return (
+                      <li
+                        key={item.path}
+                        className="animate-maccalos-menu-in"
+                        style={{ animationDelay: `${itemOrder * 45}ms` }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => navigate(item.path)}
+                          className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12.5px] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] relative group cursor-pointer ${
+                            active
+                              ? "font-extrabold animate-maccalos-pill-in"
+                              : "text-zinc-400 font-medium hover:text-zinc-100 hover:bg-white/[0.06] hover:translate-x-1.5"
+                          }`}
+                          style={
+                            active
+                              ? {
+                                  backgroundColor: "var(--maccalos-accent)",
+                                  color: "var(--maccalos-accent-fg)",
+                                  boxShadow: "0 4px 18px -4px var(--maccalos-accent-glow)",
+                                }
+                              : undefined
+                          }
+                        >
+                          <Icon
+                            size={15}
+                            className={`shrink-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                              active
+                                ? "scale-105"
+                                : "text-zinc-500 group-hover:text-zinc-100 group-hover:scale-110"
+                            }`}
+                          />
+                          <span className="truncate flex-1 text-left transition-transform duration-500">
+                            {item.name}
+                          </span>
+                          {isLiveItem && (
+                            <span
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase transition-all duration-500 ${
+                                active
+                                  ? "bg-[#0B0C0E]/90 text-white"
+                                  : "bg-[#F4B840]/15 text-[#F4B840] border border-[#F4B840]/30"
+                              }`}
+                            >
+                              <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+                              LIVE
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </nav>
+
+        {/* Compact Bottom Telemetry & User Card */}
+        <div className="relative z-10 p-3 border-t border-[#1E2025] space-y-2 shrink-0">
+          <div className="px-3 py-2 rounded-xl bg-[#0E1013] border border-[#1E2025] flex items-center justify-between text-[10px] font-mono">
+            <span className="inline-flex items-center gap-1.5 text-zinc-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              SYSTEM ONLINE
+            </span>
+            <span className="text-[#F4B840] font-bold uppercase">
+              {getRoleBadge(role)}
+            </span>
+          </div>
+
+          <div className="p-2 rounded-xl bg-[#16181D] border border-[#23262D] flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => navigate(`/${role}-dashboard/settings`)}
+              className="flex items-center gap-2.5 min-w-0 flex-1 text-left group cursor-pointer"
+              title="Buka pengaturan akun"
+            >
+              <div
+                className="w-8 h-8 rounded-lg font-mono font-black text-xs flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: "var(--maccalos-accent)",
+                  color: "var(--maccalos-accent-fg)",
+                }}
+              >
+                {user?.name?.charAt(0)?.toUpperCase() || "U"}
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-white truncate leading-tight group-hover:text-[#F4B840] transition">
+                  {user?.name || "Pengguna"}
+                </p>
+                <p className="font-mono text-[10px] text-zinc-500 truncate mt-0.5">
+                  {user?.email || getRoleBadge(role)}
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Keluar dari akun"
+              aria-label="Keluar dari akun"
+              className="p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition shrink-0 cursor-pointer"
+            >
+              <LogOut size={14} />
+            </button>
+          </div>
+        </div>
+      </aside>
+    </>
   );
 }

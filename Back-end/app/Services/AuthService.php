@@ -2,42 +2,92 @@
 
 namespace App\Services;
 
-use App\Models\User;
+use App\Models\MentoringClass;
+use App\Models\Pairing;
 use App\Models\Role;
-use Illuminate\Support\Facades\Auth;
+use App\Models\User;
+use App\Models\Workspace;
+use App\Models\WorkspaceMember;
+use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Exception;
 
 class AuthService
 {
+    public function __construct(protected QuotaService $quotaService)
+    {
+    }
+
     /**
-     * Menangani proses registrasi user dan menetapkan role.
+     * Menangani proses registrasi user, penetapan role, dan provisioning Workspace / Join Kelas.
      */
     public function registerUser(array $data): array
     {
         return DB::transaction(function () use ($data) {
             $user = User::create([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'password' => Hash::make($data['password']),
+                'name'      => $data['name'],
+                'email'     => $data['email'],
+                'password'  => Hash::make($data['password']),
                 'is_active' => true,
             ]);
 
             $role = Role::where('name', $data['role'])->first();
-
             if (!$role) {
                 throw new Exception("Role '{$data['role']}' tidak ditemukan di sistem.");
             }
 
             $user->roles()->attach($role->id);
 
-            // token dibuat di dalam transaction yang sama
+            $workspace = null;
+            $joinedClass = null;
+
+            if ($data['role'] === 'Mentor') {
+                $workspace = $this->quotaService->provisionWorkspaceForMentor(
+                    $user,
+                    $data['plan_code'] ?? 'starter',
+                    $data['billing_cycle'] ?? 'monthly',
+                    $data['workspace_name'] ?? null
+                );
+            } elseif ($data['role'] === 'Mentee' && !empty($data['invite_code'])) {
+                $code = strtoupper(trim($data['invite_code']));
+                $class = MentoringClass::where('invite_code', $code)
+                    ->where('status', 'active')
+                    ->first();
+
+                if (!$class) {
+                    throw new Exception("Kode kelas '{$code}' tidak ditemukan atau sudah tidak aktif.");
+                }
+
+                $workspace = Workspace::where('id', $class->workspace_id)->lockForUpdate()->firstOrFail();
+                $this->quotaService->assertCanAddMentee($workspace, $user->id);
+
+                WorkspaceMember::firstOrCreate(
+                    ['workspace_id' => $workspace->id, 'user_id' => $user->id],
+                    ['role' => 'mentee', 'status' => 'active', 'joined_at' => now()]
+                );
+
+                Pairing::create([
+                    'workspace_id'    => $workspace->id,
+                    'class_id'        => $class->id,
+                    'mentor_id'       => $class->mentor_id,
+                    'mentee_id'       => $user->id,
+                    'duration_months' => 1,
+                    'status'          => 'active',
+                    'started_at'      => now()->toDateString(),
+                    'ended_at'        => now()->addMonth()->toDateString(),
+                    'notes'           => "Bergabung melalui kelas: {$class->title}",
+                ]);
+
+                $joinedClass = $class;
+            }
+
             $token = $user->createToken('auth_token')->plainTextToken;
 
             return [
-                'user' => $user,
-                'token' => $token,
+                'user'         => $user,
+                'token'        => $token,
+                'workspace'    => $workspace,
+                'joined_class' => $joinedClass,
             ];
         });
     }

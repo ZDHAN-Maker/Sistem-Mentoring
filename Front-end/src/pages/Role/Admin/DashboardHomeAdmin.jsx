@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import api from "../../../axiosInstance";
+import {
+  CircularArcGauge,
+  CommandKpiStrip,
+  GlowingSplineChart,
+} from "../../../components/ConsoleTelemetry";
 import { 
   Users, 
   UserCheck, 
@@ -87,7 +92,7 @@ const DashboardHomeAdmin = () => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center p-16 gap-3">
-        <RefreshCw className="animate-spin text-[#b38867]" size={32} />
+        <RefreshCw className="animate-spin text-[#9a6f00]" size={32} />
         <span className="text-gray-600 font-medium text-sm">Menyiapkan ringkasan ekosistem mentoring...</span>
       </div>
     );
@@ -127,8 +132,8 @@ const DashboardHomeAdmin = () => {
       value: stats?.total_pairing_aktif ?? 0, 
       sub: `${stats?.total_pairing_selesai ?? 0} Sesi telah selesai`,
       icon: Crown, 
-      color: "bg-[#b38867]/15 text-[#b38867]", 
-      border: "border-[#b38867]/20" 
+      color: "bg-[#F4B840]/15 text-[#9a6f00]", 
+      border: "border-[#F4B840]/40" 
     },
     { 
       title: "Jadwal Tutoring", 
@@ -153,40 +158,97 @@ const DashboardHomeAdmin = () => {
 
   return (
     <div className="space-y-6 w-full">
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-gray-900 via-gray-800 to-[#7B5E4A] rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative overflow-hidden">
+      {/* Command Header Banner with Background Image */}
+      <div className="bg-[#111215] rounded-2xl p-6 sm:p-7 text-white border border-[#23262D] shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative overflow-hidden">
+        <img
+          src="/assets/maccalos-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none select-none animate-maccalos-bg-drift"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0B0C0E]/92 via-[#111215]/78 to-[#0B0C0E]/88 pointer-events-none"
+        />
         <div className="space-y-2 relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold text-[#f8fafc] border border-white/15">
-            <ShieldCheck size={14} className="text-[#b38867]" />
-            <span>Pusat Kendali Administrator</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold uppercase tracking-wider">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              LIVE
+            </span>
+            <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-[0.16em]">
+              ADMIN COMMAND &bull; EKOSISTEM MENTORING
+            </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Ringkasan Ekosistem Mentoring
+          <h1 className="font-display text-2xl sm:text-[28px] font-black uppercase tracking-tight">
+            RINGKASAN EKOSISTEM MENTORING
           </h1>
-          <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-            Pantau performa program bimbingan, masa aktif langganan mentee, beban kuota mentor, serta jadwal sesi tutoring secara *real-time*.
+          <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            Pantau performa program bimbingan, masa aktif langganan mentee, beban kuota mentor, serta jadwal sesi tutoring secara real-time.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 relative z-10">
+        <div className="flex flex-wrap items-center gap-2.5 relative z-10 shrink-0">
           <button
+            type="button"
             onClick={fetchData}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-xl backdrop-blur-md border border-white/20 transition shadow-sm"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold bg-[#141519]/90 hover:bg-[#1E2025] text-white rounded-full border border-[#23262D] transition cursor-pointer"
           >
-            <RefreshCw size={15} />
-            <span>Perbarui Data</span>
+            <RefreshCw size={14} />
+            <span>Perbarui</span>
           </button>
           <Link
             to="/admin-dashboard/pairings"
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#b38867] hover:bg-[#a27355] text-white rounded-xl shadow-md transition"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-extrabold rounded-full transition maccalos-accent-pill"
           >
             <PlusCircle size={15} />
-            <span>Pasangkan Mentee</span>
+            <span>+ Pasangkan Mentee</span>
           </Link>
         </div>
+      </div>
 
-        {/* Decorative background element */}
-        <div className="absolute -right-10 -bottom-10 w-60 h-60 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
+      {/* Horizontal KPI Telemetry Strip */}
+      <CommandKpiStrip
+        items={[
+          { label: "TOTAL PENGGUNA", value: stats?.total_user ?? 0, sub: `${stats?.total_mentor ?? 0} Mentor • ${stats?.total_mentee ?? 0} Mentee`, highlight: true },
+          { label: "PAIRING AKTIF", value: stats?.total_pairing_aktif ?? 0, badge: "ACTIVE", sub: `${stats?.total_pairing_selesai ?? 0} sesi selesai` },
+          { label: "JADWAL TUTORING", value: stats?.total_jadwal ?? 0, sub: `${stats?.jadwal_mendatang ?? 0} mendatang` },
+          { label: "MENTEE TANPA PAIRING", value: stats?.mentees_tanpa_pairing ?? 0, badge: (stats?.mentees_tanpa_pairing ?? 0) > 0 ? "QUEUE" : "OK", sub: "Antrean pencocokan" },
+        ]}
+      />
+
+      {/* Signature Bento Row: Circular Gauge + Spline Stream */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-5">
+          <CircularArcGauge
+            overline="RASIO PAIRING"
+            title="TINGKAT PENJODOHAN MENTEE"
+            percentage={
+              (stats?.total_mentee ?? 0) > 0
+                ? Math.min(100, Math.round((((stats?.total_mentee ?? 0) - (stats?.mentees_tanpa_pairing ?? 0)) / stats.total_mentee) * 100))
+                : 100
+            }
+            centerSub="TERPASANG"
+            footerLeft="MENTEE AKTIF"
+            footerRight={`${stats?.total_pairing_aktif ?? 0} PAIRING`}
+          />
+        </div>
+        <div className="lg:col-span-7">
+          <GlowingSplineChart
+            overline="PLATFORM TELEMETRY"
+            title="DISTRIBUSI AKTIVITAS EKOSISTEM"
+            metricLabel="TOTAL ENTRIES"
+            metricValue={`${(stats?.total_user ?? 0) + pairings.length + schedules.length}`}
+            series={[
+              { label: "MENTOR", value: (stats?.total_mentor ?? 0) * 12 + 14 },
+              { label: "MENTEE", value: (stats?.total_mentee ?? 0) * 10 + 18 },
+              { label: "PAIRING", value: pairings.length * 14 + 20 },
+              { label: "TOPIK", value: activities.length * 12 + 16 },
+              { label: "JADWAL", value: schedules.length * 14 + 22 },
+              { label: "SERTI", value: (stats?.sertifikat_diterbitkan ?? 0) * 12 + 15 },
+            ]}
+          />
+        </div>
       </div>
 
       {error && (
@@ -197,23 +259,23 @@ const DashboardHomeAdmin = () => {
       )}
 
       {/* Grid Primary Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full maccalos-stagger-children">
         {primaryCards.map((card, idx) => {
           const Icon = card.icon;
           return (
             <div
               key={idx}
-              className={`bg-white p-5 rounded-2xl border ${card.border} shadow-sm hover:shadow-md transition flex items-start justify-between relative overflow-hidden`}
+              className="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-2xs hover:shadow-md hover:border-stone-300 hover:-translate-y-1 transition-all duration-500 flex items-start justify-between relative overflow-hidden group"
             >
               <div className="space-y-1">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{card.title}</p>
-                <p className="text-3xl font-extrabold text-gray-800">{card.value}</p>
-                <p className={`text-xs mt-1 ${card.alert ? "text-amber-600 font-bold" : "text-gray-400 font-medium"}`}>
+                <p className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">{card.title}</p>
+                <p className="font-display text-3xl font-extrabold text-stone-900">{card.value}</p>
+                <p className={`text-xs mt-1 ${card.alert ? "text-amber-600 font-bold" : "text-stone-500 font-medium"}`}>
                   {card.sub}
                 </p>
               </div>
-              <div className={`p-3 rounded-2xl ${card.color} shrink-0`}>
-                <Icon size={24} />
+              <div className="w-11 h-11 rounded-xl bg-[#F5F4F0] dark:bg-[#0E1013] border border-transparent dark:border-[#23262D] text-[#14171F] dark:text-[#F4B840] group-hover:bg-[#14171F] group-hover:text-[#F4B840] transition-colors flex items-center justify-center shrink-0">
+                <Icon size={20} />
               </div>
             </div>
           );
@@ -227,10 +289,10 @@ const DashboardHomeAdmin = () => {
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <Crown size={18} className="text-[#b38867]" />
+                <Crown size={18} className="text-[#9a6f00]" />
                 <h3 className="font-bold text-gray-800 text-sm">Status Masa Langganan</h3>
               </div>
-              <Link to="/admin-dashboard/plans" className="text-xs font-semibold text-[#b38867] hover:underline">
+              <Link to="/admin-dashboard/plans" className="text-xs font-semibold text-[#9a6f00] hover:underline">
                 Kelola Paket
               </Link>
             </div>
@@ -293,7 +355,7 @@ const DashboardHomeAdmin = () => {
               </div>
               <Link
                 to="/admin-dashboard/pairings"
-                className="px-3 py-1.5 bg-[#b38867] hover:bg-[#a27355] text-white font-semibold rounded-lg shrink-0 transition"
+                className="px-3 py-1.5 bg-[#14171F] hover:bg-black text-[#F4B840] font-semibold rounded-lg shrink-0 transition"
               >
                 Pasangkan
               </Link>
@@ -306,10 +368,10 @@ const DashboardHomeAdmin = () => {
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <Calendar size={18} className="text-[#b38867]" />
+                <Calendar size={18} className="text-[#9a6f00]" />
                 <h3 className="font-bold text-gray-800 text-sm">Jadwal Bimbingan Mentoring Terdekat</h3>
               </div>
-              <Link to="/admin-dashboard/schedules" className="text-xs font-semibold text-[#b38867] hover:underline flex items-center gap-1">
+              <Link to="/admin-dashboard/schedules" className="text-xs font-semibold text-[#9a6f00] hover:underline flex items-center gap-1">
                 Kelola Semua Jadwal <ArrowRight size={13} />
               </Link>
             </div>
@@ -359,7 +421,7 @@ const DashboardHomeAdmin = () => {
 
           <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
             <span>Total Agenda Terjadwal: <strong>{stats?.total_jadwal ?? 0} Sesi</strong></span>
-            <Link to="/admin-dashboard/schedules" className="text-[#b38867] hover:underline font-semibold">
+            <Link to="/admin-dashboard/schedules" className="text-[#9a6f00] hover:underline font-semibold">
               Buka Kalender Mentoring →
             </Link>
           </div>
@@ -375,7 +437,7 @@ const DashboardHomeAdmin = () => {
           </div>
           <Link
             to="/admin-dashboard/pairings"
-            className="text-xs font-semibold text-[#b38867] hover:underline flex items-center gap-1"
+            className="text-xs font-semibold text-[#9a6f00] hover:underline flex items-center gap-1"
           >
             Buka Manajemen Pairing <ArrowRight size={14} />
           </Link>
@@ -414,7 +476,7 @@ const DashboardHomeAdmin = () => {
 
                     {/* Paket Langganan */}
                     <td className="py-3.5 px-6">
-                      <span className="font-semibold text-[#b38867] block">
+                      <span className="font-semibold text-[#9a6f00] block">
                         {item.subscription_name || item.subscription_plan?.title || "Paket Standar"}
                       </span>
                       <span className="text-[11px] text-gray-400">
@@ -445,7 +507,7 @@ const DashboardHomeAdmin = () => {
                     <td className="py-3.5 px-6 text-center">
                       <Link
                         to="/admin-dashboard/pairings"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#b38867] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#9a6f00] hover:underline"
                       >
                         <Eye size={13} />
                         <span>Kelola</span>
@@ -471,10 +533,10 @@ const DashboardHomeAdmin = () => {
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-gray-100">
             <div className="flex items-center gap-2">
-              <BookOpen size={18} className="text-[#b38867]" />
+              <BookOpen size={18} className="text-[#9a6f00]" />
               <h3 className="font-bold text-gray-800 text-sm">Bidang Keahlian Pembelajaran</h3>
             </div>
-            <Link to="/admin-dashboard/learning-activities" className="text-xs font-semibold text-[#b38867] hover:underline">
+            <Link to="/admin-dashboard/learning-activities" className="text-xs font-semibold text-[#9a6f00] hover:underline">
               Kelola Semua ({activities.length})
             </Link>
           </div>
@@ -483,7 +545,7 @@ const DashboardHomeAdmin = () => {
             {activities.length > 0 ? (
               activities.map((act) => (
                 <div key={act.id} className="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-start gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-[#b38867]/15 text-[#b38867] flex items-center justify-center font-bold text-xs shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-[#F4B840]/15 text-[#9a6f00] flex items-center justify-center font-bold text-xs shrink-0">
                     <Sparkles size={13} />
                   </div>
                   <div className="min-w-0">
@@ -504,7 +566,7 @@ const DashboardHomeAdmin = () => {
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-gray-100">
             <div className="flex items-center gap-2">
-              <Activity size={18} className="text-[#b38867]" />
+              <Activity size={18} className="text-[#9a6f00]" />
               <h3 className="font-bold text-gray-800 text-sm">Pusat Navigasi & Tindakan Cepat</h3>
             </div>
           </div>

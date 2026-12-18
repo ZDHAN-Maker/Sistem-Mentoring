@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none">
+  <defs>
+    <linearGradient id="baseGrad" x1="0" y1="0" x2="1600" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14171D"/>
+      <stop offset="55%" stop-color="#191C23"/>
+      <stop offset="100%" stop-color="#20242E"/>
+    </linearGradient>
+    <radialGradient id="amberGlowTop" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1220 180) rotate(135) scale(620 420)">
+      <stop offset="0%" stop-color="#F4B840" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#F4B840" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#191C23" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="amberGlowBottom" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(260 760) rotate(25) scale(560 360)">
+      <stop offset="0%" stop-color="#F4B840" stop-opacity="0.14"/>
+      <stop offset="65%" stop-color="#F4B840" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#191C23" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="softGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#baseGrad)"/>
+  <rect width="1600" height="900" fill="url(#softGrid)"/>
+  <rect width="1600" height="900" fill="url(#amberGlowTop)"/>
+  <rect width="1600" height="900" fill="url(#amberGlowBottom)"/>
+
+  <!-- Subtle architectural curves -->
+  <path d="M-120 720 C 320 560, 740 820, 1240 620 C 1450 535, 1600 440, 1720 390" stroke="#F4B840" stroke-opacity="0.14" stroke-width="1.5"/>
+  <path d="M-120 760 C 340 600, 780 860, 1280 660 C 1480 575, 1620 490, 1720 440" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+
+  <!-- Minimalist ambient rings -->
+  <circle cx="1280" cy="240" r="220" stroke="#F4B840" stroke-opacity="0.08" stroke-width="1"/>
+  <circle cx="1280" cy="240" r="320" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+</svg>

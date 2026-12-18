@@ -78,6 +78,14 @@ class LearningActivityController extends Controller
      */
     public function syncMentorActivities(SyncExpertiseRequest $request, User $mentor)
     {
+        $authUser = $request->user();
+        if (!$authUser->hasRole('Admin') && (int) $mentor->id !== (int) $authUser->id) {
+            return response()->json([
+                'status'  => 'forbidden',
+                'message' => 'Anda tidak berhak mengubah bidang keahlian mentor lain.'
+            ], 403);
+        }
+
         try {
             $changes = $this->activityService->syncMentorActivities($mentor, $request->learning_activity_ids);
 
