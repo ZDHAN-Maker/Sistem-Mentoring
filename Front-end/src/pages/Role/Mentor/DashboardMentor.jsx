@@ -20,8 +20,13 @@ const MentorChat = lazy(() => import("./MentorChat"));
 const MaccalosLivePage = lazy(() => import("../../Live/MaccalosLivePage"));
 
 const PageSkeleton = () => (
-  <div className="p-8 text-center font-mono text-xs uppercase tracking-wider text-stone-400">
-    Memuat modul...
+  <div className="space-y-4 py-6 animate-maccalos-fade-up">
+    <div className="h-28 rounded-2xl bg-white border border-stone-200/80 animate-pulse" />
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="h-24 rounded-2xl bg-white border border-stone-200/80 animate-pulse" />
+      <div className="h-24 rounded-2xl bg-white border border-stone-200/80 animate-pulse" />
+      <div className="h-24 rounded-2xl bg-white border border-stone-200/80 animate-pulse" />
+    </div>
   </div>
 );
 
@@ -38,8 +43,8 @@ const DashboardMentor = () => {
         <Navbar />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0 max-w-[1440px] mx-auto">
-          <PageTransition>
-            <Suspense fallback={<PageSkeleton />}>
+          <Suspense fallback={<PageSkeleton />}>
+            <PageTransition>
               <Routes>
                 <Route path="/" element={<DashboardHome />} />
                 <Route path="/mentees" element={<ListOfMentees />} />
@@ -55,8 +60,8 @@ const DashboardMentor = () => {
                 <Route path="/announcements" element={<AnnouncementsMentor />} />
                 <Route path="/settings" element={<SettingsMentor />} />
               </Routes>
-            </Suspense>
-          </PageTransition>
+            </PageTransition>
+          </Suspense>
         </main>
       </div>
     </div>

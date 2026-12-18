@@ -127,7 +127,7 @@ export default function TutoringSchedule() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div key={filter} className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-maccalos-tab-in maccalos-stagger-children">
           {filteredSchedules.map(sch => {
             const isUpcoming = new Date(sch.end_time || sch.start_time) >= now;
             return (

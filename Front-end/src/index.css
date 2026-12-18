@@ -39,12 +39,19 @@
 }
 
 :root {
+  --default-transition-duration: 480ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   --maccalos-accent: #f4b840;
   --maccalos-accent-hover: #eab308;
   --maccalos-accent-soft: rgba(244, 184, 64, 0.14);
   --maccalos-accent-border: rgba(244, 184, 64, 0.34);
   --maccalos-accent-glow: rgba(244, 184, 64, 0.28);
   --maccalos-accent-fg: #0b0c0e;
+}
+
+body {
+  transition: background-color 600ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 600ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Dynamic Accent Synchronization across all 5 Switchable Tones */
@@ -366,22 +373,22 @@
 @keyframes maccalos-fade-up {
   from {
     opacity: 0;
-    transform: translate3d(0, 20px, 0);
+    transform: translate3d(0, 24px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
 @keyframes maccalos-fade-slide {
   from {
     opacity: 0;
-    transform: translate3d(-18px, 0, 0);
+    transform: translate3d(-22px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
@@ -426,11 +433,11 @@
 }
 
 .animate-maccalos-fade-up {
-  animation: maccalos-fade-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-fade-up 850ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .animate-maccalos-fade-slide {
-  animation: maccalos-fade-slide 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-fade-slide 800ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .animate-maccalos-float-slow,
@@ -441,17 +448,61 @@
 }
 
 .animate-maccalos-bar-fill {
-  animation: maccalos-bar-fill 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-bar-fill 1150ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-maccalos-page-in {
-  animation: maccalos-fade-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-fade-up 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 @keyframes maccalos-route-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.992);
+    transform: translate3d(0, 26px, 0) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes maccalos-section-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes maccalos-tab-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes maccalos-menu-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes maccalos-pill-in {
+  from {
+    opacity: 0.7;
+    transform: scale(0.96);
   }
   to {
     opacity: 1;
@@ -462,11 +513,11 @@
 @keyframes maccalos-title-glide {
   from {
     opacity: 0;
-    transform: translate3d(-12px, 0, 0);
+    transform: translate3d(-18px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
@@ -476,7 +527,7 @@
     transform-origin: left;
     opacity: 0.95;
   }
-  68% {
+  72% {
     transform: scaleX(1);
     transform-origin: left;
     opacity: 0.95;
@@ -488,45 +539,89 @@
   }
 }
 
-@keyframes maccalos-modal-enter {
+@keyframes maccalos-backdrop-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes maccalos-modal-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
 .animate-maccalos-route-enter {
-  animation: maccalos-route-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: maccalos-route-enter 950ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .animate-maccalos-title-glide {
-  animation: maccalos-title-glide 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-title-glide 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-maccalos-route-sweep {
-  animation: maccalos-route-sweep 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-route-sweep 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.animate-maccalos-modal-enter {
-  animation: maccalos-modal-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.animate-maccalos-backdrop-in {
+  animation: maccalos-backdrop-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Crisp Staggered Reveal */
+.animate-maccalos-modal-enter,
+.maccalos-modal-backdrop > * {
+  animation: maccalos-modal-enter 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-maccalos-menu-in {
+  animation: maccalos-menu-in 800ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-maccalos-pill-in {
+  animation: maccalos-pill-in 680ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-maccalos-tab-in {
+  animation: maccalos-tab-in 780ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Automatic Cascading Reveal for All Role Menus (Admin, Mentor, Mentee) */
+.maccalos-route-stage > div > * {
+  animation: maccalos-section-reveal 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.maccalos-route-stage > div > *:nth-child(1) { animation-delay: 80ms; }
+.maccalos-route-stage > div > *:nth-child(2) { animation-delay: 200ms; }
+.maccalos-route-stage > div > *:nth-child(3) { animation-delay: 320ms; }
+.maccalos-route-stage > div > *:nth-child(4) { animation-delay: 440ms; }
+.maccalos-route-stage > div > *:nth-child(5) { animation-delay: 560ms; }
+.maccalos-route-stage > div > *:nth-child(6) { animation-delay: 680ms; }
+.maccalos-route-stage > div > *:nth-child(7) { animation-delay: 800ms; }
+.maccalos-route-stage > div > *:nth-child(8) { animation-delay: 900ms; }
+.maccalos-route-stage > div > *:nth-child(n + 8) { animation-delay: 900ms; }
+.maccalos-route-stage > div > .animate-maccalos-tab-in {
+  animation: maccalos-tab-in 780ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: 0ms !important;
+}
+
+/* Graceful Staggered Reveal for Card Grids & Lists */
 .maccalos-stagger-children > * {
-  animation: maccalos-fade-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: maccalos-fade-up 850ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
-.maccalos-stagger-children > *:nth-child(1) { animation-delay: 0ms; }
-.maccalos-stagger-children > *:nth-child(2) { animation-delay: 30ms; }
-.maccalos-stagger-children > *:nth-child(3) { animation-delay: 60ms; }
-.maccalos-stagger-children > *:nth-child(4) { animation-delay: 90ms; }
-.maccalos-stagger-children > *:nth-child(5) { animation-delay: 120ms; }
-.maccalos-stagger-children > *:nth-child(6) { animation-delay: 150ms; }
-.maccalos-stagger-children > *:nth-child(7) { animation-delay: 180ms; }
-.maccalos-stagger-children > *:nth-child(8) { animation-delay: 200ms; }
+.maccalos-stagger-children > *:nth-child(1) { animation-delay: 40ms; }
+.maccalos-stagger-children > *:nth-child(2) { animation-delay: 135ms; }
+.maccalos-stagger-children > *:nth-child(3) { animation-delay: 230ms; }
+.maccalos-stagger-children > *:nth-child(4) { animation-delay: 325ms; }
+.maccalos-stagger-children > *:nth-child(5) { animation-delay: 420ms; }
+.maccalos-stagger-children > *:nth-child(6) { animation-delay: 515ms; }
+.maccalos-stagger-children > *:nth-child(7) { animation-delay: 610ms; }
+.maccalos-stagger-children > *:nth-child(n + 8) { animation-delay: 700ms; }
 
 /* Sleek Thin Scrollbars */
 .maccalos-scroll-dark {
@@ -567,6 +662,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --default-transition-duration: 0ms;
+  }
   .animate-maccalos-fade-up,
   .animate-maccalos-fade-slide,
   .animate-maccalos-float-slow,
@@ -577,8 +675,15 @@
   .animate-maccalos-route-enter,
   .animate-maccalos-title-glide,
   .animate-maccalos-route-sweep,
+  .animate-maccalos-backdrop-in,
   .animate-maccalos-modal-enter,
+  .animate-maccalos-menu-in,
+  .animate-maccalos-pill-in,
+  .animate-maccalos-tab-in,
+  .maccalos-modal-backdrop > *,
+  .maccalos-route-stage > div > *,
   .maccalos-stagger-children > * {
     animation: none !important;
+    transition: none !important;
   }
 }

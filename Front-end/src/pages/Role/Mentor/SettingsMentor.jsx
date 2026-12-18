@@ -370,7 +370,7 @@ export default function SettingsMentor() {
 
       {/* Tab 1: Profil Mentor */}
       {activeTab === "profile" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl animate-maccalos-tab-in">
           <form onSubmit={handleProfileSubmit} className="space-y-5">
             <div className="flex items-center gap-5 pb-5 border-b border-gray-100">
               <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#14171F] to-[#262B3A] text-white font-bold text-2xl flex items-center justify-center shadow-xs">
@@ -471,7 +471,7 @@ export default function SettingsMentor() {
 
       {/* Tab 2: Bidang Keahlian */}
       {activeTab === "expertises" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl space-y-6">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl space-y-6 animate-maccalos-tab-in">
           <div className="space-y-1 pb-4 border-b border-gray-100">
             <h3 className="font-bold text-gray-800 text-base">Bidang Spesialisasi & Kurikulum</h3>
             <p className="text-xs text-gray-500">
@@ -532,7 +532,7 @@ export default function SettingsMentor() {
 
       {/* Tab 3b: Paket & Kuota Workspace */}
       {activeTab === "workspace" && (
-        <div className="space-y-6 max-w-4xl">
+        <div className="space-y-6 max-w-4xl animate-maccalos-tab-in">
           <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
               <div>
@@ -719,7 +719,7 @@ export default function SettingsMentor() {
 
       {/* Tab 3: Keamanan */}
       {activeTab === "security" && (
-        <div className="space-y-6">
+        <div className="space-y-6 animate-maccalos-tab-in">
           <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
           <form onSubmit={handlePasswordSubmit} className="space-y-5">
             <div className="space-y-1 pb-4 border-b border-gray-100">
@@ -789,7 +789,7 @@ export default function SettingsMentor() {
 
       {/* Tab 4: Preferensi Notifikasi */}
       {activeTab === "notifications" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl space-y-5">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl space-y-5 animate-maccalos-tab-in">
           <div className="space-y-1 pb-4 border-b border-gray-100">
             <h3 className="font-bold text-gray-800 text-base">Preferensi Notifikasi Bimbingan</h3>
             <p className="text-xs text-gray-500">

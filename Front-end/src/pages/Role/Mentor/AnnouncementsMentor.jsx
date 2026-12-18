@@ -174,11 +174,11 @@ export default function AnnouncementsMentor() {
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div key={String(filterUnread)} className="space-y-3 animate-maccalos-tab-in maccalos-stagger-children">
           {notifications.map((item) => (
             <div
               key={item.id}
-              className={`p-4 sm:p-5 rounded-xl border transition-all duration-200 flex items-start gap-4 ${
+              className={`p-4 sm:p-5 rounded-xl border transition-all duration-500 flex items-start gap-4 ${
                 !item.is_read
                   ? "bg-amber-50/40 border-amber-200 shadow-sm"
                   : "bg-white border-gray-200 hover:border-gray-300"

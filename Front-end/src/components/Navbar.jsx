@@ -417,7 +417,7 @@ const Navbar = () => {
           </div>
 
           {showQuickResults && (
-            <div className="absolute left-0 right-0 mt-1.5 bg-white border border-stone-200 rounded-2xl shadow-2xl overflow-hidden z-50 py-1.5">
+            <div className="absolute left-0 right-0 mt-1.5 bg-white border border-stone-200 rounded-2xl shadow-2xl overflow-hidden z-50 py-1.5 animate-maccalos-modal-enter">
               {filteredQuickRoutes.length === 0 ? (
                 <p className="px-3.5 py-2 text-xs text-stone-400">Halaman tidak ditemukan.</p>
               ) : (
@@ -430,10 +430,10 @@ const Navbar = () => {
                       setQuickQuery('');
                       setShowQuickResults(false);
                     }}
-                    className="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-700 hover:bg-stone-50 flex items-center justify-between gap-2 cursor-pointer"
+                    className="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-700 hover:bg-stone-50 hover:pl-4 flex items-center justify-between gap-2 transition-all duration-500 cursor-pointer group"
                   >
                     <span>{item.title}</span>
-                    <ArrowRight size={12} className="text-stone-400" />
+                    <ArrowRight size={12} className="text-stone-400 transition-transform duration-500 group-hover:translate-x-1" />
                   </button>
                 ))
               )}
@@ -457,8 +457,8 @@ const Navbar = () => {
                   onClick={() => setAccent(preset.id)}
                   title={preset.label}
                   aria-label={`Aksen ${preset.label}`}
-                  className={`w-3.5 h-3.5 rounded-full transition-transform cursor-pointer ${
-                    selected ? 'scale-125 ring-2 ring-offset-1 ring-offset-transparent ring-white' : 'opacity-65 hover:opacity-100 hover:scale-110'
+                  className={`w-3.5 h-3.5 rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer ${
+                    selected ? 'scale-125 ring-2 ring-offset-1 ring-offset-transparent ring-white' : 'opacity-65 hover:opacity-100 hover:scale-115'
                   }`}
                   style={{
                     backgroundColor: preset.hex,
@@ -480,7 +480,7 @@ const Navbar = () => {
             onClick={toggleTheme}
             title={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
             aria-label={isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
-            className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer border bg-white text-stone-600 border-stone-200/90 hover:border-[#F4B840] shadow-2xs"
+            className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer border bg-white text-stone-600 border-stone-200/90 hover:border-[#F4B840] hover:rotate-12 shadow-2xs"
           >
             {isDark ? (
               <Sun size={14} className="text-[#F4B840]" />

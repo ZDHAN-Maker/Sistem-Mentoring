@@ -57,7 +57,7 @@ export default function ModalPortal({
       role="dialog"
       aria-modal="true"
       onMouseDown={handleBackdropMouseDown}
-      className={`fixed inset-0 z-[120] flex items-center justify-center bg-[#0B0D12]/60 backdrop-blur-md p-4 overflow-hidden overscroll-none ${className}`}
+      className={`maccalos-modal-backdrop animate-maccalos-backdrop-in fixed inset-0 z-[120] flex items-center justify-center bg-[#0B0D12]/60 backdrop-blur-md p-4 overflow-hidden overscroll-none ${className}`}
     >
       {children}
     </div>,

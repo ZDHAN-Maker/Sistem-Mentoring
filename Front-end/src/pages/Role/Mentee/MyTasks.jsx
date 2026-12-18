@@ -202,7 +202,7 @@ export default function MyTasks() {
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div key={activeTab} className="space-y-4 animate-maccalos-tab-in maccalos-stagger-children">
           {filteredTasks.map(task => {
             const sub = submissionMap[task.id];
             const isReviewed = sub && (sub.status === "reviewed" || sub.status === "completed");

@@ -222,7 +222,7 @@ export default function SettingsAdmin() {
 
       {/* Tab 1: Profil Admin */}
       {activeTab === "profile" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl animate-maccalos-tab-in">
           <form onSubmit={handleProfileSubmit} className="space-y-5">
             <div className="flex items-center gap-5 pb-5 border-b border-gray-100">
               <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#14171F] to-[#262B3A] text-white font-bold text-2xl flex items-center justify-center shadow-xs">
@@ -304,7 +304,7 @@ export default function SettingsAdmin() {
 
       {/* Tab 2: Keamanan & Password */}
       {activeTab === "security" && (
-        <div className="space-y-6">
+        <div className="space-y-6 animate-maccalos-tab-in">
           <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
           <form onSubmit={handlePasswordSubmit} className="space-y-5">
             <div className="space-y-1 pb-4 border-b border-gray-100">
@@ -374,7 +374,7 @@ export default function SettingsAdmin() {
 
       {/* Tab 3: Konfigurasi Platform */}
       {activeTab === "system" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl animate-maccalos-tab-in">
           <form onSubmit={handleSystemSubmit} className="space-y-5">
             <div className="space-y-1 pb-4 border-b border-gray-100">
               <h3 className="font-bold text-gray-800 text-base">Konfigurasi Umum Platform</h3>

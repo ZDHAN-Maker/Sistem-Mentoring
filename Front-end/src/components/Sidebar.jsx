@@ -163,12 +163,12 @@ export default function Sidebar() {
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden fixed inset-0 bg-[#0B0D12]/65 backdrop-blur-md z-40 transition-opacity"
+          className="lg:hidden fixed inset-0 bg-[#0B0D12]/65 backdrop-blur-md z-40 animate-maccalos-backdrop-in"
         />
       )}
 
       <aside
-        className={`w-[244px] shrink-0 bg-[#111215] text-zinc-400 border-r border-[#1E2025] flex flex-col justify-between h-dvh fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:z-30 select-none transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`w-[244px] shrink-0 bg-[#111215] text-zinc-400 border-r border-[#1E2025] flex flex-col justify-between h-dvh fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:z-30 select-none transform transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -224,66 +224,82 @@ export default function Sidebar() {
 
         {/* Navigation Links */}
         <nav className="relative z-10 flex-1 overflow-y-auto maccalos-scroll-dark px-3 py-3.5 space-y-4">
-          {sections.map((sec, sIdx) => (
-            <div key={sIdx} className="space-y-1">
-              <div className="px-2.5 pb-0.5 font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em]">
-                {sec.section}
-              </div>
+          {sections.map((sec, sIdx) => {
+            const baseIndex = sections
+              .slice(0, sIdx)
+              .reduce((acc, s) => acc + s.items.length, 0);
 
-              <ul className="space-y-0.5">
-                {sec.items.map((item, iIdx) => {
-                  const Icon = item.icon;
-                  const active = isItemActive(item.path);
-                  const isLiveItem = item.path.endsWith("/live");
+            return (
+              <div key={sIdx} className="space-y-1">
+                <div
+                  className="px-2.5 pb-0.5 font-mono text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em] animate-maccalos-menu-in"
+                  style={{ animationDelay: `${(baseIndex + sIdx) * 45}ms` }}
+                >
+                  {sec.section}
+                </div>
 
-                  return (
-                    <li key={iIdx}>
-                      <button
-                        type="button"
-                        onClick={() => navigate(item.path)}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12.5px] transition-all duration-200 relative group cursor-pointer ${
-                          active
-                            ? "font-extrabold"
-                            : "text-zinc-400 font-medium hover:text-zinc-100 hover:bg-white/[0.05]"
-                        }`}
-                        style={
-                          active
-                            ? {
-                                backgroundColor: "var(--maccalos-accent)",
-                                color: "var(--maccalos-accent-fg)",
-                                boxShadow: "0 4px 16px -4px var(--maccalos-accent-glow)",
-                              }
-                            : undefined
-                        }
+                <ul className="space-y-0.5">
+                  {sec.items.map((item, iIdx) => {
+                    const Icon = item.icon;
+                    const active = isItemActive(item.path);
+                    const isLiveItem = item.path.endsWith("/live");
+                    const itemOrder = baseIndex + iIdx + sIdx + 1;
+
+                    return (
+                      <li
+                        key={item.path}
+                        className="animate-maccalos-menu-in"
+                        style={{ animationDelay: `${itemOrder * 45}ms` }}
                       >
-                        <Icon
-                          size={15}
-                          className={`shrink-0 transition-colors ${
+                        <button
+                          type="button"
+                          onClick={() => navigate(item.path)}
+                          className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12.5px] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] relative group cursor-pointer ${
                             active
-                              ? ""
-                              : "text-zinc-500 group-hover:text-zinc-200"
+                              ? "font-extrabold animate-maccalos-pill-in"
+                              : "text-zinc-400 font-medium hover:text-zinc-100 hover:bg-white/[0.06] hover:translate-x-1.5"
                           }`}
-                        />
-                        <span className="truncate flex-1 text-left">{item.name}</span>
-                        {isLiveItem && (
-                          <span
-                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase ${
+                          style={
+                            active
+                              ? {
+                                  backgroundColor: "var(--maccalos-accent)",
+                                  color: "var(--maccalos-accent-fg)",
+                                  boxShadow: "0 4px 18px -4px var(--maccalos-accent-glow)",
+                                }
+                              : undefined
+                          }
+                        >
+                          <Icon
+                            size={15}
+                            className={`shrink-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                               active
-                                ? "bg-[#0B0C0E]/90 text-white"
-                                : "bg-[#F4B840]/15 text-[#F4B840] border border-[#F4B840]/30"
+                                ? "scale-105"
+                                : "text-zinc-500 group-hover:text-zinc-100 group-hover:scale-110"
                             }`}
-                          >
-                            <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-                            LIVE
+                          />
+                          <span className="truncate flex-1 text-left transition-transform duration-500">
+                            {item.name}
                           </span>
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+                          {isLiveItem && (
+                            <span
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase transition-all duration-500 ${
+                                active
+                                  ? "bg-[#0B0C0E]/90 text-white"
+                                  : "bg-[#F4B840]/15 text-[#F4B840] border border-[#F4B840]/30"
+                              }`}
+                            >
+                              <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+                              LIVE
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
         </nav>
 
         {/* Compact Bottom Telemetry & User Card */}
