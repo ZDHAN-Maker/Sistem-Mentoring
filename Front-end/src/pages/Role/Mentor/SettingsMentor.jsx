@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../../../axiosInstance";
 import { useAuth } from "../../../context/useAuth";
+import TwoFactorSettingsCard from "../../../components/TwoFactorSettingsCard";
 import { 
   User, 
   Shield, 
@@ -706,7 +707,8 @@ export default function SettingsMentor() {
 
       {/* Tab 3: Keamanan */}
       {activeTab === "security" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
+        <div className="space-y-6">
+          <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-xs max-w-2xl">
           <form onSubmit={handlePasswordSubmit} className="space-y-5">
             <div className="space-y-1 pb-4 border-b border-gray-100">
               <h3 className="font-bold text-gray-800 text-base">Ganti Kata Sandi</h3>
@@ -768,6 +770,8 @@ export default function SettingsMentor() {
               </button>
             </div>
           </form>
+          </div>
+          <TwoFactorSettingsCard />
         </div>
       )}
 

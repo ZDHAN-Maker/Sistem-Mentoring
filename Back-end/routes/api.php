@@ -25,9 +25,12 @@ use App\Http\Controllers\WorkspaceController;
 use App\Http\Controllers\MentoringClassController;
 use App\Http\Controllers\SystemSettingController;
 use App\Http\Controllers\InternalWebhookController;
+use App\Http\Controllers\TwoFactorController;
 
 // ✅ Route tanpa middleware dulu (untuk login/register/publik)
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/login/verify-2fa', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:10,1');
+Route::post('/login/resend-2fa', [AuthController::class, 'resendTwoFactor'])->middleware('throttle:5,1');
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::get('/subscription-plans', [SubscriptionPlanController::class, 'index']);
 Route::get('/public/verify-certificate/{code}', [CertificateController::class, 'verify'])->middleware('throttle:30,1');
@@ -50,6 +53,13 @@ Route::middleware('auth:sanctum')->group(function () {
     // Profil dan Password user yang sedang login (semua role)
     Route::put('/user/profile', [UserController::class, 'updateMyProfile']);
     Route::put('/user/change-password', [UserController::class, 'changeMyPassword']);
+
+    // Verifikasi 2 Langkah (2FA) untuk semua role
+    Route::get('/user/two-factor', [TwoFactorController::class, 'status']);
+    Route::post('/user/two-factor/setup', [TwoFactorController::class, 'setup']);
+    Route::post('/user/two-factor/confirm', [TwoFactorController::class, 'confirm']);
+    Route::post('/user/two-factor/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes']);
+    Route::delete('/user/two-factor', [TwoFactorController::class, 'disable']);
 });
 
 Route::middleware(['auth:sanctum', 'role:Admin'])->group(function () {

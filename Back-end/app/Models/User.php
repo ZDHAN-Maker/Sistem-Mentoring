@@ -21,17 +21,28 @@ class User extends Authenticatable
         'avatar',
         'bio',
         'is_active',
+        'two_factor_enabled',
+        'two_factor_method',
+        'two_factor_secret',
+        'two_factor_pending_secret',
+        'two_factor_recovery_codes',
+        'two_factor_confirmed_at',
         'email_verified_at'
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_pending_secret',
+        'two_factor_recovery_codes',
     ];
 
     protected $casts = [
-        'email_verified_at' => 'datetime',
-        'is_active' => 'boolean',
+        'email_verified_at'       => 'datetime',
+        'two_factor_confirmed_at' => 'datetime',
+        'is_active'               => 'boolean',
+        'two_factor_enabled'      => 'boolean',
     ];
 
     // Relasi ke Roles
