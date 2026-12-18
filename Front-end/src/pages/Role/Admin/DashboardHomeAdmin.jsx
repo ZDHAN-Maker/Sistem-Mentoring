@@ -274,7 +274,7 @@ const DashboardHomeAdmin = () => {
                   {card.sub}
                 </p>
               </div>
-              <div className="w-11 h-11 rounded-xl bg-[#F5F4F0] text-[#14171F] group-hover:bg-[#14171F] group-hover:text-[#F4B840] transition-colors flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[#F5F4F0] dark:bg-[#0E1013] border border-transparent dark:border-[#23262D] text-[#14171F] dark:text-[#F4B840] group-hover:bg-[#14171F] group-hover:text-[#F4B840] transition-colors flex items-center justify-center shrink-0">
                 <Icon size={20} />
               </div>
             </div>

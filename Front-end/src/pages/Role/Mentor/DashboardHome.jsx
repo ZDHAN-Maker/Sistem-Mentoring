@@ -459,7 +459,7 @@ const DashboardHome = () => {
               Sedang Aktif
             </p>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-[#F5F4F0] text-[#14171F] group-hover:bg-[#14171F] group-hover:text-[#F4B840] transition-colors flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#F5F4F0] dark:bg-[#0E1013] border border-transparent dark:border-[#23262D] text-[#14171F] dark:text-[#F4B840] group-hover:bg-[#14171F] group-hover:text-[#F4B840] transition-colors flex items-center justify-center shrink-0">
             <Users size={20} />
           </div>
         </Link>
@@ -482,8 +482,8 @@ const DashboardHome = () => {
           </div>
           <div className={`w-11 h-11 rounded-xl transition-colors flex items-center justify-center shrink-0 ${
             pendingSubmissionsCount > 0
-              ? "bg-rose-50 text-rose-600"
-              : "bg-[#F5F4F0] text-[#14171F] group-hover:bg-[#14171F] group-hover:text-[#F4B840]"
+              ? "bg-rose-50 text-rose-600 dark:text-rose-400"
+              : "bg-[#F5F4F0] dark:bg-[#0E1013] border border-transparent dark:border-[#23262D] text-[#14171F] dark:text-[#F4B840] group-hover:bg-[#14171F] group-hover:text-[#F4B840]"
           }`}>
             <Award size={20} />
           </div>
@@ -505,7 +505,7 @@ const DashboardHome = () => {
               Dengan notulensi
             </p>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-[#F5F4F0] text-[#14171F] group-hover:bg-[#14171F] group-hover:text-[#F4B840] transition-colors flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#F5F4F0] dark:bg-[#0E1013] border border-transparent dark:border-[#23262D] text-[#14171F] dark:text-[#F4B840] group-hover:bg-[#14171F] group-hover:text-[#F4B840] transition-colors flex items-center justify-center shrink-0">
             <CheckSquare size={20} />
           </div>
         </Link>
@@ -540,7 +540,7 @@ const DashboardHome = () => {
           className="bg-white px-4 py-3 rounded-xl border border-stone-200/90 hover:border-stone-300 shadow-2xs transition flex items-center justify-between group"
         >
           <div className="flex items-center gap-2.5">
-            <BookOpen size={15} className="text-stone-500 group-hover:text-[#14171F] transition" />
+            <BookOpen size={15} className="text-[#9a6f00] dark:text-[#F4B840] transition" />
             <span className="font-semibold text-stone-700">Materi Terbit</span>
           </div>
           <span className="font-extrabold text-stone-900 bg-stone-100 px-2.5 py-0.5 rounded-lg">
@@ -553,7 +553,7 @@ const DashboardHome = () => {
           className="bg-white px-4 py-3 rounded-xl border border-stone-200/90 hover:border-stone-300 shadow-2xs transition flex items-center justify-between group"
         >
           <div className="flex items-center gap-2.5">
-            <FileText size={15} className="text-stone-500 group-hover:text-[#14171F] transition" />
+            <FileText size={15} className="text-sky-600 dark:text-sky-400 transition" />
             <span className="font-semibold text-stone-700">Tugas Diberikan</span>
           </div>
           <span className="font-extrabold text-stone-900 bg-stone-100 px-2.5 py-0.5 rounded-lg">
@@ -566,7 +566,7 @@ const DashboardHome = () => {
           className="bg-white px-4 py-3 rounded-xl border border-stone-200/90 hover:border-stone-300 shadow-2xs transition flex items-center justify-between group"
         >
           <div className="flex items-center gap-2.5">
-            <Clock size={15} className="text-stone-500 group-hover:text-[#14171F] transition" />
+            <Clock size={15} className="text-emerald-600 dark:text-emerald-400 transition" />
             <span className="font-semibold text-stone-700">Progress Report</span>
           </div>
           <span className="font-extrabold text-stone-900 bg-stone-100 px-2.5 py-0.5 rounded-lg">
@@ -579,7 +579,7 @@ const DashboardHome = () => {
           className="bg-white px-4 py-3 rounded-xl border border-stone-200/90 hover:border-stone-300 shadow-2xs transition flex items-center justify-between group"
         >
           <div className="flex items-center gap-2.5">
-            <CalendarDays size={15} className="text-stone-500 group-hover:text-[#14171F] transition" />
+            <CalendarDays size={15} className="text-violet-600 dark:text-violet-400 transition" />
             <span className="font-semibold text-stone-700">Jadwal Mendatang</span>
           </div>
           <span className="font-extrabold text-stone-900 bg-stone-100 px-2.5 py-0.5 rounded-lg">
@@ -597,25 +597,63 @@ const DashboardHome = () => {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 maccalos-stagger-children">
           {[
-            { to: "/mentor-dashboard/tasks", icon: PlusCircle, title: "Beri Tugas", sub: "Tugaskan latihan baru" },
-            { to: "/mentor-dashboard/schedules", icon: Calendar, title: "Atur Jadwal", sub: "Kalender sesi 1-on-1" },
-            { to: "/mentor-dashboard/materials", icon: BookOpen, title: "Upload Modul", sub: "Materi & tautan belajar" },
-            { to: "/mentor-dashboard/reports", icon: CheckSquare, title: "Review Tugas", sub: "Beri nilai & evaluasi" },
+            {
+              to: "/mentor-dashboard/tasks",
+              icon: PlusCircle,
+              title: "Beri Tugas",
+              sub: "Tugaskan latihan baru",
+              iconStyle:
+                "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-[#F4B840] dark:border-[#F4B840]/35",
+              cardHover: "hover:border-[#F4B840]",
+            },
+            {
+              to: "/mentor-dashboard/schedules",
+              icon: Calendar,
+              title: "Atur Jadwal",
+              sub: "Kalender sesi 1-on-1",
+              iconStyle:
+                "bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-400 dark:border-sky-500/35",
+              cardHover: "hover:border-sky-400",
+            },
+            {
+              to: "/mentor-dashboard/materials",
+              icon: BookOpen,
+              title: "Upload Modul",
+              sub: "Materi & tautan belajar",
+              iconStyle:
+                "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/35",
+              cardHover: "hover:border-emerald-400",
+            },
+            {
+              to: "/mentor-dashboard/reports",
+              icon: CheckSquare,
+              title: "Review Tugas",
+              sub: "Beri nilai & evaluasi",
+              iconStyle:
+                "bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-500/15 dark:text-violet-400 dark:border-violet-500/35",
+              cardHover: "hover:border-violet-400",
+            },
           ].map((action) => {
             const Icon = action.icon;
             return (
               <Link
                 key={action.to}
                 to={action.to}
-                className="p-3.5 rounded-xl border border-stone-200/90 bg-[#FAF9F6] hover:bg-white hover:border-[#F4B840] hover:shadow-sm hover:-translate-y-1 transition-all duration-500 flex items-center justify-between group"
+                className={`p-3.5 rounded-2xl border border-stone-200/90 dark:border-[#23262D] bg-[#FAF8F4] dark:bg-[#0E1013] hover:bg-white dark:hover:bg-[#191C23] ${action.cardHover} hover:shadow-sm hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between group`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-white border border-stone-200 text-[#14171F] group-hover:bg-[#14171F] group-hover:text-[#F4B840] group-hover:border-[#14171F] transition-colors flex items-center justify-center shrink-0">
-                    <Icon size={16} />
+                  <div
+                    className={`w-10 h-10 rounded-xl border transition-colors flex items-center justify-center shrink-0 ${action.iconStyle}`}
+                  >
+                    <Icon size={17} />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-stone-900 text-xs truncate">{action.title}</p>
-                    <p className="text-[10px] text-stone-500 truncate">{action.sub}</p>
+                    <p className="font-bold text-stone-900 dark:text-white text-xs truncate">
+                      {action.title}
+                    </p>
+                    <p className="text-[10px] text-stone-500 dark:text-zinc-400 truncate">
+                      {action.sub}
+                    </p>
                   </div>
                 </div>
                 <ArrowRight size={14} className="text-stone-400 group-hover:text-[#14171F] group-hover:translate-x-0.5 transition-all shrink-0" />
