@@ -34,12 +34,15 @@ const DashboardMentor = () => {
   const { role } = useAuth();
 
   return (
-    <div className="flex min-h-screen bg-[#F5F4F0] text-stone-900 relative">
+    <div className="flex h-dvh overflow-hidden bg-[#F5F4F0] text-stone-900 relative">
       <ConsoleBackdrop />
 
       <Sidebar role={role} />
 
-      <div className="flex-1 flex flex-col min-w-0 relative z-10">
+      <div
+        data-maccalos-scroll="true"
+        className="flex-1 flex flex-col min-w-0 h-dvh overflow-y-auto maccalos-console-scroll relative z-10"
+      >
         <Navbar />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0 max-w-[1440px] mx-auto">

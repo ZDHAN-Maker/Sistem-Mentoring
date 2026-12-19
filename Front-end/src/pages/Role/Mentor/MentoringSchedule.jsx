@@ -227,7 +227,7 @@ export default function MentoringSchedule() {
       setFeedback({ type: "success", message: `Status jadwal diubah menjadi ${newStatus}.` });
       fetchData();
     } catch (err) {
-      setFeedback({ type: "error", message: "Gagal memperbarui status jadwal." });
+      setFeedback({ type: "error", message: err.response?.data?.message || "Gagal memperbarui status jadwal." });
     }
   };
 
@@ -245,7 +245,7 @@ export default function MentoringSchedule() {
         }));
       }
     } catch (err) {
-      setFeedback({ type: "error", message: "Gagal menghapus jadwal." });
+      setFeedback({ type: "error", message: err.response?.data?.message || "Gagal menghapus jadwal." });
     }
   };
 
@@ -380,55 +380,55 @@ export default function MentoringSchedule() {
 
   return (
     <div className="space-y-6">
-      {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
+      {/* Header Halaman (Fixed layout geometry across Kalender & Agenda views) */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="min-w-0 flex-1 max-w-2xl">
           <h1 className="text-2xl font-bold text-gray-800">Jadwal Bimbingan Mentoring</h1>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-gray-500 text-sm mt-1 leading-relaxed">
             Klik tanggal pada kalender untuk mengatur jadwal bimbingan baru atau melihat sesi yang telah disetting.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
           <button
             onClick={fetchData}
-            className="p-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition shadow-sm"
+            className="p-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition shadow-sm shrink-0"
             title="Refresh Data"
           >
             <RefreshCw size={18} className={loading ? "animate-spin text-[#9a6f00]" : ""} />
           </button>
 
           {/* Toggle View: Kalender Besar vs List View */}
-          <div className="inline-flex p-1 bg-gray-200/80 rounded-xl">
+          <div className="inline-flex items-center p-1 bg-gray-200/80 rounded-xl border border-gray-200/80 shrink-0">
             <button
               onClick={() => setViewMode("calendar")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                 viewMode === "calendar"
-                  ? "bg-white text-gray-800 shadow-sm"
-                  : "text-gray-500 hover:text-gray-800"
+                  ? "bg-white text-gray-900 shadow-sm"
+                  : "text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white"
               }`}
             >
-              <CalendarDays size={14} className="text-[#9a6f00]" />
+              <CalendarDays size={14} className="text-[#9a6f00] shrink-0" />
               <span>Kalender Besar</span>
             </button>
             <button
               onClick={() => setViewMode("list")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                 viewMode === "list"
-                  ? "bg-white text-gray-800 shadow-sm"
-                  : "text-gray-500 hover:text-gray-800"
+                  ? "bg-white text-gray-900 shadow-sm"
+                  : "text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white"
               }`}
             >
-              <List size={14} className="text-blue-600" />
+              <List size={14} className="text-blue-600 dark:text-blue-400 shrink-0" />
               <span>Daftar Agenda ({schedules.length})</span>
             </button>
           </div>
 
           <button
             onClick={() => openCreateModal()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-sm font-semibold rounded-xl shadow-sm transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-sm font-semibold rounded-xl shadow-sm transition whitespace-nowrap shrink-0"
           >
-            <Plus size={18} />
+            <Plus size={18} className="shrink-0" />
             <span>Buat Jadwal Baru</span>
           </button>
         </div>
@@ -457,7 +457,10 @@ export default function MentoringSchedule() {
       {/* TAMPILAN 1: KALENDER BESAR & INTERAKTIF (USER REQUEST)           */}
       {/* ============================================================== */}
       {viewMode === "calendar" && (
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div
+          key="view-calendar"
+          className="animate-maccalos-tab-in bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden"
+        >
           {/* Calendar Toolbar Header */}
           <div className="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gradient-to-r from-gray-50/60 to-white">
             <div className="flex items-center gap-3">
@@ -646,17 +649,17 @@ export default function MentoringSchedule() {
       {/* TAMPILAN 2: DAFTAR AGENDA (LIST VIEW)                           */}
       {/* ============================================================== */}
       {viewMode === "list" && (
-        <div className="space-y-4">
+        <div key="view-list" className="animate-maccalos-tab-in space-y-4">
           {/* Header & Filter Tabs */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
             <div>
               <h2 className="text-base font-bold text-gray-800">Daftar Agenda Pertemuan</h2>
               <p className="text-xs text-gray-500">Urutan sesi bimbingan berdasarkan waktu pelaksanaan</p>
             </div>
-            <div className="inline-flex p-1 bg-gray-100 rounded-xl text-xs font-medium">
+            <div className="inline-flex items-center p-1 bg-gray-100 rounded-xl text-xs font-medium shrink-0">
               <button
                 onClick={() => setStatusFilter("all")}
-                className={`px-3 py-1.5 rounded-lg transition ${
+                className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
                   statusFilter === "all" ? "bg-white text-gray-900 font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
                 }`}
               >
@@ -664,7 +667,7 @@ export default function MentoringSchedule() {
               </button>
               <button
                 onClick={() => setStatusFilter("planned")}
-                className={`px-3 py-1.5 rounded-lg transition ${
+                className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
                   statusFilter === "planned" ? "bg-white text-blue-700 font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
                 }`}
               >
@@ -672,7 +675,7 @@ export default function MentoringSchedule() {
               </button>
               <button
                 onClick={() => setStatusFilter("completed")}
-                className={`px-3 py-1.5 rounded-lg transition ${
+                className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
                   statusFilter === "completed" ? "bg-white text-emerald-700 font-bold shadow-sm" : "text-gray-500 hover:text-gray-700"
                 }`}
               >

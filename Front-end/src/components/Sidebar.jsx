@@ -200,7 +200,7 @@ export default function Sidebar() {
       )}
 
       <aside
-        className={`w-[244px] shrink-0 bg-[#111215] text-zinc-400 border-r border-[#1E2025] flex flex-col justify-between h-dvh fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:z-30 select-none transform transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`w-[244px] shrink-0 bg-[#111215] text-zinc-400 border-r border-[#1E2025] flex flex-col justify-between h-dvh fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:z-30 select-none transform transition-transform [transition-duration:950ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
