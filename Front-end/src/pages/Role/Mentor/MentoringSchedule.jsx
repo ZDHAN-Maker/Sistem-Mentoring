@@ -398,11 +398,11 @@ export default function MentoringSchedule() {
             <RefreshCw size={18} className={loading ? "animate-spin text-[#9a6f00]" : ""} />
           </button>
 
-          {/* Toggle View: Kalender Besar vs List View */}
-          <div className="inline-flex items-center p-1 bg-gray-200/80 rounded-xl border border-gray-200/80 shrink-0">
+          {/* Toggle View: Kalender Besar vs List View (fixed dark/light border & zero width shift) */}
+          <div className="inline-flex items-center p-1 bg-stone-200/80 dark:bg-[#1a1c22] rounded-xl border border-stone-200 dark:border-[#23262d] shrink-0">
             <button
               onClick={() => setViewMode("calendar")}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all duration-700 ${
                 viewMode === "calendar"
                   ? "bg-white text-gray-900 shadow-sm"
                   : "text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white"
@@ -413,7 +413,7 @@ export default function MentoringSchedule() {
             </button>
             <button
               onClick={() => setViewMode("list")}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all duration-700 ${
                 viewMode === "list"
                   ? "bg-white text-gray-900 shadow-sm"
                   : "text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white"
@@ -459,7 +459,7 @@ export default function MentoringSchedule() {
       {viewMode === "calendar" && (
         <div
           key="view-calendar"
-          className="animate-maccalos-tab-in bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden"
+          className="animate-maccalos-panel-left bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden"
         >
           {/* Calendar Toolbar Header */}
           <div className="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gradient-to-r from-gray-50/60 to-white">
@@ -649,7 +649,7 @@ export default function MentoringSchedule() {
       {/* TAMPILAN 2: DAFTAR AGENDA (LIST VIEW)                           */}
       {/* ============================================================== */}
       {viewMode === "list" && (
-        <div key="view-list" className="animate-maccalos-tab-in space-y-4">
+        <div key="view-list" className="animate-maccalos-panel-right min-h-[680px] space-y-4 maccalos-stagger-children">
           {/* Header & Filter Tabs */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
             <div>

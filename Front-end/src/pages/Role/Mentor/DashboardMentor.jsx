@@ -41,7 +41,7 @@ const DashboardMentor = () => {
 
       <div
         data-maccalos-scroll="true"
-        className="flex-1 flex flex-col min-w-0 h-dvh overflow-y-auto maccalos-console-scroll relative z-10"
+        className="flex-1 flex flex-col min-w-0 h-dvh overflow-y-scroll overflow-x-hidden maccalos-console-scroll relative z-10"
       >
         <Navbar />
 

@@ -39,8 +39,8 @@
 }
 
 :root {
-  --default-transition-duration: 650ms;
-  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  --default-transition-duration: 700ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   --maccalos-accent: #f4b840;
   --maccalos-accent-hover: #eab308;
   --maccalos-accent-soft: rgba(244, 184, 64, 0.14);
@@ -50,8 +50,8 @@
 }
 
 body {
-  transition: background-color 800ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 800ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 850ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 850ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Dynamic Accent Synchronization across all 5 Switchable Tones */
@@ -155,7 +155,9 @@ body {
 .dark .border-stone-300\/70,
 .dark .border-gray-100,
 .dark .border-gray-200,
+.dark .border-gray-200\/80,
 .dark .border-gray-300,
+.dark .border-gray-300\/80,
 .dark .border-slate-100,
 .dark .border-slate-200 {
   border-color: #23262d !important;
@@ -482,7 +484,29 @@ body {
 @keyframes maccalos-tab-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 16px, 0);
+    transform: translate3d(0, 26px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes maccalos-panel-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes maccalos-panel-right {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 14px, 0) scale(0.985);
   }
   to {
     opacity: 1;
@@ -562,41 +586,49 @@ body {
 }
 
 .animate-maccalos-route-enter {
-  animation: maccalos-route-enter 1300ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: maccalos-route-enter 1350ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-maccalos-title-glide {
-  animation: maccalos-title-glide 1150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: maccalos-title-glide 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-maccalos-route-sweep {
-  animation: maccalos-route-sweep 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: maccalos-route-sweep 1650ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-maccalos-backdrop-in {
-  animation: maccalos-backdrop-in 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: maccalos-backdrop-in 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-maccalos-modal-enter,
 .maccalos-modal-backdrop > * {
-  animation: maccalos-modal-enter 950ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: maccalos-modal-enter 1000ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-maccalos-menu-in {
-  animation: maccalos-menu-in 1050ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: maccalos-menu-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-maccalos-pill-in {
-  animation: maccalos-pill-in 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: maccalos-pill-in 950ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-maccalos-tab-in {
-  animation: maccalos-tab-in 1050ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: maccalos-tab-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-maccalos-panel-left {
+  animation: maccalos-panel-left 1050ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-maccalos-panel-right {
+  animation: maccalos-panel-right 1050ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Automatic Cascading Reveal for All Role Menus (Admin, Mentor, Mentee) */
 .maccalos-route-stage > div > * {
-  animation: maccalos-section-reveal 1200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: maccalos-section-reveal 1250ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .maccalos-route-stage > div > *:nth-child(1) { animation-delay: 100ms; }
 .maccalos-route-stage > div > *:nth-child(2) { animation-delay: 240ms; }
@@ -608,13 +640,21 @@ body {
 .maccalos-route-stage > div > *:nth-child(8) { animation-delay: 1060ms; }
 .maccalos-route-stage > div > *:nth-child(n + 8) { animation-delay: 1060ms; }
 .maccalos-route-stage > div > .animate-maccalos-tab-in {
-  animation: maccalos-tab-in 1050ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: maccalos-tab-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: 0ms !important;
+}
+.maccalos-route-stage > div > .animate-maccalos-panel-left {
+  animation: maccalos-panel-left 1050ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: 0ms !important;
+}
+.maccalos-route-stage > div > .animate-maccalos-panel-right {
+  animation: maccalos-panel-right 1050ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: 0ms !important;
 }
 
 /* Graceful Staggered Reveal for Card Grids & Lists */
 .maccalos-stagger-children > * {
-  animation: maccalos-fade-up 1150ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: maccalos-fade-up 1200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .maccalos-stagger-children > *:nth-child(1) { animation-delay: 60ms; }
 .maccalos-stagger-children > *:nth-child(2) { animation-delay: 175ms; }
@@ -628,8 +668,6 @@ body {
 /* Lock console horizontal layout width so switching short/tall tabs never shifts the screen */
 .maccalos-console-scroll {
   scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(25, 28, 35, 0.18) transparent;
 }
 .maccalos-console-scroll::-webkit-scrollbar {
   width: 6px;
@@ -641,9 +679,6 @@ body {
 .maccalos-console-scroll::-webkit-scrollbar-thumb {
   background: rgba(25, 28, 35, 0.18);
   border-radius: 9999px;
-}
-.dark .maccalos-console-scroll {
-  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 .dark .maccalos-console-scroll::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.16);
@@ -709,6 +744,8 @@ body {
   .animate-maccalos-menu-in,
   .animate-maccalos-pill-in,
   .animate-maccalos-tab-in,
+  .animate-maccalos-panel-left,
+  .animate-maccalos-panel-right,
   .maccalos-modal-backdrop > *,
   .maccalos-route-stage > div > *,
   .maccalos-stagger-children > * {
