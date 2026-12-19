@@ -31,12 +31,15 @@ use App\Http\Controllers\ExamController;
 use App\Http\Controllers\MenteeExamController;
 use App\Http\Controllers\LiveRoomController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\PasswordResetController;
 
 // ✅ Route tanpa middleware dulu (untuk login/register/publik)
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/login/verify-2fa', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:10,1');
 Route::post('/login/resend-2fa', [AuthController::class, 'resendTwoFactor'])->middleware('throttle:5,1');
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:5,1');
+Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->middleware('throttle:10,1');
 Route::get('/subscription-plans', [SubscriptionPlanController::class, 'index']);
 Route::get('/public/verify-certificate/{code}', [CertificateController::class, 'verify'])->middleware('throttle:30,1');
 Route::post('/internal/webhooks/subscription', [InternalWebhookController::class, 'handleSubscription']);

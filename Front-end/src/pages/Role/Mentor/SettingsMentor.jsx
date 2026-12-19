@@ -651,6 +651,18 @@ export default function SettingsMentor() {
                     {workspaceData?.subscription?.plan_title || "Starter"}
                   </strong>{" "}
                   ({workspaceData?.subscription?.billing_cycle === "yearly" ? "Tahunan" : "Bulanan"})
+                  {workspaceData?.subscription?.ends_at && (
+                    <span className="ml-2 text-[11px] font-semibold text-[#9a6f00]">
+                      • Berlaku s/d{" "}
+                      {new Date(workspaceData.subscription.ends_at).toLocaleDateString("id-ID", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                      {workspaceData.subscription.days_remaining != null &&
+                        ` (${workspaceData.subscription.days_remaining} hari lagi)`}
+                    </span>
+                  )}
                 </p>
               </div>
               <div className="inline-flex bg-gray-100 p-1 rounded-xl border border-gray-200">
@@ -674,6 +686,23 @@ export default function SettingsMentor() {
                 </button>
               </div>
             </div>
+
+            {workspaceData?.subscription?.expired_notice && (
+              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2.5">
+                <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-600" />
+                <span>{workspaceData.subscription.expired_notice}</span>
+              </div>
+            )}
+
+            {workspaceData?.subscription?.is_expiring_soon && (
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-[#9a6f00] flex items-start gap-2.5">
+                <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                <span>
+                  Masa aktif paket Anda akan berakhir dalam{" "}
+                  <strong>{workspaceData.subscription.days_remaining} hari</strong>. Lakukan perpanjangan agar kuota workspace tidak otomatis turun ke Starter.
+                </span>
+              </div>
+            )}
 
             {workspaceData && (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">

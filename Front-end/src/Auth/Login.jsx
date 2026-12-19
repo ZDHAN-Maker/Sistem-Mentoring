@@ -5,7 +5,6 @@ import api from "../axiosInstance";
 import AuthShell from "../components/AuthShell";
 import {
   BRAND_NAME,
-  SUPPORT_EMAIL,
   PLAN_META,
 } from "../config/brand";
 import {
@@ -26,9 +25,12 @@ import {
 export default function Login() {
   const [searchParams] = useSearchParams();
   const isJustRegistered = searchParams.get("registered") === "1";
+  const isPasswordReset = searchParams.get("reset") === "1";
   const planParam = (searchParams.get("plan") || "").toLowerCase();
   const billingParam = (searchParams.get("billing") || "").toLowerCase();
   const selectedPlan = PLAN_META[planParam] || null;
+  const showDemoAccounts =
+    import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
 
   const getPostLoginDestination = (userRole) => {
     const rawPlan = (planParam || localStorage.getItem("pending_subscription_plan") || "").toLowerCase();
@@ -333,6 +335,15 @@ export default function Login() {
             </div>
           )}
 
+          {isPasswordReset && (
+            <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-2 text-xs text-emerald-800 font-medium">
+              <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+              <span>
+                Kata sandi berhasil diperbarui! Silakan masuk menggunakan kata sandi baru Anda.
+              </span>
+            </div>
+          )}
+
           {errorMessage && (
             <div className="p-2.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700 font-medium">
               <AlertCircle size={15} className="text-red-500 shrink-0" />
@@ -340,32 +351,34 @@ export default function Login() {
             </div>
           )}
 
-          {/* Quick Demo Role Bar */}
-          <div className="rounded-2xl bg-stone-100 dark:bg-[#0E1013] border border-stone-200 dark:border-[#23262D] px-3.5 py-2.5 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-stone-600 dark:text-zinc-400 shrink-0">
-              Coba Demo:
-            </span>
-            <div className="flex items-center gap-1.5">
-              {[
-                { label: "Mentor", mail: "mentor@example.com" },
-                { label: "Mentee", mail: "mentee@example.com" },
-                { label: "Admin", mail: "admin@example.com" },
-              ].map((demo) => (
-                <button
-                  key={demo.label}
-                  type="button"
-                  onClick={() => fillDemoAccount(demo.mail)}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all duration-300 cursor-pointer ${
-                    email === demo.mail
-                      ? "maccalos-active-pill border-transparent shadow-xs"
-                      : "bg-white dark:bg-[#141519] text-stone-700 dark:text-zinc-300 border-stone-200 dark:border-[#23262D] hover:border-[#F4B840]"
-                  }`}
-                >
-                  {demo.label}
-                </button>
-              ))}
+          {/* Quick Demo Role Bar (hanya tampil di dev atau jika VITE_ENABLE_DEMO_LOGIN=true) */}
+          {showDemoAccounts && (
+            <div className="rounded-2xl bg-stone-100 dark:bg-[#0E1013] border border-stone-200 dark:border-[#23262D] px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-stone-600 dark:text-zinc-400 shrink-0">
+                Coba Demo:
+              </span>
+              <div className="flex items-center gap-1.5">
+                {[
+                  { label: "Mentor", mail: "mentor@example.com" },
+                  { label: "Mentee", mail: "mentee@example.com" },
+                  { label: "Admin", mail: "admin@example.com" },
+                ].map((demo) => (
+                  <button
+                    key={demo.label}
+                    type="button"
+                    onClick={() => fillDemoAccount(demo.mail)}
+                    className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all duration-300 cursor-pointer ${
+                      email === demo.mail
+                        ? "maccalos-active-pill border-transparent shadow-xs"
+                        : "bg-white dark:bg-[#141519] text-stone-700 dark:text-zinc-300 border-stone-200 dark:border-[#23262D] hover:border-[#F4B840]"
+                    }`}
+                  >
+                    {demo.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -398,18 +411,12 @@ export default function Login() {
                 <label htmlFor="password" className="block text-xs font-bold text-slate-700">
                   Kata Sandi <span className="text-red-500">*</span>
                 </label>
-                <a
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    alert(
-                      `Silakan hubungi administrator di ${SUPPORT_EMAIL} untuk mereset kata sandi akun Anda.`
-                    );
-                  }}
+                <Link
+                  to="/forgot-password"
                   className="text-[11px] font-bold text-[#8a5d05] hover:underline"
                 >
                   Lupa Kata Sandi?
-                </a>
+                </Link>
               </div>
               <div className="relative">
                 <Lock
