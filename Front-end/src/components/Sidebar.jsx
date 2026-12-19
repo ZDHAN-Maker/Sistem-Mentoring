@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
+import api from "../axiosInstance";
+import {
+  BADGE_SYNC_EVENT,
+  emitBadgeSync,
+  refreshBadgesFromServer,
+} from "../utils/badgeSync";
 import {
   LayoutDashboard,
   Users,
@@ -27,6 +33,24 @@ export default function Sidebar() {
   const location = useLocation();
   const { role, user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [badges, setBadges] = useState({
+    unread_notifications: 0,
+    unread_chats: 0,
+    pending_reviews: 0,
+    pending_tasks: 0,
+    pending_invoices: 0,
+  });
+
+  useEffect(() => {
+    refreshBadgesFromServer();
+    const onBadgeSync = (e) => {
+      if (e?.detail && typeof e.detail === "object") {
+        setBadges((prev) => ({ ...prev, ...e.detail }));
+      }
+    };
+    window.addEventListener(BADGE_SYNC_EVENT, onBadgeSync);
+    return () => window.removeEventListener(BADGE_SYNC_EVENT, onBadgeSync);
+  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -63,7 +87,7 @@ export default function Sidebar() {
         section: "Akademik & Paket",
         items: [
           { name: "Learning Activities", path: "/admin-dashboard/learning-activities", icon: BookOpen },
-          { name: "Paket Langganan", path: "/admin-dashboard/plans", icon: CreditCard },
+          { name: "Paket Langganan", path: "/admin-dashboard/plans", icon: CreditCard, badgeKey: "pending_invoices" },
           { name: "Progress Reports", path: "/admin-dashboard/reports", icon: FileText },
           { name: "Tutoring Schedule", path: "/admin-dashboard/schedules", icon: Calendar },
         ],
@@ -71,7 +95,7 @@ export default function Sidebar() {
       {
         section: "Komunikasi & Sistem",
         items: [
-          { name: "Pengumuman", path: "/admin-dashboard/announcements", icon: Bell },
+          { name: "Pengumuman", path: "/admin-dashboard/announcements", icon: Bell, badgeKey: "unread_notifications", clearOnClick: true },
           { name: "Pengaturan", path: "/admin-dashboard/settings", icon: Settings },
         ],
       },
@@ -92,15 +116,15 @@ export default function Sidebar() {
           { name: "Jadwal Mentoring", path: "/mentor-dashboard/schedules", icon: Calendar },
           { name: "Bank Soal & Ujian", path: "/mentor-dashboard/exams", icon: ClipboardList },
           { name: "Beri Tugas", path: "/mentor-dashboard/tasks", icon: CheckSquare },
-          { name: "Review & Feedback", path: "/mentor-dashboard/reports", icon: Award },
+          { name: "Review & Feedback", path: "/mentor-dashboard/reports", icon: Award, badgeKey: "pending_reviews" },
           { name: "Upload Materi", path: "/mentor-dashboard/materials", icon: BookOpen },
         ],
       },
       {
         section: "Komunikasi & Akun",
         items: [
-          { name: "Chat Mentee", path: "/mentor-dashboard/chat", icon: MessageSquare },
-          { name: "Pengumuman", path: "/mentor-dashboard/announcements", icon: Bell },
+          { name: "Chat Mentee", path: "/mentor-dashboard/chat", icon: MessageSquare, badgeKey: "unread_chats" },
+          { name: "Pengumuman", path: "/mentor-dashboard/announcements", icon: Bell, badgeKey: "unread_notifications", clearOnClick: true },
           { name: "Pengaturan & Paket", path: "/mentor-dashboard/settings", icon: Settings },
         ],
       },
@@ -118,7 +142,7 @@ export default function Sidebar() {
         items: [
           { name: "Materi & Aktivitas", path: "/mentee-dashboard/learning-activities", icon: BookOpen },
           { name: "Ujian & Kuis", path: "/mentee-dashboard/exams", icon: ClipboardList },
-          { name: "Tugas Saya", path: "/mentee-dashboard/tasks", icon: CheckSquare },
+          { name: "Tugas Saya", path: "/mentee-dashboard/tasks", icon: CheckSquare, badgeKey: "pending_tasks" },
           { name: "Laporan Progres", path: "/mentee-dashboard/reports", icon: FileText },
           { name: "Sertifikat", path: "/mentee-dashboard/certificates", icon: Award },
         ],
@@ -129,8 +153,8 @@ export default function Sidebar() {
           { name: "Maccalos Live", path: "/mentee-dashboard/live", icon: Video },
           { name: "Jadwal Sesi", path: "/mentee-dashboard/schedule", icon: Calendar },
           { name: "Mentor Saya", path: "/mentee-dashboard/mentor", icon: UserCheck },
-          { name: "Chat Mentor", path: "/mentee-dashboard/chat", icon: MessageSquare },
-          { name: "Pengumuman", path: "/mentee-dashboard/announcements", icon: Bell },
+          { name: "Chat Mentor", path: "/mentee-dashboard/chat", icon: MessageSquare, badgeKey: "unread_chats" },
+          { name: "Pengumuman", path: "/mentee-dashboard/announcements", icon: Bell, badgeKey: "unread_notifications", clearOnClick: true },
           { name: "Pengaturan", path: "/mentee-dashboard/settings", icon: Settings },
         ],
       },
@@ -155,6 +179,14 @@ export default function Sidebar() {
       return location.pathname === path || location.pathname === path + "/";
     }
     return location.pathname === path || location.pathname.startsWith(path + "/");
+  };
+
+  const handleMenuClick = (item) => {
+    if (item.clearOnClick && (badges[item.badgeKey] || 0) > 0) {
+      emitBadgeSync({ [item.badgeKey]: 0 });
+      api.patch("/notifications/read-all").catch(() => {});
+    }
+    navigate(item.path);
   };
 
   return (
@@ -243,6 +275,7 @@ export default function Sidebar() {
                     const Icon = item.icon;
                     const active = isItemActive(item.path);
                     const isLiveItem = item.path.endsWith("/live");
+                    const badgeCount = item.badgeKey ? Number(badges[item.badgeKey] || 0) : 0;
                     const itemOrder = baseIndex + iIdx + sIdx + 1;
 
                     return (
@@ -253,7 +286,7 @@ export default function Sidebar() {
                       >
                         <button
                           type="button"
-                          onClick={() => navigate(item.path)}
+                          onClick={() => handleMenuClick(item)}
                           className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12.5px] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] relative group cursor-pointer ${
                             active
                               ? "font-extrabold animate-maccalos-pill-in"
@@ -280,6 +313,17 @@ export default function Sidebar() {
                           <span className="truncate flex-1 text-left transition-transform duration-500">
                             {item.name}
                           </span>
+                          {badgeCount > 0 && (
+                            <span
+                              className={`inline-flex items-center justify-center min-w-[24px] h-[22px] px-2 rounded-full text-[11px] font-bold leading-none transition-all duration-300 shrink-0 ${
+                                active
+                                  ? "bg-[#0B0C0E]/90 text-white"
+                                  : "bg-[#F47B7B] text-white shadow-2xs"
+                              }`}
+                            >
+                              {badgeCount > 99 ? "99+" : badgeCount}
+                            </span>
+                          )}
                           {isLiveItem && (
                             <span
                               className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase transition-all duration-500 ${

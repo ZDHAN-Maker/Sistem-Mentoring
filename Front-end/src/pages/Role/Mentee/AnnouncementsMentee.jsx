@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
+import { emitBadgeSync, refreshBadgesFromServer } from "../../../utils/badgeSync";
 import { 
   Bell, 
   CheckCheck, 
@@ -27,6 +28,7 @@ export default function AnnouncementsMentee() {
       const res = await api.get(url);
       setNotifications(res.data?.data || []);
       setUnreadCount(res.data?.meta?.unread_count || 0);
+      if (res.data?.meta?.badges) emitBadgeSync(res.data.meta.badges);
     } catch (err) {
       console.error("Error fetching notifications:", err);
       setError("Gagal memuat notifikasi & pengumuman.");
@@ -41,9 +43,10 @@ export default function AnnouncementsMentee() {
 
   const handleMarkAsRead = async (id) => {
     try {
-      await api.patch(`/notifications/${id}/read`);
+      const res = await api.patch(`/notifications/${id}/read`);
       setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
       setUnreadCount(prev => Math.max(0, prev - 1));
+      if (res.data?.badges) emitBadgeSync(res.data.badges);
     } catch (err) {
       console.error("Gagal menandai notifikasi:", err);
     }
@@ -51,9 +54,10 @@ export default function AnnouncementsMentee() {
 
   const handleMarkAllRead = async () => {
     try {
-      await api.patch("/notifications/read-all");
+      const res = await api.patch("/notifications/read-all");
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
       setUnreadCount(0);
+      emitBadgeSync(res.data?.badges || { unread_notifications: 0 });
     } catch (err) {
       console.error("Gagal menandai semua dibaca:", err);
     }
@@ -62,8 +66,10 @@ export default function AnnouncementsMentee() {
   const handleDelete = async (id) => {
     if (!window.confirm("Hapus notifikasi ini?")) return;
     try {
-      await api.delete(`/notifications/${id}`);
+      const res = await api.delete(`/notifications/${id}`);
       setNotifications(prev => prev.filter(n => n.id !== id));
+      if (res.data?.badges) emitBadgeSync(res.data.badges);
+      else refreshBadgesFromServer();
     } catch (err) {
       console.error("Gagal menghapus notifikasi:", err);
     }

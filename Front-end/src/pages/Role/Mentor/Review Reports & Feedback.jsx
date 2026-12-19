@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import api, { getStorageUrl } from "../../../axiosInstance";
 import ModalPortal from "../../../components/ModalPortal";
+import { refreshBadgesFromServer } from "../../../utils/badgeSync";
 import { 
   CheckSquare, 
   FileText, 
@@ -178,6 +179,7 @@ export default function ReviewReportsAndFeedback() {
       setFeedback({ type: "success", message: "Penilaian & feedback tugas berhasil disimpan!" });
       setShowReviewModal(false);
       fetchData();
+      refreshBadgesFromServer();
     } catch (err) {
       const msg = err.response?.data?.message || "Gagal menyimpan review tugas.";
       setFeedback({ type: "error", message: msg });
@@ -272,7 +274,7 @@ export default function ReviewReportsAndFeedback() {
       setFeedback({ type: "success", message: "Laporan berhasil dihapus." });
       setReports((prev) => prev.filter((r) => r.id !== report.id));
     } catch (err) {
-      setFeedback({ type: "error", message: "Gagal menghapus laporan." });
+      setFeedback({ type: "error", message: err.response?.data?.message || "Gagal menghapus laporan." });
     }
   };
 

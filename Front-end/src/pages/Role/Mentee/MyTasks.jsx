@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import api, { getStorageUrl } from "../../../axiosInstance";
 import ModalPortal from "../../../components/ModalPortal";
+import { refreshBadgesFromServer } from "../../../utils/badgeSync";
 import { 
   CheckCircle2, 
   Clock, 
@@ -95,6 +96,7 @@ export default function MyTasks() {
       setTimeout(() => {
         setShowSubmitModal(false);
         fetchData();
+        refreshBadgesFromServer();
       }, 1200);
     } catch (err) {
       const msg = err.response?.data?.message || "Gagal mengumpulkan tugas.";

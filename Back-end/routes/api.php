@@ -244,8 +244,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
 Route::middleware('auth:sanctum')->group(function () {
 
-    // Rute utama Notifikasi
+    // Rute utama Notifikasi & Ringkasan Badge Sidebar
     Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/badges', [NotificationController::class, 'badges']);
     Route::delete('/notifications/{id}', [NotificationController::class, 'destroy']);
 
     // Rute interaksi Notifikasi menggunakan PATCH (karena hanya mengupdate sebagian field)

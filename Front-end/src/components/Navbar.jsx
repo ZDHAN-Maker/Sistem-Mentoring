@@ -4,6 +4,7 @@ import { useAuth } from '../context/useAuth';
 import { ACCENT_PRESETS, useTheme } from '../context/useTheme';
 import api from '../axiosInstance';
 import ModalPortal from './ModalPortal';
+import { BADGE_SYNC_EVENT, emitBadgeSync } from '../utils/badgeSync';
 import { 
   Bell, 
   CheckCheck, 
@@ -124,6 +125,11 @@ const Navbar = () => {
 
       setNotifications(items);
       setUnreadCount(count);
+      if (res.data?.meta?.badges) {
+        emitBadgeSync(res.data.meta.badges);
+      } else {
+        emitBadgeSync({ unread_notifications: count });
+      }
     } catch {
       // Ignore if not authenticated yet
     } finally {
@@ -143,7 +149,17 @@ const Navbar = () => {
       registerServiceWorker();
     }
 
-    return () => clearInterval(interval);
+    const onBadgeSync = (e) => {
+      if (e?.detail && Object.prototype.hasOwnProperty.call(e.detail, 'unread_notifications')) {
+        setUnreadCount(Number(e.detail.unread_notifications || 0));
+      }
+    };
+    window.addEventListener(BADGE_SYNC_EVENT, onBadgeSync);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener(BADGE_SYNC_EVENT, onBadgeSync);
+    };
   }, []);
 
   const handleEnablePush = async (e) => {
@@ -200,9 +216,15 @@ const Navbar = () => {
   const handleMarkAsRead = async (id, e) => {
     e?.stopPropagation();
     try {
-      await api.patch(`/notifications/${id}/read`);
+      const res = await api.patch(`/notifications/${id}/read`);
       setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
-      setUnreadCount(prev => Math.max(0, prev - 1));
+      if (res.data?.badges) {
+        emitBadgeSync(res.data.badges);
+      } else {
+        const nextCount = Math.max(0, unreadCount - 1);
+        setUnreadCount(nextCount);
+        emitBadgeSync({ unread_notifications: nextCount });
+      }
     } catch (err) {
       console.error("Gagal menandai notifikasi:", err);
     }
@@ -211,9 +233,10 @@ const Navbar = () => {
   const handleMarkAllAsRead = async (e) => {
     e?.stopPropagation();
     try {
-      await api.patch('/notifications/read-all');
+      const res = await api.patch('/notifications/read-all');
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
       setUnreadCount(0);
+      emitBadgeSync(res.data?.badges || { unread_notifications: 0 });
     } catch (err) {
       console.error("Gagal menandai semua notifikasi:", err);
     }
@@ -223,10 +246,14 @@ const Navbar = () => {
     e?.stopPropagation();
     const targetNotif = notifications.find((n) => n.id === id);
     try {
-      await api.delete(`/notifications/${id}`);
+      const res = await api.delete(`/notifications/${id}`);
       setNotifications(prev => prev.filter(n => n.id !== id));
-      if (targetNotif && !targetNotif.is_read) {
-        setUnreadCount(prev => Math.max(0, prev - 1));
+      if (res.data?.badges) {
+        emitBadgeSync(res.data.badges);
+      } else if (targetNotif && !targetNotif.is_read) {
+        const nextCount = Math.max(0, unreadCount - 1);
+        setUnreadCount(nextCount);
+        emitBadgeSync({ unread_notifications: nextCount });
       }
       if (selectedNotification?.id === id) {
         setSelectedNotification(null);
