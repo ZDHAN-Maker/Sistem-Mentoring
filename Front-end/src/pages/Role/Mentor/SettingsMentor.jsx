@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../../../axiosInstance";
 import { useAuth } from "../../../context/useAuth";
@@ -94,11 +94,15 @@ export default function SettingsMentor() {
   const [, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const autoCheckoutTriggeredRef = useRef(false);
 
   useEffect(() => {
     const tabParam = searchParams.get("tab");
+    const checkoutParam = searchParams.get("checkout");
     if (tabParam && ["profile", "expertises", "workspace", "security", "notifications"].includes(tabParam)) {
       setActiveTab(tabParam);
+    } else if (checkoutParam) {
+      setActiveTab("workspace");
     }
   }, [searchParams]);
 
@@ -146,14 +150,15 @@ export default function SettingsMentor() {
     return () => window.removeEventListener("maccalos:workspace-updated", onWorkspaceUpdated);
   }, [user]);
 
-  const handlePlanChange = async (planCode) => {
+  const handlePlanChange = async (planCode, cycleOverride = null) => {
+    const targetCycle = cycleOverride || billingCycle;
     setSaving(true);
     setFeedback(null);
     try {
       await startWorkspaceCheckout({
         api,
         planCode,
-        billingCycle,
+        billingCycle: targetCycle,
         onPaid: () => {
           fetchWorkspace();
           fetchInvoices();
@@ -190,6 +195,45 @@ export default function SettingsMentor() {
       setSaving(false);
     }
   };
+
+  const handlePlanChangeRef = useRef(handlePlanChange);
+  handlePlanChangeRef.current = handlePlanChange;
+
+  // Auto-trigger checkout saat Mentor baru daftar dengan paket Pro / Studio lalu login
+  useEffect(() => {
+    if (autoCheckoutTriggeredRef.current || !workspaceData) return;
+
+    const rawPlan = (
+      searchParams.get("checkout") ||
+      localStorage.getItem("pending_subscription_plan") ||
+      ""
+    ).toLowerCase();
+    const targetPlan = rawPlan === "mentorship" ? "studio" : rawPlan;
+
+    if (!["pro", "studio"].includes(targetPlan)) return;
+
+    const rawCycle = (
+      searchParams.get("billing") ||
+      localStorage.getItem("pending_billing_cycle") ||
+      "yearly"
+    ).toLowerCase();
+    const targetCycle = rawCycle === "monthly" ? "monthly" : "yearly";
+
+    autoCheckoutTriggeredRef.current = true;
+    localStorage.removeItem("pending_subscription_plan");
+    localStorage.removeItem("pending_billing_cycle");
+
+    if (searchParams.get("checkout")) {
+      setSearchParams({ tab: "workspace" }, { replace: true });
+    }
+
+    if (workspaceData?.subscription?.plan_code === targetPlan) {
+      return;
+    }
+
+    setBillingCycle(targetCycle);
+    handlePlanChangeRef.current(targetPlan, targetCycle);
+  }, [workspaceData, searchParams, setSearchParams]);
 
   const handleRefreshInvoice = async (invoiceId) => {
     setSaving(true);

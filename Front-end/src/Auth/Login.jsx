@@ -27,7 +27,27 @@ export default function Login() {
   const [searchParams] = useSearchParams();
   const isJustRegistered = searchParams.get("registered") === "1";
   const planParam = (searchParams.get("plan") || "").toLowerCase();
+  const billingParam = (searchParams.get("billing") || "").toLowerCase();
   const selectedPlan = PLAN_META[planParam] || null;
+
+  const getPostLoginDestination = (userRole) => {
+    const rawPlan = (planParam || localStorage.getItem("pending_subscription_plan") || "").toLowerCase();
+    const normalizedPlan = rawPlan === "mentorship" ? "studio" : rawPlan;
+    const rawBilling = (billingParam || localStorage.getItem("pending_billing_cycle") || "yearly").toLowerCase();
+    const validBilling = rawBilling === "monthly" ? "monthly" : "yearly";
+
+    if (userRole === "mentor" && ["pro", "studio"].includes(normalizedPlan)) {
+      return `/mentor-dashboard/settings?tab=workspace&checkout=${normalizedPlan}&billing=${validBilling}`;
+    }
+
+    const redirectPaths = {
+      admin: "/admin-dashboard",
+      mentor: "/mentor-dashboard",
+      mentee: "/mentee-dashboard",
+    };
+
+    return redirectPaths[userRole] || "/";
+  };
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -77,13 +97,7 @@ export default function Login() {
         return;
       }
 
-      const redirectPaths = {
-        admin: "/admin-dashboard",
-        mentor: "/mentor-dashboard",
-        mentee: "/mentee-dashboard",
-      };
-
-      navigate(redirectPaths[result.role] || "/");
+      navigate(getPostLoginDestination(result.role));
     } catch (error) {
       let msg = "Terjadi kesalahan saat login.";
 
@@ -119,13 +133,7 @@ export default function Login() {
         twoFactorCode.trim()
       );
 
-      const redirectPaths = {
-        admin: "/admin-dashboard",
-        mentor: "/mentor-dashboard",
-        mentee: "/mentee-dashboard",
-      };
-
-      navigate(redirectPaths[userRole] || "/");
+      navigate(getPostLoginDestination(userRole));
     } catch (error) {
       setErrorMessage(
         error.response?.data?.message ||

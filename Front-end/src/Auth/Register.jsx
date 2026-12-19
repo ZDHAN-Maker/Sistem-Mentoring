@@ -97,19 +97,17 @@ export default function Register() {
 
       await api.post("/register", payload, { withCredentials: true });
 
+      const normalizedBilling = billingParam === "monthly" ? "monthly" : "yearly";
       if (selectedPlan && selectedRole === "Mentor") {
         localStorage.setItem("pending_subscription_plan", selectedPlan.key);
-        localStorage.setItem(
-          "pending_billing_cycle",
-          billingParam === "yearly" ? "yearly" : "monthly"
-        );
+        localStorage.setItem("pending_billing_cycle", normalizedBilling);
       }
 
       setSuccessMessage("Pendaftaran berhasil! Mengalihkan ke halaman login...");
       setTimeout(() => {
         const nextUrl =
           selectedPlan && selectedRole === "Mentor"
-            ? `/login?registered=1&plan=${selectedPlan.key}`
+            ? `/login?registered=1&plan=${selectedPlan.key}&billing=${normalizedBilling}`
             : "/login?registered=1";
         navigate(nextUrl);
       }, 1200);
