@@ -214,8 +214,19 @@ class QuotaService
             ->latest('id')
             ->first();
 
+        $sub = $this->enforceSubscriptionLifecycle($workspace, $sub);
+
         $plan = $sub?->plan;
         $snapshot = $sub?->limits_snapshot ?? [];
+
+        $recentExpired = null;
+        if (($snapshot['plan_code'] ?? $plan?->code ?? 'starter') === 'starter') {
+            $recentExpired = WorkspaceSubscription::where('workspace_id', $workspace->id)
+                ->where('status', 'expired')
+                ->where('updated_at', '>=', now()->subDays(30))
+                ->latest('id')
+                ->first();
+        }
 
         $planCode = $this->normalizePlanCode($snapshot['plan_code'] ?? $plan?->code ?? 'starter');
         $planTitle = $snapshot['plan_title'] ?? $plan?->title ?? ucfirst($planCode);
@@ -271,12 +282,21 @@ class QuotaService
                 'status' => $workspace->status,
             ],
             'subscription' => [
-                'plan_code'     => $planCode,
-                'plan_title'    => $planTitle,
-                'billing_cycle' => $sub?->billing_cycle ?? 'monthly',
-                'status'        => $sub?->status ?? 'active',
-                'starts_at'     => $sub?->starts_at?->toIso8601String(),
-                'ends_at'       => $sub?->ends_at?->toIso8601String(),
+                'plan_code'        => $planCode,
+                'plan_title'       => $planTitle,
+                'billing_cycle'    => $sub?->billing_cycle ?? 'monthly',
+                'status'           => $sub?->status ?? 'active',
+                'starts_at'        => $sub?->starts_at?->toIso8601String(),
+                'ends_at'          => $sub?->ends_at?->toIso8601String(),
+                'days_remaining'   => $sub?->ends_at && $sub->ends_at->isFuture()
+                    ? (int) ceil(now()->diffInHours($sub->ends_at) / 24)
+                    : null,
+                'is_expiring_soon' => $sub?->ends_at
+                    ? ($sub->ends_at->isFuture() && $sub->ends_at->lte(now()->addDays(7)))
+                    : false,
+                'expired_notice'   => $recentExpired
+                    ? 'Masa aktif paket ' . ($recentExpired->limits_snapshot['plan_title'] ?? 'berbayar') . ' Anda telah berakhir pada ' . $recentExpired->ends_at?->format('d M Y') . '. Workspace otomatis memakai kuota Starter sampai diperpanjang.'
+                    : null,
             ],
             'limits' => [
                 'max_mentees'               => $maxMentees,
@@ -301,6 +321,76 @@ class QuotaService
                 'active_live_rooms' => $activeLiveRooms,
             ],
         ];
+    }
+
+    /**
+     * Cek dan lakukan auto-downgrade aman ke kuota Starter bila langganan aktif sudah melewati ends_at.
+     */
+    public function enforceSubscriptionLifecycle(
+        Workspace $workspace,
+        ?WorkspaceSubscription $sub
+    ): ?WorkspaceSubscription {
+        if (!$sub || $sub->status !== 'active' || !$sub->ends_at || $sub->ends_at->isFuture()) {
+            return $sub;
+        }
+
+        return DB::transaction(function () use ($workspace, $sub) {
+            $locked = WorkspaceSubscription::with('plan')
+                ->where('id', $sub->id)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$locked || $locked->status !== 'active' || !$locked->ends_at || $locked->ends_at->isFuture()) {
+                return $locked;
+            }
+
+            $expiredTitle = $locked->limits_snapshot['plan_title'] ?? $locked->plan?->title ?? 'Langganan';
+            $locked->update(['status' => 'expired']);
+
+            $starterPlan = SubscriptionPlan::where('code', 'starter')->first();
+            $starterDefaults = $this->getPlanDefaults('starter');
+
+            $fallback = WorkspaceSubscription::create([
+                'workspace_id'             => $workspace->id,
+                'subscription_plan_id'     => $starterPlan?->id ?? $locked->subscription_plan_id,
+                'billing_cycle'            => 'monthly',
+                'status'                   => 'active',
+                'starts_at'                => now(),
+                'ends_at'                  => null,
+                'external_subscription_id' => 'auto-downgrade:' . $locked->id,
+                'limits_snapshot'          => [
+                    'plan_code'                 => 'starter',
+                    'plan_title'                => $starterPlan?->title ?? 'Starter',
+                    'max_mentees'               => $starterPlan?->max_mentees ?? $starterDefaults['max_mentees'],
+                    'max_mentors'               => $starterPlan?->max_mentors ?? $starterDefaults['max_mentors'],
+                    'max_classes'               => $starterPlan?->max_classes ?? $starterDefaults['max_classes'],
+                    'max_questions'             => $starterPlan?->max_questions ?? $starterDefaults['max_questions'],
+                    'max_exams'                 => $starterPlan?->max_exams ?? $starterDefaults['max_exams'],
+                    'max_storage_mb'            => $starterPlan?->max_storage_mb ?? $starterDefaults['max_storage_mb'],
+                    'max_file_size_mb'          => $starterPlan?->max_file_size_mb ?? $starterDefaults['max_file_size_mb'],
+                    'max_live_participants'     => $starterPlan?->max_live_participants ?? $starterDefaults['max_live_participants'],
+                    'max_live_duration_minutes' => $starterPlan?->max_live_duration_minutes ?? $starterDefaults['max_live_duration_minutes'],
+                    'max_concurrent_live_rooms' => $starterPlan?->max_concurrent_live_rooms ?? $starterDefaults['max_concurrent_live_rooms'],
+                    'feature_flags'             => $starterPlan?->feature_flags ?? [],
+                ],
+            ]);
+
+            if ($workspace->owner) {
+                try {
+                    app(NotificationService::class)->sendNotification(
+                        $workspace->owner,
+                        "Masa Aktif Paket {$expiredTitle} Berakhir",
+                        "Masa aktif langganan {$expiredTitle} telah berakhir pada {$locked->ends_at->format('d M Y')}. Kuota workspace dialihkan ke Starter hingga Anda melakukan perpanjangan.",
+                        'subscription_expired',
+                        $locked
+                    );
+                } catch (\Throwable) {
+                    // Do not break lifecycle enforcement if notification fails
+                }
+            }
+
+            return $fallback->load('plan');
+        });
     }
 
     /**

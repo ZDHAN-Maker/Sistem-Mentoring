@@ -378,5 +378,21 @@ Sebagian besar fondasi di **Maccalos** sudah disiapkan pada **Fase 2** (commit `
 - 🔲 **Tambahan saat Fase A/B Induk SaaS dimulai:**
   1. Tambah endpoint `POST /api/internal/tenants/provision` di Maccalos.
   2. Tambah middleware cek `workspace.status === 'suspended'` (blokir request tulis `POST/PUT/DELETE` dengan respons `HTTP 402/403` + link pelunasan ke Induk SaaS).
-  3. Ubah tombol **Upgrade Paket** di `QuotaUpgradeModal.jsx` dan `SettingsMentor.jsx` agar mengarah ke Checkout Induk SaaS (alih-alih switch paket langsung tanpa pembayaran di mode produksi).
+  3. ✅ Checkout upgrade di `QuotaUpgradeModal.jsx` & `SettingsMentor.jsx` sudah dipindah ke `/api/billing/checkout` (Midtrans Snap + fallback persetujuan Admin) dan `POST /api/workspace/subscription` sudah dikunci khusus Admin — saat Induk SaaS aktif, endpoint `/api/billing/checkout` cukup didelegasikan ke checkout Induk SaaS.
   4. Simpan `event_id` yang sudah diproses (tabel `processed_webhook_events`) + cek `X-Hub-Timestamp` untuk keamanan produksi penuh.
+
+---
+
+## 10. Backlog Penyempurnaan Skala & Ekosistem Multi-Produk (Maccalos, LMS, & ERP UMKM/Sekolah)
+
+Catatan teknis lanjutan yang disimpan sebagai standar bersama untuk **Induk SaaS** dan seluruh produk di bawahnya (**Maccalos**, **LMS**, serta **ERP UMKM & Sekolah**):
+
+1. **TURN Server Terpusat untuk Modul Real-Time WebRTC (`Maccalos Live` & Kelas Live LMS):**
+   - Tambahkan kredensial **TURN Server** (seperti Cloudflare Calls TURN atau self-hosted Coturn) pada konfigurasi `ICE_SERVERS` di frontend (disuplai aman dari backend per sesi/workspace) agar koneksi video tetap tembus pada jaringan WiFi kantor/kampus/sekolah maupun provider seluler dengan firewall/Symmetric NAT ketat.
+2. **Checkout & Entitlement Add-On Kapasitas Otomatis (`+25 Mentee`, `+1 GB Storage`, dll.):**
+   - Di Induk SaaS (tabel `subscriptions.entitlements_json` + invoice add-on) dan aplikasi produk (`QuotaService`), sediakan dukungan pembelian **Add-On** terpisah dari tier utama sehingga tenant Pro/Studio maupun klien LMS/ERP dapat menambah kapasitas mentee/siswa/cabang atau storage dokumen secara mandiri.
+3. **Standar Hardening & Checklist Produksi (Rumahweb VPS / Cloud + Midtrans):**
+   - Konfigurasi `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, `MIDTRANS_SERVER_KEY` & `MIDTRANS_CLIENT_KEY` terisi resmi, dan **Payment Notification URL** di dashboard Midtrans mengarah ke endpoint webhook (`/api/webhooks/midtrans` atau webhook terpusat Induk SaaS).
+   - Pastikan `FRONTEND_URL` & `LANDING_URL` di `config/cors.php` terkunci ke domain resmi ber-HTTPS (Cloudflare SSL) serta SMTP produksi aktif untuk OTP 2FA, invoice email, dan reset kata sandi.
+4. **Penyatuan LMS, ERP UMKM/Sekolah, & Maccalos di Bawah Induk SaaS:**
+   - Gunakan kontrak tabel `products`, `product_plans`, `tenants`, `invoices`, dan `POST /api/internal/webhooks/subscription` (HMAC-SHA256) yang sama di atas saat menghubungkan repository **LMS** dan **ERP UMKM/Sekolah** ke **Induk SaaS**.

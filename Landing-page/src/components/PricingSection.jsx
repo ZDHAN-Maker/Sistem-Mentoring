@@ -81,19 +81,39 @@ export default function PricingSection() {
     return numeric;
   };
 
-  const renderCell = (val) => {
-    if (val === true) {
+  const renderCell = (val, tier = "starter") => {
+    if (val === true || val === "Termasuk") {
       return (
-        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-50 text-emerald-600">
-          <Check size={14} strokeWidth={3} />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 text-[11px] font-bold">
+          <Check size={12} strokeWidth={3} />
+          <span>Termasuk</span>
         </span>
       );
     }
     if (val === false) {
-      return <span className="text-stone-400 font-semibold">—</span>;
+      return (
+        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-stone-100 dark:bg-white/[0.04] text-stone-400 dark:text-zinc-600 font-semibold">
+          —
+        </span>
+      );
     }
+    if (val === "0%") {
+      return (
+        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 text-xs font-extrabold">
+          0% Komisi
+        </span>
+      );
+    }
+
+    const tierStyle =
+      tier === "pro"
+        ? "text-[#8a5d05] bg-amber-50/90 border-[#F4B840]/35 dark:bg-[#F4B840]/14 dark:text-[#F4B840] dark:border-[#F4B840]/35"
+        : tier === "studio"
+        ? "text-stone-800 bg-stone-100 border-stone-200/90 dark:bg-white/[0.08] dark:text-white dark:border-white/15"
+        : "text-stone-700 bg-stone-100/80 border-stone-200/80 dark:bg-[#1B1E25] dark:text-zinc-200 dark:border-[#2A2E39]";
+
     return (
-      <span className="text-xs font-bold text-[#7B5E4A] bg-amber-50 px-2.5 py-1 rounded-lg border border-[#b38867]/25">
+      <span className={`inline-block text-[11px] sm:text-xs font-bold px-3 py-1 rounded-lg border whitespace-nowrap ${tierStyle}`}>
         {val}
       </span>
     );
@@ -344,36 +364,55 @@ export default function PricingSection() {
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-3xl border border-stone-200 bg-white">
-            <table className="w-full text-left border-collapse min-w-[640px]">
+          <div className="overflow-x-auto rounded-3xl border border-stone-200 dark:border-[#23262D] bg-white dark:bg-[#141519] shadow-xl">
+            <table className="w-full text-left border-collapse min-w-[700px]">
               <thead>
-                <tr className="border-b border-stone-200 bg-[#FAF8F5] text-xs uppercase tracking-wider text-stone-500">
-                  <th className="py-4 px-5 font-extrabold">Fitur &amp; Kapasitas</th>
-                  <th className="py-4 px-4 text-center font-extrabold">
-                    {billingCycle === "yearly" ? "Starter (Rp 500 rb/thn)" : "Starter (Rp 50 rb/bln)"}
+                <tr className="border-b border-stone-200 dark:border-[#23262D] bg-[#FAF8F5] dark:bg-[#0E1013] text-xs uppercase tracking-wider text-stone-500 dark:text-zinc-400">
+                  <th className="py-4 px-5 font-extrabold text-stone-700 dark:text-zinc-200">
+                    Fitur &amp; Kapasitas
                   </th>
-                  <th className="py-4 px-4 text-center font-extrabold text-[#7B5E4A]">
-                    {billingCycle === "yearly" ? "Pro (Rp 990 rb/thn)" : "Pro (Rp 99 rb/bln)"}
+                  <th className="py-4 px-4 text-center font-extrabold text-stone-700 dark:text-zinc-200">
+                    <div>Starter</div>
+                    <div className="text-[10px] font-bold text-stone-500 dark:text-zinc-400 mt-0.5 normal-case">
+                      {billingCycle === "yearly" ? "Rp 500 rb / thn" : "Rp 50 rb / bln"}
+                    </div>
                   </th>
-                  <th className="py-4 px-4 text-center font-extrabold text-stone-900">
-                    {billingCycle === "yearly" ? "Studio (Rp 2,99 jt/thn)" : "Studio (Rp 299 rb/bln)"}
+                  <th className="py-4 px-4 text-center font-extrabold bg-amber-50/40 dark:bg-[#F4B840]/[0.06] border-x border-stone-200/70 dark:border-[#23262D]">
+                    <div className="inline-flex items-center gap-1.5 text-[#9a6f00] dark:text-[#F4B840]">
+                      <span>Pro</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#F4B840] text-[#0B0C0E] text-[9px] font-black uppercase">
+                        Populer
+                      </span>
+                    </div>
+                    <div className="text-[10px] font-bold text-stone-600 dark:text-zinc-300 mt-0.5 normal-case">
+                      {billingCycle === "yearly" ? "Rp 990 rb / thn" : "Rp 99 rb / bln"}
+                    </div>
+                  </th>
+                  <th className="py-4 px-4 text-center font-extrabold text-stone-900 dark:text-white">
+                    <div>Studio</div>
+                    <div className="text-[10px] font-bold text-stone-500 dark:text-zinc-400 mt-0.5 normal-case">
+                      {billingCycle === "yearly" ? "Rp 2,99 jt / thn" : "Rp 299 rb / bln"}
+                    </div>
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 text-xs sm:text-sm">
+              <tbody className="divide-y divide-stone-100 dark:divide-[#23262D] text-xs sm:text-sm">
                 {COMPARISON_ROWS.map((row, idx) => (
-                  <tr key={idx} className="hover:bg-stone-50/70 transition">
-                    <td className="py-3.5 px-5 font-medium text-stone-700">
+                  <tr
+                    key={idx}
+                    className="hover:bg-stone-50/80 dark:hover:bg-white/[0.035] transition-colors"
+                  >
+                    <td className="py-3.5 px-5 font-semibold text-stone-700 dark:text-zinc-200">
                       {row.label}
                     </td>
                     <td className="py-3.5 px-4 text-center">
-                      {renderCell(row.starter)}
+                      {renderCell(row.starter, "starter")}
                     </td>
-                    <td className="py-3.5 px-4 text-center bg-amber-50/25">
-                      {renderCell(row.pro)}
+                    <td className="py-3.5 px-4 text-center bg-amber-50/25 dark:bg-[#F4B840]/[0.03] border-x border-stone-100 dark:border-[#23262D]">
+                      {renderCell(row.pro, "pro")}
                     </td>
                     <td className="py-3.5 px-4 text-center">
-                      {renderCell(row.studio)}
+                      {renderCell(row.studio, "studio")}
                     </td>
                   </tr>
                 ))}

@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../../../axiosInstance";
 import { useAuth } from "../../../context/useAuth";
 import TwoFactorSettingsCard from "../../../components/TwoFactorSettingsCard";
+import { startWorkspaceCheckout } from "../../../utils/midtransSnap";
 import { 
   User, 
   Shield, 
@@ -17,7 +18,10 @@ import {
   Link as LinkIcon,
   Crown,
   Users,
-  UserPlus
+  UserPlus,
+  Receipt,
+  RefreshCw,
+  ExternalLink
 } from "lucide-react";
 
 const WORKSPACE_PLANS = [
@@ -83,16 +87,22 @@ export default function SettingsMentor() {
   // Workspace & Quota State
   const [workspaceData, setWorkspaceData] = useState(null);
   const [billingCycle, setBillingCycle] = useState("yearly");
+  const [invoices, setInvoices] = useState([]);
+  const [billingConfig, setBillingConfig] = useState(null);
   const [newMentorForm, setNewMentorForm] = useState({ name: "", email: "", password: "" });
 
   const [, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const autoCheckoutTriggeredRef = useRef(false);
 
   useEffect(() => {
     const tabParam = searchParams.get("tab");
+    const checkoutParam = searchParams.get("checkout");
     if (tabParam && ["profile", "expertises", "workspace", "security", "notifications"].includes(tabParam)) {
       setActiveTab(tabParam);
+    } else if (checkoutParam) {
+      setActiveTab("workspace");
     }
   }, [searchParams]);
 
@@ -109,6 +119,16 @@ export default function SettingsMentor() {
     }
   };
 
+  const fetchInvoices = async () => {
+    try {
+      const res = await api.get("/billing/invoices");
+      setInvoices(res.data?.data || []);
+      setBillingConfig(res.data?.config || null);
+    } catch {
+      // ignore
+    }
+  };
+
   useEffect(() => {
     if (user) {
       setProfileData((prev) => ({
@@ -121,29 +141,115 @@ export default function SettingsMentor() {
     }
     fetchExpertises();
     fetchWorkspace();
-    const onWorkspaceUpdated = () => fetchWorkspace();
+    fetchInvoices();
+    const onWorkspaceUpdated = () => {
+      fetchWorkspace();
+      fetchInvoices();
+    };
     window.addEventListener("maccalos:workspace-updated", onWorkspaceUpdated);
     return () => window.removeEventListener("maccalos:workspace-updated", onWorkspaceUpdated);
   }, [user]);
 
-  const handlePlanChange = async (planCode) => {
+  const handlePlanChange = async (planCode, cycleOverride = null) => {
+    const targetCycle = cycleOverride || billingCycle;
     setSaving(true);
     setFeedback(null);
     try {
-      const res = await api.post("/workspace/subscription", {
-        plan_code: planCode,
-        billing_cycle: billingCycle,
-      });
-      setWorkspaceData(res.data?.data || null);
-      window.dispatchEvent(new CustomEvent("maccalos:workspace-updated"));
-      setFeedback({
-        type: "success",
-        message: res.data?.message || `Paket berhasil diubah ke ${planCode.toUpperCase()}.`,
+      await startWorkspaceCheckout({
+        api,
+        planCode,
+        billingCycle: targetCycle,
+        onPaid: () => {
+          fetchWorkspace();
+          fetchInvoices();
+          window.dispatchEvent(new CustomEvent("maccalos:workspace-updated"));
+          setFeedback({
+            type: "success",
+            message: `Pembayaran lunas! Paket ${planCode.toUpperCase()} telah aktif di workspace Anda.`,
+          });
+        },
+        onPending: (invoice, config) => {
+          fetchInvoices();
+          setBillingConfig(config || billingConfig);
+          setFeedback({
+            type: "success",
+            message:
+              invoice?.gateway === "midtrans"
+                ? `Invoice ${invoice.invoice_number} menunggu pembayaran. Selesaikan melalui QRIS/DANA/VA lalu klik "Cek Status Bayar".`
+                : `Invoice ${invoice?.invoice_number || ""} berhasil dibuat! ${config?.manual_payment_note || "Selesaikan pembayaran & hubungi Admin untuk aktivasi."}`,
+          });
+        },
+        onError: (msg) => {
+          setFeedback({
+            type: "error",
+            message: msg || "Pembayaran gagal diproses.",
+          });
+        },
       });
     } catch (err) {
       setFeedback({
         type: "error",
-        message: err.response?.data?.message || "Gagal memperbarui paket workspace.",
+        message: err.response?.data?.message || "Gagal membuat sesi checkout pembayaran.",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handlePlanChangeRef = useRef(handlePlanChange);
+  handlePlanChangeRef.current = handlePlanChange;
+
+  // Auto-trigger checkout saat Mentor baru daftar dengan paket Pro / Studio lalu login
+  useEffect(() => {
+    if (autoCheckoutTriggeredRef.current || !workspaceData) return;
+
+    const rawPlan = (
+      searchParams.get("checkout") ||
+      localStorage.getItem("pending_subscription_plan") ||
+      ""
+    ).toLowerCase();
+    const targetPlan = rawPlan === "mentorship" ? "studio" : rawPlan;
+
+    if (!["pro", "studio"].includes(targetPlan)) return;
+
+    const rawCycle = (
+      searchParams.get("billing") ||
+      localStorage.getItem("pending_billing_cycle") ||
+      "yearly"
+    ).toLowerCase();
+    const targetCycle = rawCycle === "monthly" ? "monthly" : "yearly";
+
+    autoCheckoutTriggeredRef.current = true;
+    localStorage.removeItem("pending_subscription_plan");
+    localStorage.removeItem("pending_billing_cycle");
+
+    if (searchParams.get("checkout")) {
+      setSearchParams({ tab: "workspace" }, { replace: true });
+    }
+
+    if (workspaceData?.subscription?.plan_code === targetPlan) {
+      return;
+    }
+
+    setBillingCycle(targetCycle);
+    handlePlanChangeRef.current(targetPlan, targetCycle);
+  }, [workspaceData, searchParams, setSearchParams]);
+
+  const handleRefreshInvoice = async (invoiceId) => {
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const res = await api.post(`/billing/invoices/${invoiceId}/refresh-status`);
+      await Promise.all([fetchWorkspace(), fetchInvoices()]);
+      window.dispatchEvent(new CustomEvent("maccalos:workspace-updated"));
+      setFeedback({
+        type: "success",
+        message: res.data?.message || "Status pembayaran diperbarui.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err.response?.data?.message || "Gagal memeriksa status invoice.",
       });
     } finally {
       setSaving(false);
@@ -545,6 +651,18 @@ export default function SettingsMentor() {
                     {workspaceData?.subscription?.plan_title || "Starter"}
                   </strong>{" "}
                   ({workspaceData?.subscription?.billing_cycle === "yearly" ? "Tahunan" : "Bulanan"})
+                  {workspaceData?.subscription?.ends_at && (
+                    <span className="ml-2 text-[11px] font-semibold text-[#9a6f00]">
+                      • Berlaku s/d{" "}
+                      {new Date(workspaceData.subscription.ends_at).toLocaleDateString("id-ID", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                      {workspaceData.subscription.days_remaining != null &&
+                        ` (${workspaceData.subscription.days_remaining} hari lagi)`}
+                    </span>
+                  )}
                 </p>
               </div>
               <div className="inline-flex bg-gray-100 p-1 rounded-xl border border-gray-200">
@@ -568,6 +686,23 @@ export default function SettingsMentor() {
                 </button>
               </div>
             </div>
+
+            {workspaceData?.subscription?.expired_notice && (
+              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2.5">
+                <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-600" />
+                <span>{workspaceData.subscription.expired_notice}</span>
+              </div>
+            )}
+
+            {workspaceData?.subscription?.is_expiring_soon && (
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-[#9a6f00] flex items-start gap-2.5">
+                <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                <span>
+                  Masa aktif paket Anda akan berakhir dalam{" "}
+                  <strong>{workspaceData.subscription.days_remaining} hari</strong>. Lakukan perpanjangan agar kuota workspace tidak otomatis turun ke Starter.
+                </span>
+              </div>
+            )}
 
             {workspaceData && (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -655,12 +790,106 @@ export default function SettingsMentor() {
                           : "maccalos-accent-pill cursor-pointer"
                       }`}
                     >
-                      {isCurrent ? "Paket Saat Ini" : `Pilih ${plan.name}`}
+                      {isCurrent ? "Paket Saat Ini" : `Bayar & Aktifkan ${plan.name}`}
                     </button>
                   </div>
                 );
               })}
             </div>
+          </div>
+
+          {/* Invoice & Riwayat Pembayaran */}
+          <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
+              <div>
+                <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
+                  <Receipt size={18} className="text-[#9a6f00]" />
+                  Tagihan &amp; Riwayat Pembayaran
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Mode Gateway:{" "}
+                  <strong className="text-gray-800 uppercase">
+                    {billingConfig?.gateway_mode === "midtrans" ? "Midtrans Snap (QRIS, DANA, VA)" : "Manual / Menunggu Verifikasi Admin"}
+                  </strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={fetchInvoices}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer self-start sm:self-center"
+              >
+                <RefreshCw size={13} />
+                Muat Ulang
+              </button>
+            </div>
+
+            {invoices.length === 0 ? (
+              <p className="text-xs text-gray-400 py-2">
+                Belum ada riwayat invoice langganan. Pilih paket Pro atau Studio di atas untuk melakukan checkout.
+              </p>
+            ) : (
+              <div className="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">
+                {invoices.map((inv) => {
+                  const isPaid = inv.status === "paid";
+                  const isPending = inv.status === "pending";
+                  return (
+                    <div key={inv.id} className="p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono font-bold text-gray-900">{inv.invoice_number}</span>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                              isPaid
+                                ? "bg-emerald-100 text-emerald-800"
+                                : isPending
+                                ? "bg-amber-100 text-[#9a6f00]"
+                                : "bg-gray-100 text-gray-500"
+                            }`}
+                          >
+                            {isPaid ? "Lunas" : isPending ? "Menunggu Bayar" : inv.status}
+                          </span>
+                        </div>
+                        <p className="text-gray-500">
+                          Paket <strong className="text-gray-800 uppercase">{inv.plan?.title || inv.plan_code}</strong> ({inv.billing_cycle === "yearly" ? "Tahunan" : "Bulanan"}) •{" "}
+                          <strong className="text-gray-900">Rp {Number(inv.amount || 0).toLocaleString("id-ID")}</strong>
+                          {inv.payment_method && ` • via ${inv.payment_method}`}
+                        </p>
+                        {isPending && inv.gateway === "manual" && billingConfig?.manual_payment_note && (
+                          <p className="text-[11px] text-[#9a6f00] bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 mt-1">
+                            {billingConfig.manual_payment_note}
+                          </p>
+                        )}
+                      </div>
+
+                      {isPending && (
+                        <div className="flex items-center gap-2 shrink-0">
+                          {inv.payment_url && (
+                            <a
+                              href={inv.payment_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg maccalos-accent-pill text-[11px] font-bold"
+                            >
+                              Bayar Sekarang
+                              <ExternalLink size={12} />
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => handleRefreshInvoice(inv.id)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                          >
+                            <RefreshCw size={12} />
+                            Cek Status
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Multi-Mentor Management (Studio / Multi-Mentor Plan) */}

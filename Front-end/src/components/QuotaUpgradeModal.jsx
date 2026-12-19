@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../axiosInstance";
 import ModalPortal from "./ModalPortal";
+import { startWorkspaceCheckout } from "../utils/midtransSnap";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -9,6 +10,7 @@ import {
   Crown,
   Sparkles,
   X,
+  RefreshCw,
 } from "lucide-react";
 
 const PLAN_OPTIONS = [
@@ -45,12 +47,16 @@ export default function QuotaUpgradeModal() {
   const [payload, setPayload] = useState(null);
   const [billingCycle, setBillingCycle] = useState("yearly");
   const [upgradingCode, setUpgradingCode] = useState(null);
+  const [pendingInvoice, setPendingInvoice] = useState(null);
+  const [manualNote, setManualNote] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
   useEffect(() => {
     const handleQuotaEvent = (event) => {
       setPayload(event.detail || {});
+      setPendingInvoice(null);
+      setManualNote("");
       setErrorMsg("");
       setSuccessMsg("");
     };
@@ -70,21 +76,54 @@ export default function QuotaUpgradeModal() {
   const handleUpgrade = async (planCode) => {
     setUpgradingCode(planCode);
     setErrorMsg("");
+    setPendingInvoice(null);
     try {
-      await api.post("/workspace/subscription", {
-        plan_code: planCode,
-        billing_cycle: billingCycle,
+      await startWorkspaceCheckout({
+        api,
+        planCode,
+        billingCycle,
+        onPaid: () => {
+          setSuccessMsg(`Pembayaran lunas! Paket workspace aktif di ${planCode.toUpperCase()}.`);
+          window.dispatchEvent(new CustomEvent("maccalos:workspace-updated"));
+          setTimeout(() => {
+            setPayload(null);
+          }, 1200);
+        },
+        onPending: (invoice, config) => {
+          setPendingInvoice(invoice);
+          setManualNote(config?.manual_payment_note || "");
+        },
+        onError: (msg) => {
+          setErrorMsg(msg || "Pembayaran Midtrans gagal diproses.");
+        },
       });
-      setSuccessMsg(`Paket workspace berhasil ditingkatkan ke ${planCode.toUpperCase()}.`);
-      window.dispatchEvent(new CustomEvent("maccalos:workspace-updated"));
-      setTimeout(() => {
-        setPayload(null);
-      }, 1200);
     } catch (err) {
       setErrorMsg(
         err.response?.data?.message ||
-          "Gagal memproses perubahan paket. Silakan buka Pengaturan Paket & Kuota."
+          "Gagal membuat sesi pembayaran. Silakan buka Pengaturan Paket & Kuota."
       );
+    } finally {
+      setUpgradingCode(null);
+    }
+  };
+
+  const handleRefreshPending = async () => {
+    if (!pendingInvoice?.id) return;
+    setUpgradingCode("refresh");
+    setErrorMsg("");
+    try {
+      const res = await api.post(`/billing/invoices/${pendingInvoice.id}/refresh-status`);
+      const updated = res.data?.data;
+      if (updated?.status === "paid") {
+        setSuccessMsg(res.data?.message || "Pembayaran lunas! Paket aktif.");
+        setPendingInvoice(null);
+        window.dispatchEvent(new CustomEvent("maccalos:workspace-updated"));
+        setTimeout(() => setPayload(null), 1200);
+      } else {
+        setPendingInvoice(updated || pendingInvoice);
+      }
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || "Gagal memeriksa status pembayaran.");
     } finally {
       setUpgradingCode(null);
     }
@@ -160,6 +199,46 @@ export default function QuotaUpgradeModal() {
             <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2">
               <CheckCircle2 size={16} className="text-emerald-600" />
               {successMsg}
+            </div>
+          )}
+
+          {pendingInvoice && (
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-xs space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono font-bold text-[#9a6f00]">
+                  Invoice: {pendingInvoice.invoice_number}
+                </span>
+                <span className="font-extrabold text-stone-900">
+                  Rp {Number(pendingInvoice.amount || 0).toLocaleString("id-ID")}
+                </span>
+              </div>
+              <p className="text-stone-700 leading-relaxed">
+                {pendingInvoice.gateway === "midtrans"
+                  ? "Selesaikan pembayaran pada pop-up / link Midtrans (QRIS, DANA, VA), lalu klik Cek Status Bayar."
+                  : manualNote || "Silakan selesaikan pembayaran dan hubungi Admin Maccalos untuk aktivasi invoice ini."}
+              </p>
+              <div className="flex items-center gap-2 pt-1">
+                {pendingInvoice.payment_url && (
+                  <a
+                    href={pendingInvoice.payment_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-1.5 rounded-lg maccalos-accent-pill font-bold inline-flex items-center gap-1"
+                  >
+                    Buka Halaman Bayar
+                    <ArrowUpRight size={13} />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={handleRefreshPending}
+                  disabled={upgradingCode === "refresh"}
+                  className="px-3 py-1.5 rounded-lg bg-white border border-stone-200 font-bold text-stone-800 hover:bg-stone-50 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <RefreshCw size={12} className={upgradingCode === "refresh" ? "animate-spin" : ""} />
+                  Cek Status Bayar
+                </button>
+              </div>
             </div>
           )}
 
@@ -257,11 +336,11 @@ export default function QuotaUpgradeModal() {
                         : "bg-stone-800 hover:bg-stone-900 text-white"
                     }`}
                   >
-                    {isCurrent
-                      ? "Paket Saat Ini"
-                      : upgradingCode === plan.code
-                      ? "Memproses..."
-                      : `Aktifkan Paket ${plan.name}`}
+                      {isCurrent
+                        ? "Paket Saat Ini"
+                        : upgradingCode === plan.code
+                        ? "Memproses..."
+                        : `Bayar & Aktifkan ${plan.name}`}
                     {!isCurrent && <ArrowUpRight size={14} />}
                   </button>
                 </div>

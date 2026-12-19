@@ -30,15 +30,20 @@ use App\Http\Controllers\QuestionBankController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\MenteeExamController;
 use App\Http\Controllers\LiveRoomController;
+use App\Http\Controllers\BillingController;
+use App\Http\Controllers\PasswordResetController;
 
 // ✅ Route tanpa middleware dulu (untuk login/register/publik)
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/login/verify-2fa', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:10,1');
 Route::post('/login/resend-2fa', [AuthController::class, 'resendTwoFactor'])->middleware('throttle:5,1');
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:5,1');
+Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->middleware('throttle:10,1');
 Route::get('/subscription-plans', [SubscriptionPlanController::class, 'index']);
 Route::get('/public/verify-certificate/{code}', [CertificateController::class, 'verify'])->middleware('throttle:30,1');
 Route::post('/internal/webhooks/subscription', [InternalWebhookController::class, 'handleSubscription']);
+Route::post('/webhooks/midtrans', [BillingController::class, 'handleMidtransWebhook'])->middleware('throttle:60,1');
 
 // ✅ Route yang memerlukan autentikasi
 Route::middleware('auth:sanctum')->group(function () {
@@ -104,12 +109,24 @@ Route::middleware(['auth:sanctum', 'role:Admin'])->group(function () {
 });
 
 // ==========================================
-// SAAS WORKSPACE, KUOTA PAKET & KELAS MENTORING
+// SAAS WORKSPACE, BILLING PAYMENT GATEWAY & KELAS MENTORING
 // ==========================================
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/workspace/me', [WorkspaceController::class, 'me']);
-    Route::post('/workspace/subscription', [WorkspaceController::class, 'updateSubscription']);
+    // Upgrade langsung dikunci khusus Admin; Mentor wajib lewat /billing/checkout + Midtrans / Admin Approval
+    Route::post('/workspace/subscription', [WorkspaceController::class, 'updateSubscription'])->middleware('role:Admin');
     Route::post('/workspace/mentors', [WorkspaceController::class, 'addMentor'])->middleware('role:Mentor,Admin');
+
+    Route::get('/billing/config', [BillingController::class, 'config']);
+    Route::get('/billing/invoices', [BillingController::class, 'myInvoices'])->middleware('role:Mentor,Admin');
+    Route::post('/billing/checkout', [BillingController::class, 'checkout'])->middleware(['role:Mentor,Admin', 'throttle:15,1']);
+    Route::post('/billing/invoices/{invoice}/refresh-status', [BillingController::class, 'refreshStatus'])->middleware('role:Mentor,Admin');
+
+    Route::middleware('role:Admin')->group(function () {
+        Route::get('/admin/billing/invoices', [BillingController::class, 'adminIndex']);
+        Route::post('/admin/billing/invoices/{invoice}/approve', [BillingController::class, 'adminApprove']);
+        Route::post('/admin/billing/invoices/{invoice}/reject', [BillingController::class, 'adminReject']);
+    });
 
     Route::get('/classes', [MentoringClassController::class, 'index']);
     Route::post('/classes', [MentoringClassController::class, 'store'])->middleware('role:Mentor,Admin');

@@ -51,23 +51,29 @@ class WorkspaceController extends Controller
 
     /**
      * POST /api/workspace/subscription
-     * Mengubah atau meng-upgrade paket langganan workspace (siap dihubungkan ke payment gateway).
+     * Override paket langganan secara langsung (terbatas khusus Admin; Mentor wajib via /api/billing/checkout).
      */
     public function updateSubscription(Request $request): JsonResponse
     {
+        $user = $request->user();
+        if (!$user->hasRole('Admin')) {
+            return response()->json([
+                'status'  => 'payment_required',
+                'message' => 'Perubahan paket wajib melalui checkout pembayaran (/api/billing/checkout).',
+            ], 402);
+        }
+
         $validated = $request->validate([
             'plan_code'     => 'required|string|in:starter,pro,studio,mentorship',
             'billing_cycle' => 'nullable|string|in:monthly,yearly',
         ]);
 
-        $user = $request->user();
         $workspace = $this->quotaService->resolveWorkspaceForUser($user);
-
-        if (!$workspace || ((int) $workspace->owner_id !== (int) $user->id && !$user->hasRole('Admin'))) {
+        if (!$workspace) {
             return response()->json([
-                'status'  => 'forbidden',
-                'message' => 'Hanya pemilik workspace yang dapat mengubah paket langganan.',
-            ], 403);
+                'status'  => 'error',
+                'message' => 'Workspace tidak ditemukan.',
+            ], 404);
         }
 
         $code = $this->quotaService->normalizePlanCode($validated['plan_code']);

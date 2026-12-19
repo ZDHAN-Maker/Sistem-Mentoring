@@ -12,12 +12,16 @@ import {
   X,
   Sparkles,
   ToggleLeft,
-  ToggleRight
+  ToggleRight,
+  Receipt,
+  Check,
+  Ban
 } from "lucide-react";
 import PlanBadgeIcon from "../../../components/PlanBadgeIcon";
 
 const SubscriptionPlansAdmin = () => {
   const [plans, setPlans] = useState([]);
+  const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -42,13 +46,32 @@ const SubscriptionPlansAdmin = () => {
   const fetchPlans = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/subscription-plans");
-      setPlans(res.data.data || []);
+      const [planRes, invRes] = await Promise.all([
+        api.get("/subscription-plans"),
+        api.get("/admin/billing/invoices").catch(() => ({ data: { data: [] } })),
+      ]);
+      setPlans(planRes.data.data || []);
+      setInvoices(invRes.data?.data || []);
     } catch (err) {
       console.error("Gagal mengambil paket langganan:", err);
       setFeedback({ type: "error", message: "Gagal memuat paket langganan." });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleInvoiceAction = async (inv, action) => {
+    const label = action === "approve" ? "menyetujui & mengaktifkan" : "membatalkan";
+    if (!window.confirm(`Yakin ingin ${label} invoice ${inv.invoice_number}?`)) return;
+    try {
+      const res = await api.post(`/admin/billing/invoices/${inv.id}/${action}`);
+      setFeedback({ type: "success", message: res.data?.message || "Invoice berhasil diproses." });
+      fetchPlans();
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err.response?.data?.message || "Gagal memproses invoice.",
+      });
     }
   };
 
@@ -326,6 +349,82 @@ const SubscriptionPlansAdmin = () => {
           </button>
         </div>
       )}
+
+      {/* Invoice & Aktivasi Pembayaran Workspace */}
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+        <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+          <div>
+            <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+              <Receipt size={18} className="text-[#9a6f00]" />
+              Tagihan &amp; Persetujuan Pembayaran Workspace
+            </h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Invoice Midtrans aktif otomatis saat webhook masuk; invoice transfer/QRIS manual dapat disetujui di sini.
+            </p>
+          </div>
+        </div>
+
+        {invoices.length === 0 ? (
+          <p className="text-xs text-gray-400 py-3">Belum ada transaksi invoice workspace.</p>
+        ) : (
+          <div className="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">
+            {invoices.map((inv) => {
+              const isPaid = inv.status === "paid";
+              const isPending = inv.status === "pending";
+              return (
+                <div key={inv.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono font-bold text-gray-900">{inv.invoice_number}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          isPaid
+                            ? "bg-emerald-100 text-emerald-800"
+                            : isPending
+                            ? "bg-amber-100 text-[#9a6f00]"
+                            : "bg-gray-100 text-gray-500"
+                        }`}
+                      >
+                        {isPaid ? "Lunas" : isPending ? "Menunggu" : inv.status}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-600 font-semibold uppercase text-[10px]">
+                        {inv.gateway}
+                      </span>
+                    </div>
+                    <p className="text-gray-600">
+                      <strong className="text-gray-900">{inv.workspace?.name || inv.user?.name || "Workspace"}</strong>{" "}
+                      ({inv.user?.email}) • Paket{" "}
+                      <strong className="uppercase">{inv.plan?.title || inv.plan_code}</strong> ({inv.billing_cycle === "yearly" ? "Tahunan" : "Bulanan"}) •{" "}
+                      <strong className="text-gray-900">Rp {Number(inv.amount || 0).toLocaleString("id-ID")}</strong>
+                    </p>
+                  </div>
+
+                  {isPending && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleInvoiceAction(inv, "approve")}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 font-bold cursor-pointer"
+                      >
+                        <Check size={13} />
+                        Setujui &amp; Aktifkan
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleInvoiceAction(inv, "reject")}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-bold cursor-pointer"
+                      >
+                        <Ban size={13} />
+                        Batalkan
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {/* Modal Tambah/Edit Paket */}
       {showModal && (

@@ -8,6 +8,8 @@ import QuotaUpgradeModal from './components/QuotaUpgradeModal';
 
 const Login = lazy(() => import('./Auth/Login'));
 const Register = lazy(() => import('./Auth/Register'));
+const ForgotPassword = lazy(() => import('./Auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('./Auth/ResetPassword'));
 const VerifyCertificate = lazy(() => import('./pages/VerifyCertificate'));
 const DashboardAdmin = lazy(() => import('./pages/Role/Admin/DashboardAdmin'));
 const DashboardMentor = lazy(() => import('./pages/Role/Mentor/DashboardMentor'));
@@ -56,6 +58,18 @@ const AppContent = () => {
           path="/register"
           element={
             isAuthenticated ? <Navigate to={`/${role}-dashboard`} replace /> : <Register />
+          }
+        />
+        <Route
+          path="/forgot-password"
+          element={
+            isAuthenticated ? <Navigate to={`/${role}-dashboard`} replace /> : <ForgotPassword />
+          }
+        />
+        <Route
+          path="/reset-password"
+          element={
+            isAuthenticated ? <Navigate to={`/${role}-dashboard`} replace /> : <ResetPassword />
           }
         />
 
