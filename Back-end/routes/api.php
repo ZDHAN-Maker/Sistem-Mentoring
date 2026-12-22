@@ -34,7 +34,7 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\PasswordResetController;
 
 // ✅ Route tanpa middleware dulu (untuk login/register/publik)
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:25,1');
 Route::post('/login/verify-2fa', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:10,1');
 Route::post('/login/resend-2fa', [AuthController::class, 'resendTwoFactor'])->middleware('throttle:5,1');
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
@@ -244,8 +244,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
 Route::middleware('auth:sanctum')->group(function () {
 
-    // Rute utama Notifikasi
+    // Rute utama Notifikasi & Ringkasan Badge Sidebar
     Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/badges', [NotificationController::class, 'badges']);
     Route::delete('/notifications/{id}', [NotificationController::class, 'destroy']);
 
     // Rute interaksi Notifikasi menggunakan PATCH (karena hanya mengupdate sebagian field)

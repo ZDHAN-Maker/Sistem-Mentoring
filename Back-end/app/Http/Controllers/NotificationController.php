@@ -29,6 +29,8 @@ class NotificationController extends Controller
             $filters = $request->only(['unread_only', 'per_page']);
             $notifications = $this->notificationService->getUserNotifications($request->user(), $filters);
 
+            $badges = $this->notificationService->getBadgeSummary($request->user());
+
             return response()->json([
                 'status'  => 'success',
                 'message' => 'Daftar notifikasi berhasil diambil.',
@@ -38,7 +40,8 @@ class NotificationController extends Controller
                     'last_page'    => $notifications->lastPage(),
                     'per_page'     => $notifications->perPage(),
                     'total'        => $notifications->total(),
-                    'unread_count' => $request->user()->notifications()->where('is_read', false)->count(),
+                    'unread_count' => $badges['unread_notifications'],
+                    'badges'       => $badges,
                 ]
             ], 200);
         } catch (Exception $e) {
@@ -47,6 +50,18 @@ class NotificationController extends Controller
                 'message' => 'Terjadi kesalahan saat mengambil notifikasi.'
             ], 500);
         }
+    }
+
+    /**
+     * GET /api/notifications/badges
+     * Ringkasan angka badge menu Sidebar untuk semua role.
+     */
+    public function badges(Request $request): JsonResponse
+    {
+        return response()->json([
+            'status' => 'success',
+            'data'   => $this->notificationService->getBadgeSummary($request->user()),
+        ]);
     }
 
     /**
@@ -61,9 +76,9 @@ class NotificationController extends Controller
             return response()->json([
                 'status'  => 'success',
                 'message' => 'Notifikasi ditandai telah dibaca.',
-                'data'    => $notification
+                'data'    => $notification,
+                'badges'  => $this->notificationService->getBadgeSummary($request->user()),
             ], 200);
-
         } catch (NotFoundHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
         } catch (AuthorizationException $e) {
@@ -83,6 +98,7 @@ class NotificationController extends Controller
             return response()->json([
                 'status'  => 'success',
                 'message' => "Berhasil menandai $updatedCount notifikasi sebagai telah dibaca.",
+                'badges'  => $this->notificationService->getBadgeSummary($request->user()),
             ], 200);
         } catch (Exception $e) {
             return response()->json([
@@ -143,9 +159,9 @@ class NotificationController extends Controller
 
             return response()->json([
                 'status'  => 'success',
-                'message' => 'Notifikasi berhasil dihapus.'
+                'message' => 'Notifikasi berhasil dihapus.',
+                'badges'  => $this->notificationService->getBadgeSummary($request->user()),
             ], 200);
-
         } catch (NotFoundHttpException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
         } catch (AuthorizationException $e) {

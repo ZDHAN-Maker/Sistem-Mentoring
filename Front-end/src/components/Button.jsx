@@ -10,7 +10,7 @@ export default function Button({
   full = false,
 }) {
   const base =
-    "px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer";
+    "px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center justify-center gap-2 cursor-pointer";
 
   const style = "bg-[#14171F] text-[#F4B840] hover:bg-black shadow-xs";
 

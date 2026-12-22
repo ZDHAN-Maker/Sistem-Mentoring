@@ -111,6 +111,8 @@ class PasswordResetController extends Controller
             DB::table('password_reset_tokens')->where('email', $email)->delete();
         });
 
+        AuthController::clearLoginLockout($email);
+
         return response()->json([
             'status'  => 'success',
             'message' => 'Kata sandi Anda berhasil diperbarui. Silakan masuk dengan kata sandi baru.',

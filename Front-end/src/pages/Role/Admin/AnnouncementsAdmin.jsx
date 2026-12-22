@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
 import ModalPortal from "../../../components/ModalPortal";
+import { emitBadgeSync, refreshBadgesFromServer } from "../../../utils/badgeSync";
 import { 
   Bell, 
   CheckCheck, 
@@ -46,6 +47,9 @@ export default function AnnouncementsAdmin() {
       const res = await api.get(url);
       setNotifications(res.data?.data || []);
       setUnreadCount(res.data?.meta?.unread_count || 0);
+      if (res.data?.meta?.badges) {
+        emitBadgeSync(res.data.meta.badges);
+      }
     } catch (err) {
       console.error("Gagal mengambil notifikasi:", err);
       setError("Gagal memuat notifikasi & pengumuman.");
@@ -60,9 +64,10 @@ export default function AnnouncementsAdmin() {
 
   const handleMarkAsRead = async (id) => {
     try {
-      await api.patch(`/notifications/${id}/read`);
+      const res = await api.patch(`/notifications/${id}/read`);
       setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
       setUnreadCount(prev => Math.max(0, prev - 1));
+      if (res.data?.badges) emitBadgeSync(res.data.badges);
     } catch (err) {
       console.error("Gagal menandai notifikasi:", err);
     }
@@ -70,9 +75,10 @@ export default function AnnouncementsAdmin() {
 
   const handleMarkAllRead = async () => {
     try {
-      await api.patch("/notifications/read-all");
+      const res = await api.patch("/notifications/read-all");
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
       setUnreadCount(0);
+      emitBadgeSync(res.data?.badges || { unread_notifications: 0 });
       setSuccess("Semua notifikasi ditandai sebagai telah dibaca.");
       setTimeout(() => setSuccess(""), 3000);
     } catch (err) {
@@ -83,8 +89,10 @@ export default function AnnouncementsAdmin() {
 
   const handleDelete = async (id) => {
     try {
-      await api.delete(`/notifications/${id}`);
+      const res = await api.delete(`/notifications/${id}`);
       setNotifications(prev => prev.filter(n => n.id !== id));
+      if (res.data?.badges) emitBadgeSync(res.data.badges);
+      else refreshBadgesFromServer();
     } catch (err) {
       console.error("Gagal menghapus notifikasi:", err);
     }
@@ -105,6 +113,7 @@ export default function AnnouncementsAdmin() {
       setBroadcastForm({ title: "", message: "", target_role: "all" });
       setShowBroadcastModal(false);
       fetchNotifications();
+      refreshBadgesFromServer();
       setTimeout(() => setSuccess(""), 4000);
     } catch (err) {
       setError(err.response?.data?.message || "Gagal menyiarkan pengumuman.");

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import api from "../../axiosInstance";
 import { useAuth } from "../../context/useAuth";
+import { emitBadgeSync } from "../../utils/badgeSync";
 import { 
   Send, 
   MessageSquare, 
@@ -46,6 +47,8 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
       const res = await api.get("/chat/contacts");
       const list = res.data?.data || [];
       setContacts(list);
+      const totalUnreadChats = list.reduce((sum, c) => sum + Number(c.unread_count || 0), 0);
+      emitBadgeSync({ unread_chats: totalUnreadChats });
 
       // Jika belum ada kontak aktif yang dipilih, pilih kontak pertama
       setActiveContact((prev) => {
@@ -89,9 +92,12 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
     // Tandai pesan telah dibaca jika ada unread
     if (contact.unread_count > 0) {
       api.patch(`/chat/messages/${contact.id}/read`).catch(() => {});
-      setContacts((prev) =>
-        prev.map((c) => (c.id === contact.id ? { ...c, unread_count: 0 } : c))
-      );
+      setContacts((prev) => {
+        const updated = prev.map((c) => (c.id === contact.id ? { ...c, unread_count: 0 } : c));
+        const totalUnreadChats = updated.reduce((sum, c) => sum + Number(c.unread_count || 0), 0);
+        emitBadgeSync({ unread_chats: totalUnreadChats });
+        return updated;
+      });
     }
   };
 

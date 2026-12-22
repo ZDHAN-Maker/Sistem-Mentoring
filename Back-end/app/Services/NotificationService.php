@@ -2,7 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\ChatMessage;
 use App\Models\Notification;
+use App\Models\PaymentTransaction;
+use App\Models\Submission;
+use App\Models\Task;
 use App\Models\User;
 use App\Services\WebPushService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -140,5 +144,44 @@ class NotificationService
         }
 
         $notification->delete();
+    }
+
+    /**
+     * Ringkasan angka badge menu Sidebar & Lonceng Navbar untuk semua role.
+     */
+    public function getBadgeSummary(User $user): array
+    {
+        $unreadNotifications = Notification::where('user_id', $user->id)
+            ->where('is_read', false)
+            ->count();
+
+        $unreadChats = ChatMessage::where('receiver_id', $user->id)
+            ->where('is_read', false)
+            ->count();
+
+        $pendingReviews = $user->hasRole('Mentor')
+            ? Submission::where('status', 'submitted')
+                ->whereHas('task', fn ($q) => $q->where('mentor_id', $user->id))
+                ->count()
+            : 0;
+
+        $pendingTasks = $user->hasRole('Mentee')
+            ? Task::where('status', 'published')
+                ->whereHas('pairing', fn ($q) => $q->where('mentee_id', $user->id))
+                ->whereDoesntHave('submissions', fn ($q) => $q->where('mentee_id', $user->id))
+                ->count()
+            : 0;
+
+        $pendingInvoices = $user->hasRole('Admin')
+            ? PaymentTransaction::where('status', 'pending')->count()
+            : 0;
+
+        return [
+            'unread_notifications' => $unreadNotifications,
+            'unread_chats'         => $unreadChats,
+            'pending_reviews'      => $pendingReviews,
+            'pending_tasks'        => $pendingTasks,
+            'pending_invoices'     => $pendingInvoices,
+        ];
     }
 }

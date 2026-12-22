@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
 import ModalPortal from "../../../components/ModalPortal";
+import { refreshBadgesFromServer } from "../../../utils/badgeSync";
 import { 
   Package, 
   Plus, 
@@ -67,6 +68,7 @@ const SubscriptionPlansAdmin = () => {
       const res = await api.post(`/admin/billing/invoices/${inv.id}/${action}`);
       setFeedback({ type: "success", message: res.data?.message || "Invoice berhasil diproses." });
       fetchPlans();
+      refreshBadgesFromServer();
     } catch (err) {
       setFeedback({
         type: "error",

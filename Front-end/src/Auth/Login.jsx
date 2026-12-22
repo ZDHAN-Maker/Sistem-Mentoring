@@ -59,6 +59,8 @@ export default function Login() {
   const [infoMessage, setInfoMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  const [lockoutSeconds, setLockoutSeconds] = useState(0);
+
   // Two-Factor Challenge State
   const [twoFactorChallenge, setTwoFactorChallenge] = useState(null);
   const [twoFactorCode, setTwoFactorCode] = useState("");
@@ -75,10 +77,26 @@ export default function Login() {
     return () => clearTimeout(timer);
   }, [resendCooldown]);
 
+  useEffect(() => {
+    if (lockoutSeconds <= 0) return;
+    const timer = setTimeout(() => {
+      setLockoutSeconds((prev) => {
+        const next = prev - 1;
+        if (next <= 0) {
+          setErrorMessage("");
+        }
+        return next;
+      });
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [lockoutSeconds]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage("");
+    setErrorMessage("");
     setInfoMessage("");
+    setLockoutSeconds(0);
     setIsLoading(true);
 
     if (!email || !password) {
@@ -103,17 +121,25 @@ export default function Login() {
     } catch (error) {
       let msg = "Terjadi kesalahan saat login.";
 
-      if (error.response?.status === 401) msg = "Email atau kata sandi tidak sesuai.";
-      else if (error.response?.status === 419) msg = "Sesi telah berakhir. Silakan muat ulang halaman.";
-      else if (error.response?.status === 422)
+      if (error.response?.status === 401) {
+        msg = error.response.data?.message || "Email atau kata sandi tidak sesuai.";
+      } else if (error.response?.status === 419) {
+        msg = "Sesi telah berakhir. Silakan muat ulang halaman.";
+      } else if (error.response?.status === 422) {
         msg = error.response.data?.message || "Data yang dimasukkan tidak valid.";
-      else if (error.response?.status === 429)
-        msg = "Terlalu banyak percobaan login. Silakan tunggu sebentar.";
-      else if (error.response)
+      } else if (error.response?.status === 429) {
+        const retryAfter = Number(error.response.data?.retry_after || error.response.headers?.["retry-after"] || 0);
+        if (retryAfter > 0) {
+          setLockoutSeconds(retryAfter);
+        }
+        msg = error.response.data?.message || "Terlalu banyak percobaan login. Silakan tunggu sebentar.";
+      } else if (error.response) {
         msg =
           error.response.data?.message ||
           `Server backend mengalami error (HTTP ${error.response.status}).`;
-      else if (error.request) msg = "Tidak dapat terhubung ke server backend.";
+      } else if (error.request) {
+        msg = "Tidak dapat terhubung ke server backend.";
+      }
 
       setErrorMessage(msg);
     } finally {
@@ -126,7 +152,9 @@ export default function Login() {
     if (!twoFactorChallenge?.challenge_token || !twoFactorCode.trim()) return;
 
     setErrorMessage("");
+    setErrorMessage("");
     setInfoMessage("");
+    setLockoutSeconds(0);
     setIsLoading(true);
 
     try {
@@ -206,9 +234,17 @@ export default function Login() {
           </div>
 
           {errorMessage && (
-            <div className="p-2.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700 font-medium">
-              <AlertCircle size={15} className="text-red-500 shrink-0" />
-              <span>{errorMessage}</span>
+            <div className="p-2.5 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2 text-xs text-red-700 font-medium">
+              <AlertCircle size={15} className="text-red-500 shrink-0 mt-0.5" />
+              <div className="flex-1 space-y-1">
+                <span>{errorMessage}</span>
+                {lockoutSeconds > 0 && (
+                  <p className="text-[11px] font-bold text-red-800">
+                    Coba lagi dalam {Math.floor(lockoutSeconds / 60)}m{" "}
+                    {String(lockoutSeconds % 60).padStart(2, "0")}d.
+                  </p>
+                )}
+              </div>
             </div>
           )}
 
@@ -345,9 +381,17 @@ export default function Login() {
           )}
 
           {errorMessage && (
-            <div className="p-2.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700 font-medium">
-              <AlertCircle size={15} className="text-red-500 shrink-0" />
-              <span>{errorMessage}</span>
+            <div className="p-2.5 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2 text-xs text-red-700 font-medium">
+              <AlertCircle size={15} className="text-red-500 shrink-0 mt-0.5" />
+              <div className="flex-1 space-y-1">
+                <span>{errorMessage}</span>
+                {lockoutSeconds > 0 && (
+                  <p className="text-[11px] font-bold text-red-800">
+                    Coba lagi dalam {Math.floor(lockoutSeconds / 60)}m{" "}
+                    {String(lockoutSeconds % 60).padStart(2, "0")}d.
+                  </p>
+                )}
+              </div>
             </div>
           )}
 
@@ -397,7 +441,13 @@ export default function Login() {
                   type="email"
                   autoComplete="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (lockoutSeconds > 0) {
+                      setLockoutSeconds(0);
+                      setErrorMessage("");
+                    }
+                  }}
                   placeholder="nama@email.com"
                   required
                   disabled={isLoading}
@@ -464,7 +514,7 @@ export default function Login() {
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || lockoutSeconds > 0}
               className="w-full py-3 px-5 rounded-full font-extrabold text-xs sm:text-sm hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer maccalos-accent-pill"
             >
               {isLoading ? (
@@ -472,6 +522,11 @@ export default function Login() {
                   <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
                   <span>Memverifikasi...</span>
                 </>
+              ) : lockoutSeconds > 0 ? (
+                <span>
+                  Terkunci ({Math.floor(lockoutSeconds / 60)}:
+                  {String(lockoutSeconds % 60).padStart(2, "0")})
+                </span>
               ) : (
                 <>
                   <span>Masuk ke Portal {BRAND_NAME}</span>
