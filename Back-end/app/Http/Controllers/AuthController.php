@@ -6,13 +6,19 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Services\AuthService;
 use App\Services\TwoFactorService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use App\Models\User;
 use Exception;
 
 class AuthController extends Controller
 {
+    public const MAX_LOGIN_ATTEMPTS = 5;
+    public const LOCKOUT_SECONDS = 900; // 15 menit
+
     protected $authService;
     protected $twoFactorService;
 
@@ -20,6 +26,33 @@ class AuthController extends Controller
     {
         $this->authService = $authService;
         $this->twoFactorService = $twoFactorService;
+    }
+
+    public static function loginLockoutKey(string $email): string
+    {
+        return 'login_email_lock:' . hash('sha256', Str::lower(trim($email)));
+    }
+
+    public static function clearLoginLockout(string $email): void
+    {
+        RateLimiter::clear(self::loginLockoutKey($email));
+    }
+
+    private function lockoutResponse(string $emailKey): JsonResponse
+    {
+        $seconds = max(1, (int) RateLimiter::availableIn($emailKey));
+        $minutes = intdiv($seconds, 60);
+        $remSeconds = $seconds % 60;
+        $waitText = $minutes > 0
+            ? ($remSeconds > 0 ? "{$minutes} menit {$remSeconds} detik" : "{$minutes} menit")
+            : "{$seconds} detik";
+
+        return response()->json([
+            'status'       => 'error',
+            'message'      => "Terlalu banyak percobaan login gagal untuk email ini. Akun dikunci sementara selama {$waitText}.",
+            'retry_after'  => $seconds,
+            'locked_until' => now()->addSeconds($seconds)->toIso8601String(),
+        ], 429);
     }
 
     public function register(RegisterRequest $request)
@@ -42,14 +75,29 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request)
     {
-        $user = User::where('email', $request->email)->first();
+        $emailKey = self::loginLockoutKey((string) $request->email);
+
+        if (RateLimiter::tooManyAttempts($emailKey, self::MAX_LOGIN_ATTEMPTS)) {
+            return $this->lockoutResponse($emailKey);
+        }
+
+        $user = User::where('email', Str::lower(trim((string) $request->email)))->first();
 
         // Verifikasi kredensial secara manual untuk API
         if (!$user || !Hash::check($request->password, $user->password)) {
+            RateLimiter::hit($emailKey, self::LOCKOUT_SECONDS);
+
+            if (RateLimiter::tooManyAttempts($emailKey, self::MAX_LOGIN_ATTEMPTS)) {
+                return $this->lockoutResponse($emailKey);
+            }
+
+            $remaining = max(0, RateLimiter::remaining($emailKey, self::MAX_LOGIN_ATTEMPTS));
+
             return response()->json([
-                'status' => 'error',
-                'message' => 'Email atau password salah.'
-            ], 401); // 401 Unauthorized
+                'status'             => 'error',
+                'message'            => "Email atau password salah. Sisa percobaan sebelum dikunci sementara: {$remaining} kali.",
+                'remaining_attempts' => $remaining,
+            ], 401);
         }
 
         // Cek status aktif
@@ -59,6 +107,8 @@ class AuthController extends Controller
                 'message' => 'Akun Anda telah dinonaktifkan.'
             ], 403); // 403 Forbidden
         }
+
+        self::clearLoginLockout((string) $request->email);
 
         // Jika user mengaktifkan Verifikasi 2 Langkah (2FA), tahan penerbitan token
         if ($user->two_factor_enabled) {
