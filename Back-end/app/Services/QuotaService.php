@@ -574,6 +574,8 @@ class QuotaService
      */
     public function assertCanStartLiveRoom(Workspace $workspace): void
     {
+        LiveRoom::closeAbandoned($workspace->id);
+
         $info = $this->getUsageAndLimits($workspace);
         $limit = $info['limits']['max_concurrent_live_rooms'] ?? 1;
         $active = $info['usage']['active_live_rooms'] ?? 0;

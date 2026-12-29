@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(SecurityHeaders::class);
+
+        // SDP WebRTC wajib diakhiri baris baru, dan kata sandi harus disimpan persis seperti diketik
+        $middleware->trimStrings(except: ['payload.sdp', 'old_password', 'new_password', 'new_password_confirmation']);
+
         // Mendaftarkan alias middleware
         $middleware->alias([
             'role' => RoleMiddleware::class,

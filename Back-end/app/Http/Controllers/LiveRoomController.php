@@ -36,13 +36,9 @@ class LiveRoomController extends Controller
                 return response()->json(['status' => 'success', 'data' => [], 'plan_limits' => null]);
             }
 
-            try {
-            $this->quotaService->assertCanStartLiveRoom($workspace);
-        } catch (QuotaExceededException $e) {
-            return $e->toResponse();
-        }
+            LiveRoom::closeAbandoned($workspace->id);
 
-        $planLimits = $this->resolveLivePlanLimits($workspace);
+            $planLimits = $this->resolveLivePlanLimits($workspace);
             $rooms = LiveRoom::with(['host:id,name,email', 'mentoringClass:id,title'])
                 ->where('workspace_id', $workspace->id)
                 ->latest('id')
@@ -354,6 +350,11 @@ class LiveRoomController extends Controller
             ->where('user_id', $user->id)
             ->first();
 
+        // Peserta aktif sudah lolos pemeriksaan akses saat join; selain itu periksa ulang
+        if (!$myParticipant || $myParticipant->left_at !== null) {
+            $this->assertCanAccessRoom($user, $room);
+        }
+
         if ($myParticipant && $myParticipant->left_at === null) {
             $myParticipant->update(['last_seen_at' => now()]);
         }
@@ -591,6 +592,7 @@ class LiveRoomController extends Controller
                 'is_cam_on'         => $p->is_cam_on,
                 'is_screen_sharing' => $p->is_screen_sharing,
                 'is_hand_raised'    => $p->is_hand_raised,
+                'joined_at'         => $p->joined_at?->toIso8601String(),
             ])
             ->values()
             ->all();

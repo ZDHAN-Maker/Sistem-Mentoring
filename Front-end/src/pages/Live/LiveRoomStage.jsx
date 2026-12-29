@@ -26,9 +26,20 @@ import {
   X,
 } from "lucide-react";
 
+// STUN saja tidak cukup untuk sebagian jaringan seluler/kantor. Isi VITE_TURN_* agar video
+// tetap tersambung lewat server relay.
 const ICE_SERVERS = [
   { urls: "stun:stun.l.google.com:19302" },
   { urls: "stun:stun1.l.google.com:19302" },
+  ...(import.meta.env.VITE_TURN_URL
+    ? [
+        {
+          urls: import.meta.env.VITE_TURN_URL.split(",").map((url) => url.trim()),
+          username: import.meta.env.VITE_TURN_USERNAME,
+          credential: import.meta.env.VITE_TURN_CREDENTIAL,
+        },
+      ]
+    : []),
 ];
 
 const REACTION_EMOJIS = ["👏", "👍", "🔥", "❤️", "🎉"];
@@ -62,17 +73,19 @@ function VideoTile({ stream, participant, isLocal, isScreenSharing }) {
 
   return (
     <div className="relative rounded-2xl overflow-hidden bg-[#141821] border border-white/10 shadow-xl flex items-center justify-center min-h-[200px] h-full w-full group">
-      {showVideo ? (
+      {/* Tetap terpasang saat kamera mati, karena elemen ini juga memutar suara peserta */}
+      {stream && (
         <video
           ref={videoRef}
           autoPlay
           playsInline
           muted={isLocal}
-          className={`w-full h-full ${isScreenSharing ? "object-contain bg-black" : "object-cover"} ${
+          className={`w-full h-full ${showVideo ? "" : "hidden"} ${isScreenSharing ? "object-contain bg-black" : "object-cover"} ${
             isLocal && !isScreenSharing ? "scale-x-[-1]" : ""
           }`}
         />
-      ) : (
+      )}
+      {!showVideo && (
         <div className="flex flex-col items-center justify-center gap-3 p-6 text-center">
           <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#F4B840] to-amber-600 text-[#12151D] font-display font-black text-2xl flex items-center justify-center shadow-lg">
             {initial}
@@ -156,6 +169,9 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
   const localStreamRef = useRef(null);
   const screenStreamRef = useRef(null);
   const peersRef = useRef({}); // { peerUserId: RTCPeerConnection }
+  const peerJoinedAtRef = useRef({}); // { peerUserId: joined_at saat koneksi dibuat }
+  const pendingIceRef = useRef({}); // { peerUserId: kandidat ICE yang tiba sebelum offer/answer }
+  const signalQueueRef = useRef(Promise.resolve());
   const lastMessageIdRef = useRef(0);
   const lastReactionIdRef = useRef(0);
   const mediaRecorderRef = useRef(null);
@@ -174,6 +190,25 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
       document.body.style.overflow = prevBody;
     };
   }, []);
+
+  // Pasang mikrofon dan kamera (atau layar yang dibagikan) ke koneksi. Jalur yang belum punya perangkat
+  // tetap dibuka dengan track kosong, sehingga bisa diisi nanti tanpa negosiasi ulang.
+  const attachOutgoingTracks = useCallback((pc) => {
+    const tracks = {
+      audio: localStreamRef.current?.getAudioTracks()[0] || null,
+      video: screenStreamRef.current?.getVideoTracks()[0] || localStreamRef.current?.getVideoTracks()[0] || null,
+    };
+    return Promise.all(
+      pc.getTransceivers().map((transceiver) => {
+        transceiver.direction = "sendrecv";
+        return transceiver.sender.replaceTrack(tracks[transceiver.receiver.track.kind]).catch(() => {});
+      })
+    );
+  }, []);
+
+  const attachOutgoingTracksToAll = useCallback(() => {
+    Object.values(peersRef.current).forEach(attachOutgoingTracks);
+  }, [attachOutgoingTracks]);
 
   // Load room info & initialize preview camera in Lobby
   useEffect(() => {
@@ -211,6 +246,7 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
         }
         localStreamRef.current = stream;
         setLocalStream(stream);
+        attachOutgoingTracksToAll();
       } catch {
         // Fallback audio only
         try {
@@ -221,6 +257,7 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
           }
           localStreamRef.current = audioStream;
           setLocalStream(audioStream);
+          attachOutgoingTracksToAll();
           setCamOn(false);
           setMediaWarning("Kamera tidak terdeteksi — Anda bergabung dengan audio saja.");
         } catch {
@@ -252,7 +289,7 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
         screenStreamRef.current = null;
       }
     };
-  }, [roomCode]);
+  }, [roomCode, attachOutgoingTracksToAll]);
 
   useEffect(() => {
     if (lobbyVideoRef.current && localStream) {
@@ -271,92 +308,100 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
     return () => clearInterval(t);
   }, [phase]);
 
+  // Dikirim berurutan: kandidat ICE tidak boleh mendahului offer/answer miliknya
   const sendSignalToPeer = useCallback(
-    async (receiverId, type, payload) => {
-      try {
-        await api.post(`/live-rooms/${roomCode}/signal`, {
-          receiver_id: receiverId,
-          type,
-          payload,
-        });
-      } catch {
-        // ignore transient signaling drop
-      }
+    (receiverId, type, payload) => {
+      signalQueueRef.current = signalQueueRef.current.then(() =>
+        api.post(`/live-rooms/${roomCode}/signal`, { receiver_id: receiverId, type, payload }).catch((err) => {
+          console.warn("Sinyal live gagal dikirim:", type, err.message);
+        })
+      );
+      return signalQueueRef.current;
     },
     [roomCode]
   );
 
+  const closePeer = useCallback((peerUserId) => {
+    peersRef.current[peerUserId]?.close();
+    delete peersRef.current[peerUserId];
+    delete peerJoinedAtRef.current[peerUserId];
+    setRemoteStreams((prev) => {
+      const copy = { ...prev };
+      delete copy[peerUserId];
+      return copy;
+    });
+  }, []);
+
   const createPeerConnection = useCallback(
     (peerUserId) => {
-      if (peersRef.current[peerUserId]) return peersRef.current[peerUserId];
-
       const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-
-      const activeStream = screenStreamRef.current || localStreamRef.current;
-      if (activeStream) {
-        activeStream.getTracks().forEach((track) => {
-          pc.addTrack(track, activeStream);
-        });
-      }
 
       pc.onicecandidate = (event) => {
         if (event.candidate) {
-          sendSignalToPeer(peerUserId, "ice-candidate", {
-            candidate: event.candidate.toJSON ? event.candidate.toJSON() : event.candidate,
-          });
+          sendSignalToPeer(peerUserId, "ice-candidate", { candidate: event.candidate.toJSON() });
         }
       };
 
-      pc.ontrack = (event) => {
-        const [remoteStream] = event.streams;
-        if (remoteStream) {
-          setRemoteStreams((prev) => ({ ...prev, [peerUserId]: remoteStream }));
-        }
+      pc.ontrack = ({ track }) => {
+        setRemoteStreams((prev) => ({
+          ...prev,
+          [peerUserId]: new MediaStream([...(prev[peerUserId]?.getTracks() || []), track]),
+        }));
       };
 
+      // Koneksi yang gagal dilepas; sinkronisasi berikutnya membuat koneksi baru
       pc.onconnectionstatechange = () => {
-        if (pc.connectionState === "failed" || pc.connectionState === "closed") {
-          setRemoteStreams((prev) => {
-            const copy = { ...prev };
-            delete copy[peerUserId];
-            return copy;
-          });
-        }
+        if (pc.connectionState === "failed" && peersRef.current[peerUserId] === pc) closePeer(peerUserId);
       };
 
       peersRef.current[peerUserId] = pc;
       return pc;
     },
-    [sendSignalToPeer]
+    [sendSignalToPeer, closePeer]
   );
+
+  const flushPendingIce = useCallback(async (peerId, pc) => {
+    const candidates = pendingIceRef.current[peerId] || [];
+    delete pendingIceRef.current[peerId];
+    for (const candidate of candidates) {
+      await pc.addIceCandidate(candidate).catch(() => {}); // kandidat milik koneksi lama
+    }
+  }, []);
 
   const handleIncomingSignal = useCallback(
     async (sig) => {
       const peerId = Number(sig.sender_id);
       if (!peerId || peerId === Number(user?.id)) return;
 
-      const pc = createPeerConnection(peerId);
       try {
         if (sig.type === "offer") {
-          await pc.setRemoteDescription(new RTCSessionDescription(sig.payload));
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          await sendSignalToPeer(peerId, "answer", {
-            type: answer.type,
-            sdp: answer.sdp,
-          });
+          // Offer baru berarti lawan bicara memulai ulang koneksinya
+          if (peersRef.current[peerId]) closePeer(peerId);
+          const pc = createPeerConnection(peerId);
+          await pc.setRemoteDescription(sig.payload);
+          await attachOutgoingTracks(pc);
+          await pc.setLocalDescription(await pc.createAnswer());
+          sendSignalToPeer(peerId, "answer", { type: "answer", sdp: pc.localDescription.sdp });
+          await flushPendingIce(peerId, pc);
         } else if (sig.type === "answer") {
-          if (pc.signalingState === "have-local-offer") {
-            await pc.setRemoteDescription(new RTCSessionDescription(sig.payload));
+          const pc = peersRef.current[peerId];
+          if (pc?.signalingState === "have-local-offer") {
+            await pc.setRemoteDescription(sig.payload);
+            await flushPendingIce(peerId, pc);
           }
         } else if (sig.type === "ice-candidate" && sig.payload?.candidate) {
-          await pc.addIceCandidate(new RTCIceCandidate(sig.payload.candidate));
+          const pc = peersRef.current[peerId];
+          if (pc?.remoteDescription) {
+            await pc.addIceCandidate(sig.payload.candidate);
+          } else {
+            (pendingIceRef.current[peerId] ||= []).push(sig.payload.candidate);
+          }
         }
-      } catch {
-        // ignore stale renegotiation race
+      } catch (err) {
+        console.warn("Sinyal live tidak bisa diproses:", sig.type, err.message);
       }
     },
-    [createPeerConnection, sendSignalToPeer, user?.id]
+    [createPeerConnection, closePeer, attachOutgoingTracks, flushPendingIce, sendSignalToPeer, user?.id]
   );
 
   const handleJoinRoom = async () => {
@@ -432,37 +477,27 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
         for (const peer of activeList) {
           const peerId = Number(peer.user_id);
           if (peerId === Number(user?.id)) continue;
-          if (!peersRef.current[peerId] && Number(user?.id) < peerId) {
-            const pc = createPeerConnection(peerId);
-            try {
-              const offer = await pc.createOffer();
-              await pc.setLocalDescription(offer);
-              await sendSignalToPeer(peerId, "offer", {
-                type: offer.type,
-                sdp: offer.sdp,
-              });
-            } catch {
-              // ignore
-            }
+          if (Number(user?.id) > peerId) continue;
+          // joined_at berubah = peserta memuat ulang halaman, koneksi lamanya sudah mati
+          if (peersRef.current[peerId] && peerJoinedAtRef.current[peerId] !== peer.joined_at) closePeer(peerId);
+          if (peersRef.current[peerId]) continue;
+
+          const pc = createPeerConnection(peerId);
+          peerJoinedAtRef.current[peerId] = peer.joined_at;
+          try {
+            pc.addTransceiver("audio");
+            pc.addTransceiver("video");
+            await attachOutgoingTracks(pc);
+            await pc.setLocalDescription(await pc.createOffer());
+            sendSignalToPeer(peerId, "offer", { type: "offer", sdp: pc.localDescription.sdp });
+          } catch (err) {
+            console.warn("Koneksi live gagal dimulai:", err.message);
           }
         }
 
         // Cleanup peers who left
-        Object.keys(peersRef.current).forEach((pidStr) => {
-          const pid = Number(pidStr);
-          if (!activeIds.has(pid)) {
-            try {
-              peersRef.current[pid].close();
-            } catch {
-              // ignore
-            }
-            delete peersRef.current[pid];
-            setRemoteStreams((prev) => {
-              const copy = { ...prev };
-              delete copy[pid];
-              return copy;
-            });
-          }
+        Object.keys(peersRef.current).forEach((pid) => {
+          if (!activeIds.has(Number(pid))) closePeer(pid);
         });
 
         // Process incoming WebRTC signals
@@ -501,7 +536,7 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [phase, roomCode, user?.id, createPeerConnection, sendSignalToPeer, handleIncomingSignal, onExit]);
+  }, [phase, roomCode, user?.id, createPeerConnection, closePeer, attachOutgoingTracks, sendSignalToPeer, handleIncomingSignal, onExit]);
 
   const syncStateToServer = async (patch) => {
     if (phase !== "joined") return;
@@ -534,15 +569,6 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
     syncStateToServer({ is_cam_on: next });
   };
 
-  const replaceOutgoingVideoTrack = (newTrack) => {
-    Object.values(peersRef.current).forEach((pc) => {
-      const sender = pc.getSenders().find((s) => s.track && s.track.kind === "video");
-      if (sender) {
-        sender.replaceTrack(newTrack).catch(() => {});
-      }
-    });
-  };
-
   const handleToggleScreenShare = async () => {
     if (screenSharing) {
       if (screenStreamRef.current) {
@@ -551,8 +577,7 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
       }
       setDisplayStream(null);
       setScreenSharing(false);
-      const camTrack = localStreamRef.current?.getVideoTracks?.()[0] || null;
-      if (camTrack) replaceOutgoingVideoTrack(camTrack);
+      attachOutgoingTracksToAll();
       syncStateToServer({ is_screen_sharing: false });
       return;
     }
@@ -568,15 +593,14 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
       screenStreamRef.current = scrStream;
       setDisplayStream(scrStream);
       setScreenSharing(true);
-      replaceOutgoingVideoTrack(screenTrack);
+      attachOutgoingTracksToAll();
       syncStateToServer({ is_screen_sharing: true });
 
       screenTrack.onended = () => {
         screenStreamRef.current = null;
         setDisplayStream(null);
         setScreenSharing(false);
-        const camTrack = localStreamRef.current?.getVideoTracks?.()[0] || null;
-        if (camTrack) replaceOutgoingVideoTrack(camTrack);
+        attachOutgoingTracksToAll();
         syncStateToServer({ is_screen_sharing: false });
       };
     } catch {
