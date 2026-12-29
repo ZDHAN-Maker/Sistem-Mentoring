@@ -36,6 +36,75 @@
     -webkit-box-shadow: 0 0 0 40px #1b202c inset !important;
     -webkit-text-fill-color: #f8fafc !important;
   }
+
+  /* Setiap elemen yang bisa diklik: kursor tangan + respons halus. Berada di layer base,
+     jadi kelas Tailwind pada komponen (hover:, transition, scale) tetap menang. */
+  button,
+  [role="button"],
+  summary,
+  select,
+  label[for],
+  label:has(input[type="checkbox"], input[type="radio"], input[type="file"]),
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="range"],
+  input[type="submit"],
+  ::file-selector-button {
+    cursor: pointer;
+  }
+
+  a[href],
+  button,
+  [role="button"],
+  summary {
+    transition-property: color, background-color, border-color, box-shadow, opacity, filter,
+      translate, scale, transform;
+    transition-duration: 280ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) {
+    button:enabled:hover,
+    [role="button"]:hover {
+      translate: 0 -1px;
+      filter: brightness(1.06);
+    }
+  }
+
+  button:enabled:active,
+  [role="button"]:active {
+    translate: 0 0;
+    scale: 0.97;
+  }
+
+  :is(a[href], button, [role="button"], summary, select):focus-visible {
+    outline: 2px solid var(--maccalos-accent, #f4b840);
+    outline-offset: 2px;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    a[href],
+    button,
+    [role="button"],
+    summary {
+      transition-duration: 0ms;
+    }
+    button:enabled:hover,
+    [role="button"]:hover,
+    button:enabled:active,
+    [role="button"]:active {
+      translate: none;
+      scale: none;
+    }
+  }
 }
 
 :root {
@@ -638,15 +707,15 @@ body {
 .maccalos-route-stage > div > * {
   animation: maccalos-section-reveal 1250ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
-.maccalos-route-stage > div > *:nth-child(1) { animation-delay: 100ms; }
-.maccalos-route-stage > div > *:nth-child(2) { animation-delay: 240ms; }
-.maccalos-route-stage > div > *:nth-child(3) { animation-delay: 380ms; }
-.maccalos-route-stage > div > *:nth-child(4) { animation-delay: 520ms; }
-.maccalos-route-stage > div > *:nth-child(5) { animation-delay: 660ms; }
-.maccalos-route-stage > div > *:nth-child(6) { animation-delay: 800ms; }
-.maccalos-route-stage > div > *:nth-child(7) { animation-delay: 940ms; }
-.maccalos-route-stage > div > *:nth-child(8) { animation-delay: 1060ms; }
-.maccalos-route-stage > div > *:nth-child(n + 8) { animation-delay: 1060ms; }
+.maccalos-route-stage > div > *:nth-child(1) { animation-delay: 0ms; }
+.maccalos-route-stage > div > *:nth-child(2) { animation-delay: 50ms; }
+.maccalos-route-stage > div > *:nth-child(3) { animation-delay: 100ms; }
+.maccalos-route-stage > div > *:nth-child(4) { animation-delay: 150ms; }
+.maccalos-route-stage > div > *:nth-child(5) { animation-delay: 190ms; }
+.maccalos-route-stage > div > *:nth-child(6) { animation-delay: 230ms; }
+.maccalos-route-stage > div > *:nth-child(7) { animation-delay: 260ms; }
+.maccalos-route-stage > div > *:nth-child(8) { animation-delay: 280ms; }
+.maccalos-route-stage > div > *:nth-child(n + 8) { animation-delay: 280ms; }
 .maccalos-route-stage > div > .animate-maccalos-tab-in {
   animation: maccalos-tab-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: 0ms !important;
@@ -664,14 +733,14 @@ body {
 .maccalos-stagger-children > * {
   animation: maccalos-fade-up 1200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
-.maccalos-stagger-children > *:nth-child(1) { animation-delay: 60ms; }
-.maccalos-stagger-children > *:nth-child(2) { animation-delay: 175ms; }
-.maccalos-stagger-children > *:nth-child(3) { animation-delay: 290ms; }
-.maccalos-stagger-children > *:nth-child(4) { animation-delay: 405ms; }
-.maccalos-stagger-children > *:nth-child(5) { animation-delay: 520ms; }
-.maccalos-stagger-children > *:nth-child(6) { animation-delay: 635ms; }
-.maccalos-stagger-children > *:nth-child(7) { animation-delay: 750ms; }
-.maccalos-stagger-children > *:nth-child(n + 8) { animation-delay: 860ms; }
+.maccalos-stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.maccalos-stagger-children > *:nth-child(2) { animation-delay: 45ms; }
+.maccalos-stagger-children > *:nth-child(3) { animation-delay: 90ms; }
+.maccalos-stagger-children > *:nth-child(4) { animation-delay: 135ms; }
+.maccalos-stagger-children > *:nth-child(5) { animation-delay: 175ms; }
+.maccalos-stagger-children > *:nth-child(6) { animation-delay: 215ms; }
+.maccalos-stagger-children > *:nth-child(7) { animation-delay: 250ms; }
+.maccalos-stagger-children > *:nth-child(n + 8) { animation-delay: 280ms; }
 
 /* Lock console horizontal layout width so switching short/tall tabs never shifts the screen */
 .maccalos-console-scroll {
