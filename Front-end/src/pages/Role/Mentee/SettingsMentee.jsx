@@ -16,6 +16,8 @@ import {
   Sparkles,
   ExternalLink
 } from "lucide-react";
+import EmailChangeConfirm from "../../../components/EmailChangeConfirm";
+import { getPasswordError } from "../../../utils/password";
 
 export default function SettingsMentee() {
   const { user, updateUser } = useAuth();
@@ -77,11 +79,13 @@ export default function SettingsMentee() {
       const res = await api.put("/user/profile", {
         name: profileData.name,
         email: profileData.email,
+        current_password: profileData.current_password || undefined,
         phone: profileData.phone,
         bio: profileData.bio,
       });
 
       if (res.data?.data) updateUser(res.data.data);
+      setProfileData((prev) => ({ ...prev, current_password: "" }));
 
       if (profileData.institution) {
         localStorage.setItem("mentee_institution", profileData.institution);
@@ -102,8 +106,9 @@ export default function SettingsMentee() {
       setFeedback({ type: "error", message: "Konfirmasi password baru tidak cocok." });
       return;
     }
-    if (passwordData.new_password.length < 6) {
-      setFeedback({ type: "error", message: "Password baru minimal 6 karakter." });
+    const passwordError = getPasswordError(passwordData.new_password);
+    if (passwordError) {
+      setFeedback({ type: "error", message: passwordError });
       return;
     }
 
@@ -258,6 +263,12 @@ export default function SettingsMentee() {
                 onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
                 required
                 className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
+              />
+              <EmailChangeConfirm
+                savedEmail={user?.email}
+                email={profileData.email}
+                value={profileData.current_password}
+                onChange={(current_password) => setProfileData({ ...profileData, current_password })}
               />
             </div>
 

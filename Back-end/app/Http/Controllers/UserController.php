@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Services\UserService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
 {
@@ -32,7 +35,7 @@ class UserController extends Controller
             'email'     => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($id)],
             'phone'     => ['nullable', 'string', 'max:30'],
             'bio'       => ['nullable', 'string', 'max:1000'],
-            'password'  => ['nullable', 'string', 'min:8'],
+            'password'  => ['nullable', 'string', Password::defaults()],
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
@@ -56,7 +59,7 @@ class UserController extends Controller
     {
         $request->validate([
             'old_password' => 'required',
-            'new_password' => 'required|min:8'
+            'new_password' => ['required', 'string', Password::defaults()]
         ]);
 
         $this->userService->changePassword($id, $request->old_password, $request->new_password);
@@ -77,7 +80,19 @@ class UserController extends Controller
             'phone'  => ['nullable', 'string', 'max:30'],
             'bio'    => ['nullable', 'string', 'max:1000'],
             'avatar' => ['nullable', 'string', 'max:500'],
+            'current_password' => ['nullable', 'string'],
         ]);
+
+        // Email dipakai untuk reset kata sandi & OTP, jadi penggantiannya wajib dikonfirmasi
+        $emailChanged = isset($validated['email']) && Str::lower(trim($validated['email'])) !== Str::lower($user->email);
+        if ($emailChanged && !Hash::check((string) ($validated['current_password'] ?? ''), $user->password)) {
+            return response()->json([
+                'status'  => 'error',
+                'code'    => 'PASSWORD_REQUIRED',
+                'message' => 'Masukkan kata sandi saat ini dengan benar untuk mengganti email.',
+            ], 422);
+        }
+        unset($validated['current_password']);
 
         try {
             $updatedUser = $this->userService->updateProfile($user->id, $validated);
@@ -102,7 +117,7 @@ class UserController extends Controller
     {
         $request->validate([
             'old_password' => 'required',
-            'new_password' => 'required|min:8'
+            'new_password' => ['required', 'string', Password::defaults()]
         ]);
 
         try {

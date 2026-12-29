@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class UserService
@@ -33,7 +34,7 @@ class UserService
 
         // Update field yang diperbolehkan
         $user->name  = $data['name'] ?? $user->name;
-        $user->email = $data['email'] ?? $user->email;
+        $user->email = isset($data['email']) ? Str::lower(trim($data['email'])) : $user->email;
         if (array_key_exists('phone', $data)) {
             $user->phone = $data['phone'];
         }
@@ -52,6 +53,7 @@ class UserService
 
         if (!empty($data['password'])) {
             $user->password = Hash::make($data['password']);
+            $user->tokens()->delete();
         }
 
         $user->save();
@@ -74,6 +76,12 @@ class UserService
 
         $user->password = Hash::make($newPassword);
         $user->save();
+
+        // Keluarkan perangkat lain; sesi yang sedang dipakai tetap berjalan
+        $currentToken = $user->is(auth()->user()) ? auth()->user()->currentAccessToken() : null;
+        $user->tokens()
+            ->when($currentToken?->id, fn ($q, $id) => $q->whereKeyNot($id))
+            ->delete();
 
         return $user;
     }

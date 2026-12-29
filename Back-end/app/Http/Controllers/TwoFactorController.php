@@ -31,8 +31,18 @@ class TwoFactorController extends Controller
     public function setup(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'method' => 'required|string|in:totp,email',
+            'method'   => 'required|string|in:totp,email',
+            'password' => 'nullable|string',
         ]);
+
+        // Mengganti metode 2FA yang sudah aktif sama sensitifnya dengan menonaktifkannya
+        $user = $request->user();
+        if ($user->two_factor_enabled && !Hash::check((string) ($validated['password'] ?? ''), $user->password)) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Verifikasi 2 langkah sudah aktif. Masukkan kata sandi untuk mengganti metodenya.',
+            ], 422);
+        }
 
         try {
             $data = $this->twoFactorService->initiateSetup($request->user(), $validated['method']);

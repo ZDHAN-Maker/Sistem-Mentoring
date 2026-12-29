@@ -19,6 +19,18 @@ class AuthService
     }
 
     /**
+     * Terbitkan token API dengan masa berlaku ("Ingat saya" memakai masa berlaku lebih panjang).
+     */
+    public function issueToken(User $user, bool $remember = false): string
+    {
+        $expiresAt = $remember
+            ? now()->addDays((int) config('sanctum.remember_days', 30))
+            : now()->addHours((int) config('sanctum.session_hours', 12));
+
+        return $user->createToken('auth_token', ['*'], $expiresAt)->plainTextToken;
+    }
+
+    /**
      * Menangani proses registrasi user, penetapan role, dan provisioning Workspace / Join Kelas.
      */
     public function registerUser(array $data): array
@@ -93,7 +105,7 @@ class AuthService
                 $joinedClass = $class;
             }
 
-            $token = $user->createToken('auth_token')->plainTextToken;
+            $token = $this->issueToken($user);
 
             return [
                 'user'             => $user,

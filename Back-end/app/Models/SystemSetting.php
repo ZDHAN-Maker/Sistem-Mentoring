@@ -11,4 +11,11 @@ class SystemSetting extends Model
         'key',
         'value',
     ];
+
+    public static function registrationAllowed(): bool
+    {
+        $value = static::whereNull('workspace_id')->where('key', 'allow_registration')->value('value');
+
+        return $value === null || filter_var($value, FILTER_VALIDATE_BOOLEAN);
+    }
 }

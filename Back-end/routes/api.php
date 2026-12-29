@@ -34,16 +34,16 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\PasswordResetController;
 
 // ✅ Route tanpa middleware dulu (untuk login/register/publik)
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:25,1');
-Route::post('/login/verify-2fa', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:10,1');
-Route::post('/login/resend-2fa', [AuthController::class, 'resendTwoFactor'])->middleware('throttle:5,1');
-Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
-Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:5,1');
-Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->middleware('throttle:10,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:25,1,login');
+Route::post('/login/verify-2fa', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:10,1,verify-2fa');
+Route::post('/login/resend-2fa', [AuthController::class, 'resendTwoFactor'])->middleware('throttle:5,1,resend-2fa');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1,register');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:5,1,forgot');
+Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->middleware('throttle:10,1,reset');
 Route::get('/subscription-plans', [SubscriptionPlanController::class, 'index']);
-Route::get('/public/verify-certificate/{code}', [CertificateController::class, 'verify'])->middleware('throttle:30,1');
-Route::post('/internal/webhooks/subscription', [InternalWebhookController::class, 'handleSubscription']);
-Route::post('/webhooks/midtrans', [BillingController::class, 'handleMidtransWebhook'])->middleware('throttle:60,1');
+Route::get('/public/verify-certificate/{code}', [CertificateController::class, 'verify'])->middleware('throttle:30,1,cert');
+Route::post('/internal/webhooks/subscription', [InternalWebhookController::class, 'handleSubscription'])->middleware('throttle:60,1,parent-saas');
+Route::post('/webhooks/midtrans', [BillingController::class, 'handleMidtransWebhook'])->middleware('throttle:60,1,midtrans');
 
 // ✅ Route yang memerlukan autentikasi
 Route::middleware('auth:sanctum')->group(function () {
@@ -60,15 +60,15 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Profil dan Password user yang sedang login (semua role)
-    Route::put('/user/profile', [UserController::class, 'updateMyProfile']);
-    Route::put('/user/change-password', [UserController::class, 'changeMyPassword']);
+    Route::put('/user/profile', [UserController::class, 'updateMyProfile'])->middleware('throttle:20,1,profile');
+    Route::put('/user/change-password', [UserController::class, 'changeMyPassword'])->middleware('throttle:10,1,change-password');
 
     // Verifikasi 2 Langkah (2FA) untuk semua role
     Route::get('/user/two-factor', [TwoFactorController::class, 'status']);
-    Route::post('/user/two-factor/setup', [TwoFactorController::class, 'setup']);
-    Route::post('/user/two-factor/confirm', [TwoFactorController::class, 'confirm']);
-    Route::post('/user/two-factor/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes']);
-    Route::delete('/user/two-factor', [TwoFactorController::class, 'disable']);
+    Route::post('/user/two-factor/setup', [TwoFactorController::class, 'setup'])->middleware('throttle:10,1,two-factor');
+    Route::post('/user/two-factor/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1,two-factor');
+    Route::post('/user/two-factor/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes'])->middleware('throttle:10,1,two-factor');
+    Route::delete('/user/two-factor', [TwoFactorController::class, 'disable'])->middleware('throttle:10,1,two-factor');
 });
 
 Route::middleware(['auth:sanctum', 'role:Admin'])->group(function () {
@@ -101,7 +101,7 @@ Route::middleware(['auth:sanctum', 'role:Admin'])->group(function () {
     Route::patch('/subscription-plans/{id}/toggle-active', [SubscriptionPlanController::class, 'toggleActive']);
 
     // Siaran Pengumuman oleh Admin
-    Route::post('/notifications/broadcast', [NotificationController::class, 'broadcast']);
+    Route::post('/notifications/broadcast', [NotificationController::class, 'broadcast'])->middleware('throttle:10,1,broadcast');
 
     // Pengaturan Sistem (Admin)
     Route::get('/admin/settings', [SystemSettingController::class, 'index']);
@@ -119,7 +119,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     Route::get('/billing/config', [BillingController::class, 'config']);
     Route::get('/billing/invoices', [BillingController::class, 'myInvoices'])->middleware('role:Mentor,Admin');
-    Route::post('/billing/checkout', [BillingController::class, 'checkout'])->middleware(['role:Mentor,Admin', 'throttle:15,1']);
+    Route::post('/billing/checkout', [BillingController::class, 'checkout'])->middleware(['role:Mentor,Admin', 'throttle:15,1,checkout']);
     Route::post('/billing/invoices/{invoice}/refresh-status', [BillingController::class, 'refreshStatus'])->middleware('role:Mentor,Admin');
 
     Route::middleware('role:Admin')->group(function () {
@@ -132,7 +132,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/classes', [MentoringClassController::class, 'store'])->middleware('role:Mentor,Admin');
     Route::put('/classes/{mentoringClass}', [MentoringClassController::class, 'update'])->middleware('role:Mentor,Admin');
     Route::post('/classes/{mentoringClass}/regenerate-code', [MentoringClassController::class, 'regenerateCode'])->middleware('role:Mentor,Admin');
-    Route::post('/classes/join', [MentoringClassController::class, 'joinByCode'])->middleware('role:Mentee');
+    Route::post('/classes/join', [MentoringClassController::class, 'joinByCode'])->middleware(['role:Mentee', 'throttle:10,1,join-class']);
 });
 
 Route::middleware(['auth:sanctum'])->group(function () {
@@ -306,13 +306,13 @@ Route::middleware('auth:sanctum')->group(function () {
     // Direct Messaging / Chat Mentor & Mentee
     Route::get('/chat/contacts', [ChatController::class, 'getContacts']);
     Route::get('/chat/messages/{contactId}', [ChatController::class, 'getMessages']);
-    Route::post('/chat/messages', [ChatController::class, 'sendMessage'])->middleware('throttle:30,1');
+    Route::post('/chat/messages', [ChatController::class, 'sendMessage'])->middleware('throttle:30,1,chat');
     Route::patch('/chat/messages/{contactId}/read', [ChatController::class, 'markAsRead']);
 
     // Web Push VAPID Notifications
     Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
     Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy']);
-    Route::post('/push-subscriptions/test', [PushSubscriptionController::class, 'sendTestPush'])->middleware('throttle:10,1');
+    Route::post('/push-subscriptions/test', [PushSubscriptionController::class, 'sendTestPush'])->middleware('throttle:10,1,push-test');
 
     // Bank Soal & Ujian Online (Mentor / Admin)
     Route::middleware('role:Mentor,Admin')->group(function () {

@@ -12,6 +12,13 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(RoleSeeder::class);
+        $this->call(SubscriptionPlanSeeder::class);
+
+        // Akun demo memakai kata sandi yang diketahui umum, jadi tidak boleh ada di production.
+        // Admin pertama dibuat dengan: php artisan maccalos:create-admin email@domain.com
+        if (app()->environment('production')) {
+            return;
+        }
 
         $adminRole  = Role::where('name', 'Admin')->first();
         $mentorRole = Role::where('name', 'Mentor')->first();

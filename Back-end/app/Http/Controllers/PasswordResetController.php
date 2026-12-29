@@ -2,16 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\ResetPasswordMail;
 use App\Models\User;
-use Exception;
+use App\Services\PasswordResetLinkService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class PasswordResetController extends Controller
 {
@@ -29,24 +26,8 @@ class PasswordResetController extends Controller
         $user = User::where('email', $email)->first();
 
         if ($user && $user->is_active) {
-            $plainToken = Str::random(64);
-
-            DB::table('password_reset_tokens')->updateOrInsert(
-                ['email' => $email],
-                [
-                    'token'      => Hash::make($plainToken),
-                    'created_at' => now(),
-                ]
-            );
-
-            $frontendUrl = rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/');
-            $resetUrl = "{$frontendUrl}/reset-password?token=" . urlencode($plainToken) . "&email=" . urlencode($email);
-
-            try {
-                Mail::to($user->email)->send(new ResetPasswordMail($user, $resetUrl));
-            } catch (Exception $e) {
-                Log::warning("Gagal mengirim email reset password ke {$email}: {$e->getMessage()}");
-            }
+            // Dikirim setelah respons agar waktu balasan tidak membocorkan email mana yang terdaftar
+            defer(fn () => app(PasswordResetLinkService::class)->send($user));
         }
 
         return response()->json([
@@ -64,7 +45,7 @@ class PasswordResetController extends Controller
         $validated = $request->validate([
             'email'    => 'required|email|max:255',
             'token'    => 'required|string|min:20',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
         $email = strtolower(trim($validated['email']));

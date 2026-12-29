@@ -8,12 +8,16 @@ use App\Services\AuthService;
 use App\Services\TwoFactorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use App\Exceptions\QuotaExceededException;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Support\SafeError;
 use Exception;
+use Throwable;
 
 class AuthController extends Controller
 {
@@ -39,6 +43,11 @@ class AuthController extends Controller
         RateLimiter::clear(self::loginLockoutKey($email));
     }
 
+    private static function dummyHash(): string
+    {
+        return Cache::rememberForever('auth:dummy-hash', fn () => Hash::make(Str::random(40)));
+    }
+
     private function lockoutResponse(string $emailKey): JsonResponse
     {
         $seconds = max(1, (int) RateLimiter::availableIn($emailKey));
@@ -50,7 +59,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status'       => 'error',
-            'message'      => "Terlalu banyak percobaan login gagal untuk email ini. Akun dikunci sementara selama {$waitText}.",
+            'message'      => "Terlalu banyak percobaan masuk yang gagal untuk akun ini. Akun dikunci sementara selama {$waitText}.",
             'retry_after'  => $seconds,
             'locked_until' => now()->addSeconds($seconds)->toIso8601String(),
         ], 429);
@@ -58,6 +67,13 @@ class AuthController extends Controller
 
     public function register(RegisterRequest $request)
     {
+        if (!SystemSetting::registrationAllowed()) {
+            return response()->json([
+                'status'  => 'forbidden',
+                'message' => 'Pendaftaran akun baru sedang ditutup oleh administrator.',
+            ], 403);
+        }
+
         try {
             $result = $this->authService->registerUser($request->validated());
 
@@ -66,7 +82,9 @@ class AuthController extends Controller
                 'message' => 'Registrasi berhasil.',
                 'data' => $result,
             ], 201);
-        } catch (Exception $e) {
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
+        } catch (Throwable $e) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Registrasi gagal: ' . SafeError::message($e)
@@ -84,8 +102,11 @@ class AuthController extends Controller
 
         $user = User::where('email', Str::lower(trim((string) $request->email)))->first();
 
-        // Verifikasi kredensial secara manual untuk API
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        // Hash tetap dihitung walau email tidak terdaftar, supaya waktu respons tidak
+        // membocorkan email mana yang punya akun.
+        $passwordValid = Hash::check((string) $request->password, $user?->password ?? self::dummyHash());
+
+        if (!$user || !$passwordValid) {
             RateLimiter::hit($emailKey, self::LOCKOUT_SECONDS);
 
             if (RateLimiter::tooManyAttempts($emailKey, self::MAX_LOGIN_ATTEMPTS)) {
@@ -113,6 +134,11 @@ class AuthController extends Controller
 
         // Jika user mengaktifkan Verifikasi 2 Langkah (2FA), tahan penerbitan token
         if ($user->two_factor_enabled) {
+            $twoFactorKey = TwoFactorService::lockoutKey($user->id);
+            if (RateLimiter::tooManyAttempts($twoFactorKey, TwoFactorService::MAX_FAILED_CODES)) {
+                return $this->lockoutResponse($twoFactorKey);
+            }
+
             $challenge = $this->twoFactorService->createLoginChallenge(
                 $user,
                 (bool) $request->boolean('remember', false)
@@ -126,7 +152,7 @@ class AuthController extends Controller
         }
 
         // Buat token baru
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $this->authService->issueToken($user, $request->boolean('remember'));
 
         // Ambil role user untuk diberikan ke frontend
         $roles = $user->roles->pluck('name');
@@ -159,7 +185,7 @@ class AuthController extends Controller
             );
 
             $user  = $result['user'];
-            $token = $user->createToken('auth_token')->plainTextToken;
+            $token = $this->authService->issueToken($user, $result['remember']);
             $roles = $user->roles->pluck('name');
 
             return response()->json([

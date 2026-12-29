@@ -10,11 +10,24 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 class TwoFactorService
 {
+    public const MAX_FAILED_CODES = 8;
+    public const LOCKOUT_SECONDS = 900;
+
     private const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+    /**
+     * Kunci pembatas kode salah per akun. Terpisah dari hitungan per tantangan agar penyerang
+     * tidak bisa menebak tanpa batas dengan meminta tantangan atau OTP baru.
+     */
+    public static function lockoutKey(int $userId): string
+    {
+        return "two_factor_lock:{$userId}";
+    }
 
     /**
      * Status 2FA user saat ini (tanpa membuka secret sensitif).
@@ -262,6 +275,18 @@ class TwoFactorService
         }
 
         $user = $challenge->user;
+        if (!$user->is_active) {
+            $challenge->delete();
+            throw new Exception('Akun Anda telah dinonaktifkan.');
+        }
+
+        $lockKey = self::lockoutKey($user->id);
+        if (RateLimiter::tooManyAttempts($lockKey, self::MAX_FAILED_CODES)) {
+            $challenge->delete();
+            $minutes = max(1, (int) ceil(RateLimiter::availableIn($lockKey) / 60));
+            throw new Exception("Terlalu banyak kode salah. Verifikasi dikunci sementara selama {$minutes} menit.");
+        }
+
         $cleanInput = strtoupper(preg_replace('/\s+/', '', trim($rawCode)));
         $digitsOnly = preg_replace('/\D/', '', $cleanInput);
 
@@ -286,8 +311,11 @@ class TwoFactorService
 
         if (!$verified) {
             $challenge->increment('attempts');
+            RateLimiter::hit($lockKey, self::LOCKOUT_SECONDS);
             throw new Exception('Kode verifikasi 2 langkah atau kode pemulihan tidak valid.');
         }
+
+        RateLimiter::clear($lockKey);
 
         $remember = (bool) $challenge->remember;
         $challenge->delete();

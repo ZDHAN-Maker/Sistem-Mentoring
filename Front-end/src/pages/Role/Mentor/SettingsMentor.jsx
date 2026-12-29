@@ -23,6 +23,8 @@ import {
   RefreshCw,
   ExternalLink
 } from "lucide-react";
+import EmailChangeConfirm from "../../../components/EmailChangeConfirm";
+import { getPasswordError } from "../../../utils/password";
 
 const WORKSPACE_PLANS = [
   {
@@ -89,7 +91,7 @@ export default function SettingsMentor() {
   const [billingCycle, setBillingCycle] = useState("yearly");
   const [invoices, setInvoices] = useState([]);
   const [billingConfig, setBillingConfig] = useState(null);
-  const [newMentorForm, setNewMentorForm] = useState({ name: "", email: "", password: "" });
+  const [newMentorForm, setNewMentorForm] = useState({ name: "", email: "" });
 
   const [, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -265,11 +267,8 @@ export default function SettingsMentor() {
         name: newMentorForm.name.trim(),
         email: newMentorForm.email.trim(),
       };
-      if (newMentorForm.password.trim()) {
-        payload.password = newMentorForm.password.trim();
-      }
       const res = await api.post("/workspace/mentors", payload);
-      setNewMentorForm({ name: "", email: "", password: "" });
+      setNewMentorForm({ name: "", email: "" });
       await fetchWorkspace();
       setFeedback({
         type: "success",
@@ -313,11 +312,13 @@ export default function SettingsMentor() {
       const res = await api.put("/user/profile", {
         name: profileData.name,
         email: profileData.email,
+        current_password: profileData.current_password || undefined,
         phone: profileData.phone,
         bio: profileData.bio,
       });
 
       if (res.data?.data) updateUser(res.data.data);
+      setProfileData((prev) => ({ ...prev, current_password: "" }));
 
       if (profileData.meeting_url?.trim()) {
         localStorage.setItem("mentor_default_meet", profileData.meeting_url.trim());
@@ -340,8 +341,9 @@ export default function SettingsMentor() {
       setFeedback({ type: "error", message: "Konfirmasi password baru tidak cocok." });
       return;
     }
-    if (passwordData.new_password.length < 6) {
-      setFeedback({ type: "error", message: "Password baru minimal 6 karakter." });
+    const passwordError = getPasswordError(passwordData.new_password);
+    if (passwordError) {
+      setFeedback({ type: "error", message: passwordError });
       return;
     }
 
@@ -513,6 +515,12 @@ export default function SettingsMentor() {
                 onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
                 required
                 className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#F4B840]/40 focus:outline-none"
+              />
+              <EmailChangeConfirm
+                savedEmail={user?.email}
+                email={profileData.email}
+                value={profileData.current_password}
+                onChange={(current_password) => setProfileData({ ...profileData, current_password })}
               />
             </div>
 
@@ -948,6 +956,9 @@ export default function SettingsMentor() {
                 Tambah Mentor
               </button>
             </form>
+            <p className="text-[11px] text-gray-500">
+              Mentor baru menerima email berisi tautan untuk membuat kata sandinya sendiri.
+            </p>
           </div>
         </div>
       )}

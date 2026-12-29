@@ -45,7 +45,12 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Batas mutlak (menit) untuk semua token, termasuk token lama yang dulu dibuat tanpa
+    // tanggal kedaluwarsa. Masa berlaku per login diatur oleh dua nilai di bawah.
+    'expiration' => (int) env('SANCTUM_REMEMBER_DAYS', 30) * 24 * 60,
+
+    'session_hours' => (int) env('SANCTUM_SESSION_HOURS', 12),
+    'remember_days' => (int) env('SANCTUM_REMEMBER_DAYS', 30),
 
     /*
     |--------------------------------------------------------------------------

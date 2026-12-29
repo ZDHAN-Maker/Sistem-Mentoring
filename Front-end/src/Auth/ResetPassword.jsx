@@ -12,6 +12,7 @@ import {
   Sparkles,
   AlertCircle,
 } from "lucide-react";
+import { getPasswordError } from "../utils/password";
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -35,8 +36,9 @@ export default function ResetPassword() {
       return;
     }
 
-    if (password.length < 8) {
-      setErrorMessage("Kata sandi baru minimal 8 karakter.");
+    const passwordError = getPasswordError(password);
+    if (passwordError) {
+      setErrorMessage(passwordError);
       return;
     }
 
@@ -102,7 +104,7 @@ export default function ResetPassword() {
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div className="space-y-1">
             <label htmlFor="reset-password" className="block text-xs font-bold text-slate-700">
-              Kata Sandi Baru (Min. 8 karakter) <span className="text-red-500">*</span>
+              Kata Sandi Baru (min. 8 karakter, huruf & angka) <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <Lock

@@ -8,16 +8,22 @@ use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Models\WorkspaceMember;
+use App\Services\PasswordResetLinkService;
 use App\Services\QuotaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 class WorkspaceController extends Controller
 {
-    public function __construct(protected QuotaService $quotaService)
-    {
+    public function __construct(
+        protected QuotaService $quotaService,
+        protected PasswordResetLinkService $passwordResetLinks
+    ) {
     }
 
     /**
@@ -101,8 +107,9 @@ class WorkspaceController extends Controller
         $validated = $request->validate([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|max:255',
-            'password' => 'nullable|string|min:8',
+            'password' => ['nullable', 'string', Password::defaults()],
         ]);
+        $validated['email'] = Str::lower(trim($validated['email']));
 
         $owner = $request->user();
         $workspace = $this->quotaService->resolveWorkspaceForUser($owner);
@@ -115,7 +122,8 @@ class WorkspaceController extends Controller
         }
 
         try {
-            $member = DB::transaction(function () use ($workspace, $validated) {
+            $newMentor = null;
+            $member = DB::transaction(function () use ($workspace, $validated, &$newMentor) {
                 $lockedWorkspace = Workspace::where('id', $workspace->id)->lockForUpdate()->firstOrFail();
                 $this->quotaService->assertCanAddMentor($lockedWorkspace);
 
@@ -124,13 +132,18 @@ class WorkspaceController extends Controller
                     $mentorUser = User::create([
                         'name'      => $validated['name'],
                         'email'     => $validated['email'],
-                        'password'  => Hash::make($validated['password'] ?? 'password123'),
+                        'password'  => Hash::make($validated['password'] ?? Str::random(40)),
                         'is_active' => true,
                     ]);
                     $mentorRole = Role::where('name', 'Mentor')->first();
                     if ($mentorRole) {
                         $mentorUser->roles()->syncWithoutDetaching([$mentorRole->id]);
                     }
+                    $newMentor = $mentorUser;
+                } elseif (!$mentorUser->hasRole('Mentor')) {
+                    throw ValidationException::withMessages([
+                        'email' => 'Email ini sudah dipakai akun yang bukan Mentor. Gunakan email lain.',
+                    ]);
                 }
 
                 return WorkspaceMember::updateOrCreate(
@@ -139,9 +152,16 @@ class WorkspaceController extends Controller
                 )->load('user:id,name,email,is_active');
             });
 
+            $message = 'Mentor berhasil ditambahkan ke workspace.';
+            if ($newMentor && empty($validated['password'])) {
+                $message = $this->passwordResetLinks->send($newMentor)
+                    ? "Akun mentor dibuat. Tautan untuk membuat kata sandi dikirim ke {$newMentor->email} (berlaku 60 menit)."
+                    : 'Akun mentor dibuat, tetapi email gagal terkirim. Minta mentor memakai menu "Lupa kata sandi" di halaman masuk.';
+            }
+
             return response()->json([
                 'status'  => 'success',
-                'message' => 'Mentor berhasil ditambahkan ke workspace.',
+                'message' => $message,
                 'data'    => $member,
             ], 201);
         } catch (QuotaExceededException $e) {

@@ -23,6 +23,7 @@ import {
   Briefcase,
   KeyRound,
 } from "lucide-react";
+import { getPasswordError } from "../utils/password";
 
 export default function Register() {
   const [searchParams] = useSearchParams();
@@ -59,8 +60,9 @@ export default function Register() {
       return;
     }
 
-    if (password.length < 8) {
-      setErrorMessage("Kata sandi minimal harus terdiri dari 8 karakter.");
+    const passwordError = getPasswordError(password);
+    if (passwordError) {
+      setErrorMessage(passwordError);
       return;
     }
 
@@ -333,7 +335,7 @@ export default function Register() {
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min. 8 karakter"
+                  placeholder="Min. 8, huruf & angka"
                   required
                   disabled={isLoading}
                   className="w-full pl-9 pr-8 py-2 bg-stone-50 dark:bg-[#0E1013] border border-stone-200 dark:border-[#23262D] rounded-2xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#F4B840] font-medium transition disabled:opacity-60"
