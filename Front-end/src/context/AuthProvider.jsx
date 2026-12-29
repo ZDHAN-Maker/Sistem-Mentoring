@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import AuthContext from "./AuthContext";
-import api, { getCsrfCookie } from "../axiosInstance";
+import api, { SESSION_EXPIRED_EVENT } from "../axiosInstance";
 
 export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -32,7 +32,6 @@ export const AuthProvider = ({ children }) => {
   };
 
   const login = async (email, password, remember = false) => {
-    await getCsrfCookie();
     const res = await api.post("/login", { email, password, remember });
 
     const responseData = res.data?.data || {};
@@ -60,7 +59,6 @@ export const AuthProvider = ({ children }) => {
   };
 
   const verifyTwoFactorLogin = async (challengeToken, code) => {
-    await getCsrfCookie();
     const res = await api.post("/login/verify-2fa", {
       challenge_token: challengeToken,
       code,
@@ -136,6 +134,8 @@ export const AuthProvider = ({ children }) => {
             user: parsedUser,
             role: savedRole,
           });
+          // Sesi tersimpan langsung ditampilkan; /user di bawah memverifikasi di latar belakang
+          setLoading(false);
         } catch {
           // ignore json parse error
         }
@@ -153,14 +153,21 @@ export const AuthProvider = ({ children }) => {
           user: userData,
           role: userRole,
         });
-      } catch {
-        clearAuthSession();
+      } catch (err) {
+        // Gangguan jaringan atau server tidak boleh mengeluarkan pengguna yang sesinya masih sah
+        const status = err.response?.status;
+        if (status === 401 || status === 403) {
+          clearAuthSession();
+        }
       }
 
       setLoading(false);
     };
 
     checkAuth();
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, clearAuthSession);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, clearAuthSession);
   }, []);
 
   return (

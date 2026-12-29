@@ -37,8 +37,8 @@ export default function MyTasks() {
     setError("");
     try {
       const [taskRes, subRes] = await Promise.all([
-        api.get("/tasks"),
-        api.get("/submissions")
+        api.get("/tasks?per_page=200"),
+        api.get("/submissions?per_page=200")
       ]);
       setTasks(taskRes.data?.data || []);
       setSubmissions(subRes.data?.data || []);

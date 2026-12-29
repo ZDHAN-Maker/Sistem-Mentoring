@@ -5,6 +5,7 @@ import { ACCENT_PRESETS, useTheme } from '../context/useTheme';
 import api from '../axiosInstance';
 import ModalPortal from './ModalPortal';
 import { BADGE_SYNC_EVENT, emitBadgeSync } from '../utils/badgeSync';
+import usePolling from '../utils/usePolling';
 import { 
   Bell, 
   CheckCheck, 
@@ -137,10 +138,10 @@ const Navbar = () => {
     }
   };
 
+  usePolling(() => fetchNotifs(true), 30000);
+
   useEffect(() => {
     fetchNotifs(true);
-    // Polling setiap 30 detik untuk memperbarui notifikasi real-time
-    const interval = setInterval(() => fetchNotifs(true), 30000);
 
     // Inisialisasi Service Worker & Web Push status
     if (isPushSupported()) {
@@ -157,7 +158,6 @@ const Navbar = () => {
     window.addEventListener(BADGE_SYNC_EVENT, onBadgeSync);
 
     return () => {
-      clearInterval(interval);
       window.removeEventListener(BADGE_SYNC_EVENT, onBadgeSync);
     };
   }, []);

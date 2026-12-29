@@ -5,6 +5,9 @@ import axios from "axios";
 export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000/api").replace(/\/+$/, "");
 export const BACKEND_ORIGIN = API_URL.replace(/\/api$/i, "");
 
+// Dikirim saat token ditolak server supaya AuthProvider mengembalikan pengguna ke halaman masuk
+export const SESSION_EXPIRED_EVENT = "maccalos:session-expired";
+
 export const getStorageUrl = (path) => {
   if (!path) return "";
   if (path.startsWith("http://") || path.startsWith("https://")) return path;
@@ -69,12 +72,13 @@ api.interceptors.response.use(
   async (error) => {
     const status = error.response?.status;
 
-    if (status === 401) {
+    if (status === 401 && localStorage.getItem("auth_token")) {
       localStorage.removeItem("auth_session");
       localStorage.removeItem("auth_timestamp");
       localStorage.removeItem("user");
       localStorage.removeItem("role");
       localStorage.removeItem("auth_token");
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     }
 
     if (status === 403 && error.response?.data?.code === "QUOTA_EXCEEDED") {

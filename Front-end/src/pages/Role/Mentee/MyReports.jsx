@@ -25,7 +25,7 @@ export default function MyReports() {
     setLoading(true);
     setError("");
     try {
-      const res = await api.get("/progress-reports");
+      const res = await api.get("/progress-reports?per_page=200");
       setReports(res.data?.data || []);
     } catch (err) {
       console.error("Gagal memuat laporan perkembangan:", err);

@@ -81,8 +81,8 @@ export default function ReviewReportsAndFeedback() {
     setLoading(true);
     try {
       const [subRes, repRes, menteeRes] = await Promise.all([
-        api.get("/submissions"),
-        api.get("/progress-reports"),
+        api.get("/submissions?per_page=200"),
+        api.get("/progress-reports?per_page=200"),
         api.get("/my-mentees"),
       ]);
 

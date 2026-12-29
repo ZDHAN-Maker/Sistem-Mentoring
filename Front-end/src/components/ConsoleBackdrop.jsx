@@ -11,7 +11,7 @@ export default function ConsoleBackdrop() {
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
     >
       <img
-        src="/assets/maccalos-bg.jpg"
+        src="/assets/maccalos-bg.webp"
         alt=""
         decoding="async"
         className="w-full h-full object-cover object-center opacity-[0.16] dark:opacity-[0.38]"

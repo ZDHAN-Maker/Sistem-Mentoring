@@ -39,7 +39,7 @@ export default function AuthShell({
         className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
       >
         <img
-          src="/assets/maccalos-bg.jpg"
+          src="/assets/maccalos-bg.webp"
           alt=""
           decoding="async"
           className="w-full h-full object-cover object-center opacity-[0.22] dark:opacity-[0.45]"
@@ -53,7 +53,7 @@ export default function AuthShell({
       <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative z-10 flex-col justify-between p-7 xl:p-9 rounded-[32px] border border-white/10 overflow-hidden text-white bg-[#111215] shadow-2xl">
         {/* Atmospheric Brand Background inside Showcase Card */}
         <img
-          src="/assets/maccalos-bg.jpg"
+          src="/assets/maccalos-bg.webp"
           alt=""
           aria-hidden="true"
           decoding="async"

@@ -23,7 +23,7 @@ const ProgressReportAdmin = () => {
   const fetchReports = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/progress-reports");
+      const res = await api.get("/progress-reports?per_page=200");
       setReports(res.data.data || []);
     } catch (err) {
       console.error("Gagal mengambil laporan perkembangan:", err);

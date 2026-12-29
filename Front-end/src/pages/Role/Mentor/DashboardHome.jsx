@@ -46,8 +46,6 @@ const DashboardHome = () => {
   const [submissions, setSubmissions] = useState([]);
   const [workspaceData, setWorkspaceData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [copiedPhone, setCopiedPhone] = useState(null);
-  const [selectedMentee, setSelectedMentee] = useState(null);
 
   const fetchDashboardData = async () => {
     setLoading(true);
@@ -85,13 +83,6 @@ const DashboardHome = () => {
     let cleaned = phone.replace(/[^0-9]/g, "");
     if (cleaned.startsWith("0")) return "62" + cleaned.slice(1);
     return cleaned;
-  };
-
-  const handleCopyPhone = (phone, id) => {
-    if (!phone) return;
-    navigator.clipboard.writeText(phone);
-    setCopiedPhone(id);
-    setTimeout(() => setCopiedPhone(null), 2000);
   };
 
   // Filter jadwal hari ini
@@ -151,7 +142,7 @@ const DashboardHome = () => {
       {/* 1. Command Console Hero Banner (with Atmospheric Background Image) */}
       <div className="rounded-2xl bg-[#111215] text-white p-6 sm:p-7 border border-[#23262D] shadow-xl relative overflow-hidden">
         <img
-          src="/assets/maccalos-bg.jpg"
+          src="/assets/maccalos-bg.webp"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none select-none animate-maccalos-bg-drift"

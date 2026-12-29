@@ -1,10 +1,11 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
+import PageLoader from "./PageLoader";
 
 const ProtectedRoute = ({ children, allowedRole }) => {
   const { isAuthenticated, role, loading } = useAuth();
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <PageLoader />;
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;

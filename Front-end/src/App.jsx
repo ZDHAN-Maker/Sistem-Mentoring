@@ -4,6 +4,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { useAuth } from './context/useAuth';
 import { ThemeProvider } from './context/ThemeContext';
 import ProtectedRoute from './components/PrivateRoute';
+import PageLoader from './components/PageLoader';
 import QuotaUpgradeModal from './components/QuotaUpgradeModal';
 
 const Login = lazy(() => import('./Auth/Login'));
@@ -15,21 +16,15 @@ const DashboardAdmin = lazy(() => import('./pages/Role/Admin/DashboardAdmin'));
 const DashboardMentor = lazy(() => import('./pages/Role/Mentor/DashboardMentor'));
 const DashboardMentee = lazy(() => import('./pages/Role/Mentee/DashboardMentee'));
 
-const RouteLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-[#F5F4F0] dark:bg-[#0B0C0E] text-stone-500 dark:text-zinc-400 font-mono text-xs tracking-wider uppercase">
-    Memuat Maccalos Console...
-  </div>
-);
-
 const AppContent = () => {
   const { isAuthenticated, role, loading } = useAuth();
 
   if (loading) {
-    return <RouteLoader />;
+    return <PageLoader />;
   }
 
   return (
-    <Suspense fallback={<RouteLoader />}>
+    <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* Verifikasi Sertifikat Publik */}
         <Route path="/verify-certificate" element={<VerifyCertificate />} />

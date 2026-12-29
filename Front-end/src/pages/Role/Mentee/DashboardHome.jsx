@@ -61,7 +61,7 @@ export default function DashboardHome() {
     try {
       const [dashRes, taskRes, schRes, mentorRes] = await Promise.all([
         api.get("/dashboard"),
-        api.get("/tasks"),
+        api.get("/tasks?per_page=200"),
         api.get("/schedules"),
         api.get("/my-mentor").catch(() => ({ data: { data: null } }))
       ]);
@@ -136,7 +136,7 @@ export default function DashboardHome() {
       {/* Command Console Welcome Banner with Background Image */}
       <div className="bg-[#111215] rounded-2xl p-6 sm:p-7 text-white border border-[#23262D] shadow-xl relative overflow-hidden">
         <img
-          src="/assets/maccalos-bg.jpg"
+          src="/assets/maccalos-bg.webp"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none select-none animate-maccalos-bg-drift"

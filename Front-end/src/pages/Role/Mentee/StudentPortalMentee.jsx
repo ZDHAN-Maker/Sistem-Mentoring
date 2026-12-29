@@ -30,7 +30,7 @@ export default function StudentPortalMentee() {
       const [dashRes, mentorRes, subRes] = await Promise.all([
         api.get("/dashboard"),
         api.get("/my-mentor").catch(() => ({ data: { data: null } })),
-        api.get("/submissions").catch(() => ({ data: { data: [] } }))
+        api.get("/submissions?per_page=200").catch(() => ({ data: { data: [] } }))
       ]);
 
       setStats(dashRes.data?.cards || {});

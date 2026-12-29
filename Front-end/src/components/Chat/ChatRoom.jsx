@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import api from "../../axiosInstance";
 import { useAuth } from "../../context/useAuth";
 import { emitBadgeSync } from "../../utils/badgeSync";
+import usePolling from "../../utils/usePolling";
 import { 
   Send, 
   MessageSquare, 
@@ -34,6 +35,7 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
   const [showMobileChat, setShowMobileChat] = useState(false);
 
   const messagesEndRef = useRef(null);
+  const activeContactIdRef = useRef(null);
 
   // Auto-scroll ke pesan terbawah
   const scrollToBottom = (behavior = "smooth") => {
@@ -75,6 +77,8 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
     if (!silent) setLoadingMessages(true);
     try {
       const res = await api.get(`/chat/messages/${contactId}`);
+      // Abaikan jawaban terlambat dari percakapan yang sudah ditinggalkan
+      if (activeContactIdRef.current !== contactId) return;
       setMessages(res.data?.data || []);
       if (!silent) scrollToBottom("auto");
     } catch (err) {
@@ -103,22 +107,19 @@ export default function ChatRoom({ pageTitle = "Ruang Diskusi & Konsultasi Langs
 
   useEffect(() => {
     fetchContacts();
-    // Polling daftar kontak setiap 10 detik
-    const contactInterval = setInterval(() => fetchContacts(true), 10000);
-    return () => clearInterval(contactInterval);
   }, []);
+
+  usePolling(() => fetchContacts(true), 10000);
+  usePolling(() => fetchMessages(activeContact?.id, true), 3000, Boolean(activeContact?.id));
 
   const prevMsgCountRef = useRef(0);
 
   useEffect(() => {
     if (activeContact?.id) {
       prevMsgCountRef.current = 0;
+      activeContactIdRef.current = activeContact.id;
+      setMessages([]);
       fetchMessages(activeContact.id, false);
-      // Polling pesan aktif setiap 3 detik
-      const msgInterval = setInterval(() => {
-        fetchMessages(activeContact.id, true);
-      }, 3000);
-      return () => clearInterval(msgInterval);
     }
   }, [activeContact?.id]);
 

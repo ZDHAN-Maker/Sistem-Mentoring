@@ -57,7 +57,7 @@ export default function GiveTask() {
     setLoading(true);
     try {
       const [taskRes, menteeRes] = await Promise.all([
-        api.get("/tasks"),
+        api.get("/tasks?per_page=200"),
         api.get("/my-mentees")
       ]);
 

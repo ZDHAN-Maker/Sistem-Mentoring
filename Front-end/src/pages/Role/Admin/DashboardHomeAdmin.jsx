@@ -161,7 +161,7 @@ const DashboardHomeAdmin = () => {
       {/* Command Header Banner with Background Image */}
       <div className="bg-[#111215] rounded-2xl p-6 sm:p-7 text-white border border-[#23262D] shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative overflow-hidden">
         <img
-          src="/assets/maccalos-bg.jpg"
+          src="/assets/maccalos-bg.webp"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none select-none animate-maccalos-bg-drift"
