@@ -2,13 +2,16 @@
 
 namespace App\Services;
 
+use App\Jobs\SendWebPushJob;
 use App\Models\ChatMessage;
 use App\Models\Notification;
 use App\Models\PaymentTransaction;
+use App\Models\PushSubscription;
 use App\Models\Submission;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\WebPushService;
+use App\Support\PerPage;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Auth\Access\AuthorizationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -38,8 +41,12 @@ class NotificationService
             'is_read'        => false,
         ]);
 
-        // Kirim Web Push VAPID Notification langsung ke browser perangkat sesuai role penerima
+        // Kirim Web Push VAPID ke perangkat penerima lewat antrean
         try {
+            if (!$this->webPushService->isConfigured() || !PushSubscription::where('user_id', $user->id)->exists()) {
+                return $notification;
+            }
+
             $roleSlug = strtolower($user->roles()->value('name') ?? 'mentee');
             $url = "/{$roleSlug}-dashboard";
             $t = strtolower($type);
@@ -62,7 +69,7 @@ class NotificationService
                 $url = "/{$roleSlug}-dashboard/announcements";
             }
 
-            $this->webPushService->sendToUser($user, $title, $message, [
+            SendWebPushJob::dispatch($user->id, $title, $message, [
                 'type' => $type,
                 'url'  => $url,
             ]);
@@ -86,7 +93,7 @@ class NotificationService
             $query->where('is_read', false);
         }
 
-        return $query->latest()->paginate($filters['per_page'] ?? 15);
+        return $query->latest()->latest('id')->paginate(PerPage::from($filters));
     }
 
     /**

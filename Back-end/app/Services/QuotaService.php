@@ -16,7 +16,6 @@ use App\Models\Workspace;
 use App\Models\WorkspaceMember;
 use App\Models\WorkspaceSubscription;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class QuotaService
@@ -406,28 +405,23 @@ class QuotaService
             ->unique()
             ->values();
 
-        $materialPaths = Material::whereIn('mentor_id', $mentorIds)
+        $materialFiles = Material::whereIn('mentor_id', $mentorIds)
             ->whereNotNull('file_path')
-            ->pluck('file_path');
+            ->get(['id', 'file_path', 'file_size']);
 
         $pairingIds = Pairing::where('workspace_id', $workspace->id)->pluck('id');
-        $submissionPaths = $pairingIds->isNotEmpty()
+        $submissionFiles = $pairingIds->isNotEmpty()
             ? Submission::whereHas('task', fn ($q) => $q->whereIn('pairing_id', $pairingIds))
                 ->whereNotNull('file_path')
-                ->pluck('file_path')
+                ->get(['id', 'file_path', 'file_size'])
             : collect();
 
-        $uniquePaths = $materialPaths->merge($submissionPaths)->filter()->unique();
-        $disk = Storage::disk('public');
-        $totalBytes = 0;
-
-        foreach ($uniquePaths as $path) {
-            if ($disk->exists($path)) {
-                $totalBytes += (int) $disk->size($path);
-            }
-        }
-
-        return $totalBytes;
+        // Ukuran dibaca dari kolom file_size; disk hanya disentuh sekali untuk berkas lama
+        return (int) $materialFiles->toBase()
+            ->merge($submissionFiles->toBase())
+            ->each(fn ($file) => $file->file_size === null ? $file->refreshFileSize() : null)
+            ->unique('file_path')
+            ->sum('file_size');
     }
 
     /**

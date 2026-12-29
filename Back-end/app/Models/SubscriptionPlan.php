@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class SubscriptionPlan extends Model
 {
@@ -35,6 +36,26 @@ class SubscriptionPlan extends Model
         'is_active',
         'sort_order',
     ];
+
+    private const ACTIVE_CACHE_KEY = 'subscription-plans:active';
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget(self::ACTIVE_CACHE_KEY));
+        static::deleted(fn () => Cache::forget(self::ACTIVE_CACHE_KEY));
+    }
+
+    /**
+     * Paket aktif untuk halaman publik. Cache dibuang otomatis saat admin mengubah paket.
+     */
+    public static function cachedActivePlans(): array
+    {
+        return Cache::remember(self::ACTIVE_CACHE_KEY, now()->addHour(), fn () => static::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('numeric_price')
+            ->get()
+            ->toArray());
+    }
 
     protected $casts = [
         'features'                  => 'array',

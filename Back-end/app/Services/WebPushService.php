@@ -21,6 +21,11 @@ class WebPushService
         $this->subject    = (string) config('services.webpush.subject', 'mailto:support@maccalos.com');
     }
 
+    public function isConfigured(): bool
+    {
+        return $this->publicKey !== '' && $this->privateKey !== '';
+    }
+
     public function getPublicKey(): string
     {
         return $this->publicKey;

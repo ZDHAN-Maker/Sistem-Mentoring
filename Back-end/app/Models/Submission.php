@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TracksFileSize;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Submission extends Model
 {
+    use TracksFileSize;
+
     protected $fillable = [
         'task_id', 'mentee_id', 'file_path', 'answer', 'status', 'grade', 'feedback', 'reviewed_by', 'reviewed_at'
     ];

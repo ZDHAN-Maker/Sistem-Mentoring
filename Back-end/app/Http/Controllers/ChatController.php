@@ -91,14 +91,22 @@ class ChatController extends Controller
             ->where('receiver_id', $user->id)
             ->where('is_read', false)
             ->groupBy('sender_id')
+            ->toBase()
             ->pluck('cnt', 'sender_id');
 
-        // Batch query pesan terakhir per percakapan (1 query)
-        $recentMessages = ChatMessage::where(function ($q) use ($user, $contactIds) {
-            $q->where('sender_id', $user->id)->whereIn('receiver_id', $contactIds);
-        })->orWhere(function ($q) use ($user, $contactIds) {
-            $q->whereIn('sender_id', $contactIds)->where('receiver_id', $user->id);
-        })->orderByDesc('created_at')->get();
+        // Ambil hanya id pesan terbaru per arah percakapan, lalu muat baris itu saja. Endpoint ini
+        // dipanggil berkala, jadi jangan memuat seluruh riwayat.
+        $lastSentIds = ChatMessage::selectRaw('receiver_id as contact_id, MAX(id) as last_id')
+            ->where('sender_id', $user->id)->whereIn('receiver_id', $contactIds)
+            ->groupBy('receiver_id')->toBase()->pluck('last_id', 'contact_id');
+        $lastReceivedIds = ChatMessage::selectRaw('sender_id as contact_id, MAX(id) as last_id')
+            ->where('receiver_id', $user->id)->whereIn('sender_id', $contactIds)
+            ->groupBy('sender_id')->toBase()->pluck('last_id', 'contact_id');
+        $lastIds = collect($contactIds)
+            ->map(fn ($id) => max((int) ($lastSentIds[$id] ?? 0), (int) ($lastReceivedIds[$id] ?? 0)))
+            ->filter();
+
+        $recentMessages = ChatMessage::whereIn('id', $lastIds)->get();
 
         $lastMessageByContact = [];
         foreach ($recentMessages as $msg) {

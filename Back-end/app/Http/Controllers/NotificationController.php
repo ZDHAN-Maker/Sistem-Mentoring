@@ -121,24 +121,25 @@ class NotificationController extends Controller
         ]);
 
         try {
-            $query = \App\Models\User::query();
+            $query = \App\Models\User::query()->where('is_active', true);
             if (!empty($validated['target_role']) && $validated['target_role'] !== 'all') {
                 $query->whereHas('roles', fn($q) => $q->where('name', $validated['target_role']));
             }
-            $targetUsers = $query->get();
 
-            foreach ($targetUsers as $targetUser) {
+            $sent = 0;
+            foreach ($query->lazyById(200) as $targetUser) {
                 $this->notificationService->sendNotification(
                     $targetUser,
                     $validated['title'],
                     $validated['message'],
                     'announcement'
                 );
+                $sent++;
             }
 
             return response()->json([
                 'status'  => 'success',
-                'message' => 'Pengumuman berhasil disiarkan ke ' . $targetUsers->count() . ' pengguna.',
+                'message' => 'Pengumuman berhasil disiarkan ke ' . $sent . ' pengguna.',
             ], 201);
         } catch (Exception $e) {
             return response()->json([

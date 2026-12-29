@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Support\PerPage;
 use App\Models\Submission;
 use App\Models\Task;
 use App\Models\User;
+use App\Models\Workspace;
 use App\Services\NotificationService;
 use App\Events\SubmissionSubmitted;
 use App\Events\SubmissionReviewed;
@@ -19,7 +21,7 @@ class SubmissionService
     protected $notificationService;
 
     // Inject NotificationService
-    public function __construct(NotificationService $notificationService)
+    public function __construct(NotificationService $notificationService, protected QuotaService $quotaService)
     {
         $this->notificationService = $notificationService;
     }
@@ -49,7 +51,7 @@ class SubmissionService
             $query->where('task_id', $filters['task_id']);
         }
 
-        return $query->latest()->paginate($filters['per_page'] ?? 15);
+        return $query->latest()->latest('id')->paginate(PerPage::from($filters));
     }
 
     /**
@@ -93,6 +95,12 @@ class SubmissionService
 
         if ($task->status !== 'published') {
             throw new Exception('Gagal mengumpulkan. Tugas ini belum dipublikasikan atau sudah ditutup oleh mentor.');
+        }
+
+        // Berkas mentee ikut memakai kuota penyimpanan workspace mentor
+        $workspace = $task->pairing->workspace_id ? Workspace::find($task->pairing->workspace_id) : null;
+        if ($file && $workspace) {
+            $this->quotaService->assertCanUploadFile($workspace, (int) $file->getSize());
         }
 
         $filePath = $file ? $file->store('submissions/files', 'public') : null;

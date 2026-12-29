@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\PerPage;
 use App\Models\Task;
 use App\Models\Pairing;
 use App\Models\User;
@@ -43,7 +44,7 @@ class TaskService
             $query->where('status', $filters['status']);
         }
 
-        return $query->latest()->paginate($filters['per_page'] ?? 15);
+        return $query->latest()->latest('id')->paginate(PerPage::from($filters));
     }
 
     /**

@@ -16,22 +16,21 @@ class SubscriptionPlanController extends Controller
     public function index(Request $request): JsonResponse
     {
         try {
-            $query = SubscriptionPlan::orderBy('sort_order', 'asc')->orderBy('numeric_price', 'asc');
-
             $authUser = $request->user('sanctum');
 
-            // Jika bukan admin atau request publik, hanya tampilkan yang is_active = true
-            if (!$authUser || !$authUser->hasRole('Admin')) {
-                $query->where('is_active', true);
-            }
-
-            $plans = $query->get();
+            // Admin melihat data langsung; publik memakai cache berisi paket aktif saja
+            $plans = $authUser?->hasRole('Admin')
+                ? SubscriptionPlan::orderBy('sort_order')->orderBy('numeric_price')->get()
+                : SubscriptionPlan::cachedActivePlans();
 
             return response()->json([
                 'status'  => 'success',
                 'message' => 'Daftar paket langganan berhasil diambil.',
                 'data'    => $plans
-            ], 200);
+            ], 200, $authUser ? [] : [
+                'Cache-Control' => 'public, max-age=60, stale-while-revalidate=300',
+                'Vary'          => 'Authorization',
+            ]);
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',

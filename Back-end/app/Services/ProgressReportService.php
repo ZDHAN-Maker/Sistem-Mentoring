@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\PerPage;
 use App\Models\ProgressReport;
 use App\Models\Pairing;
 use App\Models\User;
@@ -36,7 +37,7 @@ class ProgressReportService
             $query->where('pairing_id', $filters['pairing_id']);
         }
 
-        return $query->latest('report_date')->paginate($filters['per_page'] ?? 15);
+        return $query->latest('report_date')->paginate(PerPage::from($filters));
     }
 
     /**

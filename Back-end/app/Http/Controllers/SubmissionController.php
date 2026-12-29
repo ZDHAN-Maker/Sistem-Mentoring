@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\QuotaExceededException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSubmissionRequest;
 use App\Http\Requests\ReviewSubmissionRequest;
@@ -85,6 +86,8 @@ class SubmissionController extends Controller
                 'data'    => $submission
             ], 201);
 
+        } catch (QuotaExceededException $e) {
+            return $e->toResponse();
         } catch (AuthorizationException $e) {
             return response()->json(['status' => 'forbidden', 'message' => \App\Support\SafeError::message($e)], 403);
         } catch (NotFoundHttpException $e) {
