@@ -1,0 +1,9 @@
+# Konteks untuk docker/web/Dockerfile (hanya butuh dua aplikasi React)
+*
+!Front-end
+!Landing-page
+!docker
+**/node_modules
+**/dist
+**/.env
+**/.env.*

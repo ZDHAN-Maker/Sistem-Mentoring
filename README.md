@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/React-18.x-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 18" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/Vite-7.x-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
-  <img src="https://img.shields.io/badge/PHP-%3E%3D8.2-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.2" />
+  <img src="https://img.shields.io/badge/PHP-%3E%3D8.4-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.4" />
 </p>
 
 ---
@@ -44,7 +44,7 @@
 
 | Bagian | Teknologi |
 | :--- | :--- |
-| **Backend** | Laravel 12, PHP >= 8.2, Laravel Sanctum, PostgreSQL / MySQL |
+| **Backend** | Laravel 12, PHP >= 8.4, Laravel Sanctum, PostgreSQL / MySQL |
 | **Frontend** | React 18, Vite 7, Tailwind CSS v4, Lucide React, Axios, React Router DOM v6 |
 | **Authentication** | SPA Cookie-based Session & CSRF Protection |
 
@@ -53,7 +53,7 @@
 ## 🚀 Panduan Instalasi & Menjalankan Proyek
 
 Pastikan perangkat Anda telah terpasang:
-- **PHP** >= 8.2 & **Composer**
+- **PHP** >= 8.4 & **Composer**
 - **Node.js** >= 18.x & **npm**
 - **Database Server** (PostgreSQL atau MySQL)
 - **Git**
@@ -112,6 +112,8 @@ cd Sistem-Mentoring
    ```bash
    php artisan serve
    ```
+   Di terminal lain jalankan `php artisan queue:work`. Tanpa ini notifikasi jadwal, tugas, dan penilaian tidak terkirim.
+
    > 🌐 Backend API akan berjalan di: `http://localhost:8000`
 
 ---
@@ -136,7 +138,15 @@ cd Sistem-Mentoring
 
 ---
 
+## 🚀 Deploy Production
+
+Lihat [DEPLOY.md](DEPLOY.md) untuk menjalankan seluruh sistem dengan Docker Compose.
+
+---
+
 ## 🔑 Akun Demo Pengujian (Default Seeders)
+
+> Akun demo hanya dibuat di luar `APP_ENV=production`.
 
 Setelah menjalankan `php artisan migrate:fresh --seed`, Anda dapat langsung login menggunakan akun demo berikut:
 

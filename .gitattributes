@@ -1,0 +1,4 @@
+# Berkas ini dijalankan di container Linux; akhiran baris CRLF membuatnya gagal
+*.sh          text eol=lf
+Caddyfile     text eol=lf
+Dockerfile    text eol=lf

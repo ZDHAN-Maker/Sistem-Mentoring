@@ -1,0 +1,77 @@
+# Satu pintu untuk tiga domain. Sertifikat HTTPS diurus otomatis oleh Caddy.
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+# Aplikasi React: berkas ber-hash disimpan browser setahun, index.html & sw.js selalu dicek ulang
+# supaya pengguna langsung mendapat versi terbaru setelah deploy.
+(spa) {
+	@immutable path_regexp ^/assets/.+-[A-Za-z0-9_-]{8}\.(js|css|woff2)$
+	@media path *.webp *.jpg *.png *.svg *.ico
+	header Cache-Control "no-cache"
+	header @media Cache-Control "public, max-age=604800"
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	# Berkas yang tidak ada harus 404, bukan index.html
+	@missing {
+		path /assets/*
+		not file
+	}
+	respond @missing 404
+
+	try_files {path} /index.html
+	file_server
+}
+
+{$LANDING_DOMAIN} {
+	import common
+	root * /srv/landing
+	header {
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-x6yeSD4uRVftkDhdiWyMUYZBPgGu8U1DUQFwUsAzIsE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://{$API_DOMAIN}; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+	}
+	import spa
+}
+
+www.{$LANDING_DOMAIN} {
+	redir https://{$LANDING_DOMAIN}{uri} permanent
+}
+
+{$APP_DOMAIN} {
+	import common
+	root * /srv/app
+	header {
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
+		Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		# Kebijakan ketat, masih mode lapor: pelanggaran hanya muncul di konsol browser. Setelah satu
+		# pembayaran Midtrans berhasil tanpa peringatan, ganti namanya menjadi Content-Security-Policy.
+		# Hash sha256 = skrip tema di Front-end/index.html; hitung ulang bila skrip itu diubah.
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'sha256-MiggmSMVV2pg72Yb2uipuzAI9hyavH4RRJt266tQFes=' https://*.midtrans.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://{$API_DOMAIN} https://*.midtrans.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://{$API_DOMAIN} https://*.midtrans.com; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+	}
+	import spa
+}
+
+{$API_DOMAIN} {
+	import common
+	request_body {
+		max_size 25MB
+	}
+
+	# Berkas unggahan: boleh dipratinjau di dalam aplikasi saja, dan tidak bisa menjalankan skrip
+	header /storage/* {
+		Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; object-src 'self'; frame-ancestors https://{$APP_DOMAIN}"
+		Cache-Control "private, max-age=86400"
+		defer
+	}
+
+	reverse_proxy {$API_UPSTREAM:api:8080}
+}

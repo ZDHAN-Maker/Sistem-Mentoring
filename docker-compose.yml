@@ -1,0 +1,126 @@
+# Setup production satu server. Panduan: DEPLOY.md
+name: maccalos
+
+x-backend: &backend
+  image: maccalos-api
+  restart: unless-stopped
+  env_file: .env
+  environment: &backend-env
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_URL: https://${API_DOMAIN:?isi API_DOMAIN di .env}
+    FRONTEND_URL: https://${APP_DOMAIN:?isi APP_DOMAIN di .env}
+    LANDING_URL: https://${LANDING_DOMAIN:?isi LANDING_DOMAIN di .env}
+    # Aman memakai '*': port API tidak dibuka ke internet, hanya ke container web
+    TRUSTED_PROXIES: "*"
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: warning
+    DB_CONNECTION: mysql
+    DB_HOST: db
+    DB_PORT: "3306"
+    REDIS_HOST: redis
+    CACHE_STORE: redis
+    QUEUE_CONNECTION: redis
+    SESSION_DRIVER: redis
+    SESSION_SECURE_COOKIE: "true"
+    FILESYSTEM_DISK: public
+  volumes:
+    - uploads:/app/storage/app
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+      args:
+        VITE_API_URL: https://${API_DOMAIN}/api
+        VITE_APP_URL: https://${APP_DOMAIN}
+        VITE_LANDING_URL: https://${LANDING_DOMAIN}
+        VITE_TURN_URL: ${VITE_TURN_URL:-}
+        VITE_TURN_USERNAME: ${VITE_TURN_USERNAME:-}
+        VITE_TURN_CREDENTIAL: ${VITE_TURN_CREDENTIAL:-}
+        VITE_CONTACT_URL: ${VITE_CONTACT_URL:-}
+        VITE_TERMS_URL: ${VITE_TERMS_URL:-}
+        VITE_PRIVACY_URL: ${VITE_PRIVACY_URL:-}
+    restart: unless-stopped
+    environment:
+      LANDING_DOMAIN: ${LANDING_DOMAIN}
+      APP_DOMAIN: ${APP_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+
+  api:
+    <<: *backend
+    build: ./Back-end
+    environment:
+      <<: *backend-env
+      RUN_MIGRATIONS: "true"
+      SEED_PLANS: ${SEED_PLANS:-false}
+
+  queue:
+    <<: *backend
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=80", "--max-time=3600"]
+    stop_grace_period: 100s
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+
+  scheduler:
+    <<: *backend
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE:?isi DB_DATABASE di .env}
+      MARIADB_USER: ${DB_USERNAME:?isi DB_USERNAME di .env}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di .env}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # noeviction: antrean notifikasi ikut disimpan di sini dan tidak boleh terhapus
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  uploads:
+  db-data:
+  redis-data:
+  caddy-data:
+  caddy-config:

@@ -1,34 +1,38 @@
-FROM php:8.2-cli
+# syntax=docker/dockerfile:1
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    git \
-    curl \
-    unzip \
-    zip \
-    libpq-dev \
-    libzip-dev \
-    nodejs \
-    npm
+# ---- Dependensi PHP -------------------------------------------------------
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-reqs
+COPY . .
+RUN composer dump-autoload --no-dev --classmap-authoritative --no-scripts
 
-# Install PHP extensions
-RUN docker-php-ext-install \
-    pdo \
-    pdo_pgsql \
-    zip
+# ---- Aplikasi -------------------------------------------------------------
+# FrankenPHP = server web + PHP dalam satu proses. composer.lock menuntut PHP >= 8.4.
+FROM dunglas/frankenphp:1-php8.4-bookworm
 
-# Install Composer
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+RUN install-php-extensions pdo_mysql pdo_pgsql redis opcache pcntl intl zip bcmath gmp \
+    && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/php.ini "$PHP_INI_DIR/conf.d/99-maccalos.ini"
+COPY docker/Caddyfile /etc/caddy/Caddyfile
+COPY docker/entrypoint.sh /usr/local/bin/maccalos-entrypoint
 
 WORKDIR /app
+COPY --from=vendor /app /app
 
-COPY . .
+RUN chmod +x /usr/local/bin/maccalos-entrypoint \
+    && rm -f bootstrap/cache/*.php \
+    && mkdir -p storage/app/public storage/app/private storage/logs \
+        storage/framework/cache/data storage/framework/sessions storage/framework/views \
+    && ln -sfn /app/storage/app/public public/storage \
+    && chown -R www-data:www-data storage bootstrap/cache /data /config
 
-RUN composer install --no-dev --optimize-autoloader
-
-RUN npm install
-RUN npm run build
-
+USER www-data
 EXPOSE 8080
 
-CMD php artisan serve --host=0.0.0.0 --port=8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s \
+    CMD curl -fsS http://127.0.0.1:8080/up || exit 1
+
+ENTRYPOINT ["maccalos-entrypoint"]
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
