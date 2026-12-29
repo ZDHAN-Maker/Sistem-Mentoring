@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('subscription_plans', function (Blueprint $table) {
             if (!Schema::hasColumn('subscription_plans', 'max_storage_mb')) {
-                $table->unsignedInteger('max_storage_mb')->nullable()->after('max_exams');
+                $table->unsignedInteger('max_storage_mb')->nullable()->after('max_classes');
             }
             if (!Schema::hasColumn('subscription_plans', 'max_file_size_mb')) {
                 $table->unsignedInteger('max_file_size_mb')->nullable()->after('max_storage_mb');
