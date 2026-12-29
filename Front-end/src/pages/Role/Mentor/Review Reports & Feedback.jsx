@@ -287,7 +287,7 @@ export default function ReviewReportsAndFeedback() {
         idx + 1,
         s.task?.title || "Tugas",
         s.mentee?.name || "-",
-        s.submitted_at ? new Date(s.submitted_at).toLocaleDateString("id-ID") : "-",
+        s.created_at ? new Date(s.created_at).toLocaleDateString("id-ID") : "-",
         s.grade !== null && s.grade !== undefined ? s.grade : "Belum Dinilai",
         s.grade !== null && s.grade !== undefined ? "Dinilai" : "Menunggu Review",
         s.feedback || "-",
@@ -327,7 +327,7 @@ export default function ReviewReportsAndFeedback() {
         idx + 1,
         s.task?.title || "Tugas",
         s.mentee?.name || "-",
-        s.submitted_at ? new Date(s.submitted_at).toLocaleDateString("id-ID") : "-",
+        s.created_at ? new Date(s.created_at).toLocaleDateString("id-ID") : "-",
         s.grade !== null && s.grade !== undefined ? s.grade : "-",
         s.grade !== null && s.grade !== undefined ? "Dinilai" : "Menunggu",
         s.feedback ? (s.feedback.length > 50 ? s.feedback.substring(0, 50) + "..." : s.feedback) : "-",
@@ -730,7 +730,7 @@ export default function ReviewReportsAndFeedback() {
 
       {/* Modal Review Submission & Grading */}
       {showReviewModal && selectedSub && (
-        <ModalPortal onClose={() => setShowReviewModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowReviewModal(false)}>
           <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-5 border-b border-gray-100 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
@@ -855,7 +855,7 @@ export default function ReviewReportsAndFeedback() {
 
       {/* Modal Create Progress Report (Dukungan Multi-Mentee & Group Feedback) */}
       {showReportModal && (
-        <ModalPortal onClose={() => setShowReportModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowReportModal(false)}>
           <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white shrink-0">
               <div className="flex items-center gap-2.5">

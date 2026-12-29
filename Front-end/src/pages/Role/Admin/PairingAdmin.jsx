@@ -1052,7 +1052,7 @@ const PairingAdmin = () => {
       {/* MODAL 1: BUAT PASANGAN MENTORING (SMART MATCHMAKING)     */}
       {/* ======================================================== */}
       {showCreateModal && (
-        <ModalPortal onClose={() => setShowCreateModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowCreateModal(false)}>
           <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Modal Header */}
             <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white shrink-0">
@@ -1367,7 +1367,7 @@ const PairingAdmin = () => {
       {/* MODAL 2: PERPANJANG MASA LANGGANAN (EXTEND PAIRING)      */}
       {/* ======================================================== */}
       {pairingToExtend && (
-        <ModalPortal onClose={() => setPairingToExtend(null)}>
+        <ModalPortal feedback={feedback} onClose={() => setPairingToExtend(null)}>
           <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Header */}
             <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/50 to-white shrink-0">
@@ -1507,7 +1507,7 @@ const PairingAdmin = () => {
       {/* MODAL 3: KONFIRMASI AKHIRI SESI DENGAN EVALUASI & SERTIF */}
       {/* ======================================================== */}
       {pairingToEnd && (
-        <ModalPortal onClose={() => setPairingToEnd(null)}>
+        <ModalPortal feedback={feedback} onClose={() => setPairingToEnd(null)}>
           <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Header Alert */}
             <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50 to-white shrink-0">
@@ -1630,7 +1630,7 @@ const PairingAdmin = () => {
       {/* MODAL 4: DETAIL LENGKAP PAIRING & KONTAK                 */}
       {/* ======================================================== */}
       {selectedPairingDetail && (
-        <ModalPortal onClose={() => setSelectedPairingDetail(null)}>
+        <ModalPortal feedback={feedback} onClose={() => setSelectedPairingDetail(null)}>
           <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Header */}
             <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white shrink-0">

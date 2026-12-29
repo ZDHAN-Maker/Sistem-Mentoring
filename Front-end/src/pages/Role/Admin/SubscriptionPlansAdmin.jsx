@@ -430,7 +430,7 @@ const SubscriptionPlansAdmin = () => {
 
       {/* Modal Tambah/Edit Paket */}
       {showModal && (
-        <ModalPortal onClose={() => setShowModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowModal(false)}>
           <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-5 border-b border-gray-100 flex items-center justify-between shrink-0">
               <h2 className="text-lg font-bold text-gray-800">

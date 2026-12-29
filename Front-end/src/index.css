@@ -92,6 +92,7 @@ body {
 
 .dark .bg-\[\#F5F4F0\],
 .dark .bg-\[\#FAF8F4\],
+.dark .bg-\[\#FAF8F5\]\/60,
 .dark .bg-\[\#F6F6F7\] {
   background-color: #0b0c0e !important;
   color: #f3f4f6;
@@ -159,12 +160,19 @@ body {
 .dark .border-gray-300,
 .dark .border-gray-300\/80,
 .dark .border-slate-100,
-.dark .border-slate-200 {
+.dark .border-slate-200,
+.dark .border-slate-200\/80,
+.dark .border-slate-200\/90,
+.dark .border-slate-300,
+.dark .border-gray-100\/80,
+.dark .border-gray-200\/60,
+.dark .border-stone-200\/70 {
   border-color: #23262d !important;
 }
 
 .dark .divide-stone-100 > :not(:last-child),
 .dark .divide-stone-200 > :not(:last-child),
+.dark .divide-slate-100\/80 > :not(:last-child),
 .dark .divide-gray-100 > :not(:last-child),
 .dark .divide-gray-200 > :not(:last-child) {
   border-color: #1e2025 !important;

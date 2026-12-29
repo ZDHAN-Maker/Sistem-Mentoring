@@ -453,7 +453,7 @@ export default function MaccalosLivePage() {
 
       {/* Create Room Modal */}
       {showCreateModal && (
-        <ModalPortal onClose={() => setShowCreateModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowCreateModal(false)}>
           <div className="bg-white rounded-3xl border border-stone-200 max-w-lg w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden animate-maccalos-modal-enter">
             <div className="bg-[#14171F] text-white px-6 py-4 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2.5">
@@ -541,7 +541,7 @@ export default function MaccalosLivePage() {
 
       {/* Host Notes Preview Modal */}
       {notesModalRoom && (
-        <ModalPortal onClose={() => setNotesModalRoom(null)}>
+        <ModalPortal feedback={feedback} onClose={() => setNotesModalRoom(null)}>
           <div className="bg-white rounded-3xl border border-stone-200 max-w-lg w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden animate-maccalos-modal-enter">
             <div className="bg-[#14171F] text-white px-6 py-4 flex items-center justify-between shrink-0">
               <div>

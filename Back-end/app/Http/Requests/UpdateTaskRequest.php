@@ -17,7 +17,7 @@ class UpdateTaskRequest extends FormRequest
             'title'       => ['sometimes', 'required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'type'        => ['sometimes', 'required', 'in:file,link,video,text'],
-            'due_date'    => ['nullable', 'date', 'after:now'],
+            'due_date'    => ['nullable', 'date'],
             'status'      => ['sometimes', 'required', 'in:draft,published,closed'],
         ];
     }

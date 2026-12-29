@@ -29,7 +29,7 @@ export default function SettingsMentee() {
     email: user?.email || "",
     phone: user?.phone || "",
     bio: user?.bio || "",
-    institution: localStorage.getItem("mentee_institution") || "Universitas Indonesia",
+    institution: localStorage.getItem(`mentee_institution:${user?.id}`) || "",
   });
 
   // Password Form
@@ -41,7 +41,7 @@ export default function SettingsMentee() {
 
   // Career focus / interest
   const [selectedInterests, setSelectedInterests] = useState(
-    JSON.parse(localStorage.getItem("mentee_interests") || '["UI/UX Design", "Full-Stack Web Development"]')
+    JSON.parse(localStorage.getItem(`mentee_interests:${user?.id}`) || "[]")
   );
 
   // Notification Preferences
@@ -83,9 +83,7 @@ export default function SettingsMentee() {
       if (res.data?.data) updateUser(res.data.data);
       setProfileData((prev) => ({ ...prev, current_password: "" }));
 
-      if (profileData.institution) {
-        localStorage.setItem("mentee_institution", profileData.institution);
-      }
+      localStorage.setItem(`mentee_institution:${user?.id}`, profileData.institution.trim());
 
       setFeedback({ type: "success", message: res.data?.message || "Profil mentee berhasil diperbarui." });
     } catch (err) {
@@ -149,7 +147,7 @@ export default function SettingsMentee() {
       ? selectedInterests.filter((i) => i !== interest)
       : [...selectedInterests, interest];
     setSelectedInterests(updated);
-    localStorage.setItem("mentee_interests", JSON.stringify(updated));
+    localStorage.setItem(`mentee_interests:${user?.id}`, JSON.stringify(updated));
   };
 
   const INTEREST_OPTIONS = [

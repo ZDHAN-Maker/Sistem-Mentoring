@@ -285,7 +285,7 @@ const LearningActivities = () => {
 
       {/* Modal Tambah/Edit Keahlian */}
       {showModal && (
-        <ModalPortal onClose={() => setShowModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowModal(false)}>
           <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-6 border-b border-gray-100 flex items-center justify-between">
               <h2 className="text-lg font-bold text-gray-800">
@@ -347,7 +347,7 @@ const LearningActivities = () => {
 
       {/* Modal Sinkronisasi Keahlian Mentor */}
       {showMentorModal && (
-        <ModalPortal onClose={() => setShowMentorModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowMentorModal(false)}>
           <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-6 border-b border-gray-100 flex items-center justify-between">
               <h2 className="text-lg font-bold text-gray-800">Pilih Keahlian untuk Mentor</h2>

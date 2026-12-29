@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import api from "../../../axiosInstance";
 import ModalPortal from "../../../components/ModalPortal";
+import { useAuth } from "../../../context/useAuth";
 import { 
   Calendar as CalendarIcon, 
   Clock, 
@@ -35,6 +36,7 @@ export default function MentoringSchedule() {
   const [mentees, setMentees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const { user } = useAuth();
   const [feedback, setFeedback] = useState(null);
   const [copiedLink, setCopiedLink] = useState(null);
 
@@ -118,7 +120,7 @@ export default function MentoringSchedule() {
       endStr = formatLocalDateTime(end);
     }
 
-    const savedDefaultMeet = localStorage.getItem("mentor_default_meet") || "https://meet.google.com/new";
+    const savedDefaultMeet = localStorage.getItem(`mentor_default_meet:${user?.id}`) || "";
 
     setFormData({
       pairing_id: mentees.length > 0 ? mentees[0].pairing_id : "",
@@ -874,7 +876,7 @@ export default function MentoringSchedule() {
       {/* POP-UP 1: DETAIL SESI PADA TANGGAL YANG DIKLIK (INTERACTIVE)    */}
       {/* ============================================================== */}
       {selectedDayData && (
-        <ModalPortal onClose={() => setSelectedDayData(null)}>
+        <ModalPortal feedback={feedback} onClose={() => setSelectedDayData(null)}>
           <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Modal Header */}
             <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white shrink-0">
@@ -1041,7 +1043,7 @@ export default function MentoringSchedule() {
       {/* POP-UP 2: MODAL BUAT JADWAL BARU (PREFILL TANGGAL OTOMATIS)     */}
       {/* ============================================================== */}
       {showModal && (
-        <ModalPortal onClose={() => setShowModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowModal(false)}>
           <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white shrink-0">
               <div className="flex items-center gap-2.5">
@@ -1129,6 +1131,9 @@ export default function MentoringSchedule() {
                 <input
                   type="url"
                   placeholder="https://meet.google.com/xxx-xxxx-xxx"
+                  // Tautan /new membuat ruang baru tiap dibuka, jadi mentor dan mentee tidak akan bertemu
+                  pattern="(?!https?://meet\.google\.com/new).*"
+                  title="Pakai tautan ruang yang tetap, bukan meet.google.com/new"
                   value={formData.meeting_link}
                   onChange={(e) => setFormData({ ...formData, meeting_link: e.target.value })}
                   className="w-full p-2.5 text-sm border border-gray-300 rounded-xl focus:ring-1 focus:ring-[#F4B840]/40 outline-none"
@@ -1173,7 +1178,7 @@ export default function MentoringSchedule() {
       {/* POP-UP 3: SELESAIKAN SESI & CATAT NOTULENSI                     */}
       {/* ============================================================== */}
       {showCompleteModal && completingSchedule && (
-        <ModalPortal onClose={() => setShowCompleteModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowCompleteModal(false)}>
           <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-5 border-b border-gray-100 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">

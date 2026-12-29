@@ -402,11 +402,16 @@ export default function MentorExams() {
 
       if (editingExam) {
         await api.put(`/exams/${editingExam.id}`, payload);
-        setFeedback({ type: "success", message: "Paket ujian berhasil diperbarui." });
       } else {
         await api.post("/exams", payload);
-        setFeedback({ type: "success", message: "Paket ujian baru berhasil dibuat." });
       }
+      // Server menyimpan ujian tanpa soal sebagai draf meskipun diminta terbit
+      const savedAsDraft = payload.status === "published" && payload.question_ids?.length === 0;
+      setFeedback(
+        savedAsDraft
+          ? { type: "error", message: "Ujian disimpan sebagai draf karena belum berisi soal. Tambahkan soal lalu terbitkan." }
+          : { type: "success", message: editingExam ? "Paket ujian berhasil diperbarui." : "Paket ujian baru berhasil dibuat." }
+      );
 
       setShowExamModal(false);
       await fetchAll();
@@ -1175,7 +1180,7 @@ export default function MentorExams() {
       {/* MODAL 1: CREATE / EDIT QUESTION                                */}
       {/* ============================================================== */}
       {showQuestionModal && (
-        <ModalPortal onClose={() => setShowQuestionModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowQuestionModal(false)}>
           <div className="bg-white rounded-3xl border border-stone-200 max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden animate-maccalos-modal-enter">
             <div className="bg-[#14171F] text-white px-6 py-3.5 flex items-center justify-between shrink-0">
               <h3 className="font-display font-bold text-base">
@@ -1400,7 +1405,7 @@ export default function MentorExams() {
       {/* MODAL 2: CREATE / EDIT EXAM                                    */}
       {/* ============================================================== */}
       {showExamModal && (
-        <ModalPortal onClose={() => setShowExamModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowExamModal(false)}>
           <div className="bg-white rounded-3xl border border-stone-200 max-w-3xl w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden animate-maccalos-modal-enter">
             <div className="bg-[#14171F] text-white px-6 py-3.5 flex items-center justify-between shrink-0">
               <h3 className="font-display font-bold text-base">
@@ -1710,7 +1715,7 @@ export default function MentorExams() {
       {/* MODAL 3: REVIEW ATTEMPT & GRADE ESSAY                          */}
       {/* ============================================================== */}
       {reviewAttempt && (
-        <ModalPortal onClose={() => setReviewAttempt(null)}>
+        <ModalPortal feedback={feedback} onClose={() => setReviewAttempt(null)}>
           <div className="bg-white rounded-3xl border border-stone-200 max-w-3xl w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden animate-maccalos-modal-enter">
             <div className="bg-[#14171F] text-white px-6 py-3.5 flex items-center justify-between shrink-0">
               <div>

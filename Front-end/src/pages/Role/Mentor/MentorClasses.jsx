@@ -110,11 +110,12 @@ export default function MentorClasses() {
   const handleToggleActive = async (cls) => {
     setFeedback(null);
     try {
-      await api.put(`/classes/${cls.id}`, { is_active: !cls.is_active });
+      const activate = cls.status !== "active";
+      await api.put(`/classes/${cls.id}`, { status: activate ? "active" : "archived" });
       await fetchData();
       setFeedback({
         type: "success",
-        message: `Kelas "${cls.title}" ${!cls.is_active ? "diaktifkan" : "dinonaktifkan"}.`,
+        message: `Kelas "${cls.title}" ${activate ? "diaktifkan" : "dinonaktifkan"}.`,
       });
     } catch (err) {
       setFeedback({
@@ -347,12 +348,12 @@ export default function MentorClasses() {
                         <h3 className="font-bold text-gray-900 text-base">{cls.title}</h3>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                            cls.is_active
+                            cls.status === "active"
                               ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                               : "bg-gray-100 text-gray-500 border-gray-200"
                           }`}
                         >
-                          {cls.is_active ? "Aktif" : "Nonaktif"}
+                          {cls.status === "active" ? "Aktif" : "Nonaktif"}
                         </span>
                       </div>
                       <p className="text-xs text-gray-500 mt-1">
@@ -361,7 +362,7 @@ export default function MentorClasses() {
                     </div>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700 text-xs font-bold shrink-0">
                       <Users size={13} />
-                      {cls.pairings_count ?? 0} Mentee
+                      {cls.active_mentees_count ?? 0} Mentee
                     </span>
                   </div>
 
@@ -437,7 +438,7 @@ export default function MentorClasses() {
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-xs font-semibold text-gray-600"
                     >
                       <Power size={13} />
-                      {cls.is_active ? "Nonaktifkan" : "Aktifkan"}
+                      {cls.status === "active" ? "Nonaktifkan" : "Aktifkan"}
                     </button>
                     <button
                       type="button"

@@ -240,12 +240,12 @@ const DashboardHomeAdmin = () => {
             metricLabel="TOTAL ENTRIES"
             metricValue={`${(stats?.total_user ?? 0) + pairings.length + schedules.length}`}
             series={[
-              { label: "MENTOR", value: (stats?.total_mentor ?? 0) * 12 + 14 },
-              { label: "MENTEE", value: (stats?.total_mentee ?? 0) * 10 + 18 },
-              { label: "PAIRING", value: pairings.length * 14 + 20 },
-              { label: "TOPIK", value: activities.length * 12 + 16 },
-              { label: "JADWAL", value: schedules.length * 14 + 22 },
-              { label: "SERTI", value: (stats?.sertifikat_diterbitkan ?? 0) * 12 + 15 },
+              { label: "MENTOR", value: stats?.total_mentor ?? 0 },
+              { label: "MENTEE", value: stats?.total_mentee ?? 0 },
+              { label: "PAIRING", value: pairings.length },
+              { label: "TOPIK", value: activities.length },
+              { label: "JADWAL", value: schedules.length },
+              { label: "SERTI", value: stats?.sertifikat_diterbitkan ?? 0 },
             ]}
           />
         </div>

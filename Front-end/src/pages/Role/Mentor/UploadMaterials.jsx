@@ -253,7 +253,7 @@ export default function UploadMaterials() {
       if (previewMaterial?.id === mat.id) {
         setPreviewMaterial(null);
       }
-    } catch (err) {
+    } catch {
       setFeedback({ type: "error", message: "Gagal menghapus materi." });
     }
   };
@@ -640,7 +640,7 @@ export default function UploadMaterials() {
       {/* MODAL IN-APP PREVIEW PLAYER & VIEWER (VIDEO / PDF / TAUTAN)      */}
       {/* ============================================================== */}
       {previewMaterial && (
-        <ModalPortal onClose={() => setPreviewMaterial(null)}>
+        <ModalPortal feedback={feedback} onClose={() => setPreviewMaterial(null)}>
           <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Modal Header */}
             <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/70 shrink-0">
@@ -855,7 +855,7 @@ export default function UploadMaterials() {
       {/* MODAL UPLOAD MATERI (DENGAN TARGET MENTEE & PREVIEW LANGSUNG)   */}
       {/* ============================================================== */}
       {showModal && (
-        <ModalPortal onClose={() => setShowModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowModal(false)}>
           <div className="bg-white w-full max-w-2xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Modal Title */}
             <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/60 shrink-0">

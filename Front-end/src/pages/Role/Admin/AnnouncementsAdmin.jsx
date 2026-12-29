@@ -146,7 +146,10 @@ export default function AnnouncementsAdmin() {
         </div>
         <div className="flex items-center gap-3">
           <button
-            onClick={() => setShowBroadcastModal(true)}
+            onClick={() => {
+              setError("");
+              setShowBroadcastModal(true);
+            }}
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition"
           >
             <Megaphone size={16} />
@@ -296,7 +299,7 @@ export default function AnnouncementsAdmin() {
 
       {/* MODAL SIARKAN PENGUMUMAN */}
       {showBroadcastModal && (
-        <ModalPortal onClose={() => setShowBroadcastModal(false)}>
+        <ModalPortal feedback={error ? { type: "error", message: error } : null} onClose={() => setShowBroadcastModal(false)}>
           <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             {/* Header */}
             <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50 to-white">

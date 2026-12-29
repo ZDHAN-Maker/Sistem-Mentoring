@@ -72,6 +72,12 @@ class MentoringClassController extends Controller
 
         $mentor = $request->user();
         $workspace = $this->quotaService->resolveWorkspaceForUser($mentor);
+        if (!$workspace) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Kelas hanya bisa dibuat oleh akun yang memiliki workspace mentor.',
+            ], 422);
+        }
 
         try {
             $class = DB::transaction(function () use ($workspace, $mentor, $validated) {

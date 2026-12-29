@@ -321,14 +321,14 @@ const DashboardHome = () => {
             overline="ACTIVITY TELEMETRY"
             title="TREN BIMBINGAN & PENUGASAN"
             metricLabel="TOTAL SESI + TUGAS"
-            metricValue={`${schedules.length + (stats?.tugas_diberikan ?? 0)}`}
+            metricValue={`${schedules.length + (stats?.total_tugas ?? 0)}`}
             series={[
-              { label: "MATERI", value: (stats?.materi_terbit ?? 0) * 10 + 12 },
-              { label: "KELAS", value: (workspaceData?.usage?.classes ?? 0) * 15 + 18 },
-              { label: "TUGAS", value: (stats?.tugas_diberikan ?? 0) * 12 + 20 },
-              { label: "SUBMISI", value: submissions.length * 14 + 26 },
-              { label: "SESI", value: schedules.length * 14 + 22 },
-              { label: "PROGRES", value: Math.max(15, averageTaskProgress) },
+              { label: "MATERI", value: stats?.total_materi ?? 0 },
+              { label: "KELAS", value: workspaceData?.usage?.classes ?? 0 },
+              { label: "TUGAS", value: stats?.total_tugas ?? 0 },
+              { label: "SUBMISI", value: submissions.length },
+              { label: "SESI", value: schedules.length },
+              { label: "PROGRES", value: averageTaskProgress },
             ]}
           />
         </div>

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 let activeModalCount = 0;
@@ -8,13 +8,20 @@ let previousBodyOverflow = "";
 /**
  * Portal modal full-viewport agar backdrop blur menutupi seluruh halaman
  * (termasuk Sidebar & Navbar) sekaligus mengunci scroll halaman di belakangnya.
+ *
+ * `feedback` ({ type, message }) milik halaman tertutup latar blur, jadi pesan gagal yang muncul
+ * selama modal terbuka ditampilkan juga di sini.
  */
 export default function ModalPortal({
   children,
   onClose,
   closeOnBackdrop = true,
   className = "",
+  feedback = null,
 }) {
+  const [feedbackAtOpen] = useState(feedback);
+  const errorMessage = feedback?.type === "error" && feedback !== feedbackAtOpen ? feedback.message : "";
+
   useEffect(() => {
     const html = document.documentElement;
     const body = document.body;
@@ -59,6 +66,14 @@ export default function ModalPortal({
       onMouseDown={handleBackdropMouseDown}
       className={`maccalos-modal-backdrop animate-maccalos-backdrop-in fixed inset-0 z-[120] flex items-center justify-center bg-[#0B0D12]/60 backdrop-blur-md p-4 overflow-hidden overscroll-none ${className}`}
     >
+      {errorMessage && (
+        <div
+          role="alert"
+          className="animate-maccalos-modal-enter absolute top-4 inset-x-4 z-10 mx-auto max-w-lg rounded-xl bg-red-600 px-4 py-3 text-center text-sm font-semibold text-white shadow-xl"
+        >
+          {errorMessage}
+        </div>
+      )}
       {children}
     </div>,
     document.body

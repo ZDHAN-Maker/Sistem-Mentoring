@@ -183,7 +183,7 @@ class ChatController extends Controller
         })->orWhere(function ($q) use ($user, $contactId) {
             $q->where('sender_id', $contactId)->where('receiver_id', $user->id);
         })
-        ->orderBy('created_at', 'desc')
+        ->orderBy('id', 'desc')
         ->take($limit)
         ->get()
         ->reverse()

@@ -43,7 +43,7 @@ export default function GiveTask() {
   const [editingTask, setEditingTask] = useState(null);
 
   // Target Mode: 'all' (Semua Mentee) | 'custom' (Pilih Beberapa Mentee) | 'single' (Satu Mentee)
-  const [targetMode, setTargetMode] = useState("all");
+  const [, setTargetMode] = useState("all");
   const [selectedPairingIds, setSelectedPairingIds] = useState([]);
 
   const [formData, setFormData] = useState({
@@ -161,7 +161,7 @@ export default function GiveTask() {
           ...formData
         };
 
-        const res = await api.post("/tasks", payload);
+        await api.post("/tasks", payload);
         const count = selectedPairingIds.length;
         setFeedback({ 
           type: "success", 
@@ -465,7 +465,7 @@ export default function GiveTask() {
 
       {/* Modal Form Tambah/Edit Tugas dengan Pilihan Group / Multi-Select Mentee */}
       {showModal && (
-        <ModalPortal onClose={() => setShowModal(false)}>
+        <ModalPortal feedback={feedback} onClose={() => setShowModal(false)}>
           <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-maccalos-modal-enter">
             <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-amber-50/50 to-white shrink-0">
               <div className="flex items-center gap-2.5">

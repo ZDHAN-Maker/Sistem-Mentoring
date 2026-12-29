@@ -231,12 +231,12 @@ export default function DashboardHome() {
             metricLabel="SUBMISI & SESI"
             metricValue={`${(stats?.submission_saya ?? 0) + schedules.length}`}
             series={[
-              { label: "MATERI", value: (stats?.materi_selesai ?? 0) * 15 + 15 },
-              { label: "TUGAS", value: (stats?.tugas_aktif ?? 0) * 14 + 20 },
-              { label: "KUMPUL", value: (stats?.submission_saya ?? 0) * 18 + 25 },
-              { label: "JADWAL", value: schedules.length * 14 + 20 },
-              { label: "EVAL", value: (stats?.progress_report ?? 0) * 20 + 22 },
-              { label: "SKOR", value: Math.max(18, stats?.progress_belajar_persen ?? 0) },
+              { label: "MATERI", value: stats?.materi_selesai ?? 0 },
+              { label: "TUGAS", value: stats?.tugas_aktif ?? 0 },
+              { label: "KUMPUL", value: stats?.submission_saya ?? 0 },
+              { label: "JADWAL", value: schedules.length },
+              { label: "EVAL", value: stats?.progress_report ?? 0 },
+              { label: "SKOR", value: stats?.progress_belajar_persen ?? 0 },
             ]}
           />
         </div>

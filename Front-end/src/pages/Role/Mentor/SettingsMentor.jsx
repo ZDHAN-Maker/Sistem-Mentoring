@@ -53,6 +53,8 @@ const WORKSPACE_PLANS = [
   },
 ];
 
+const ROLE_LABELS = { owner: "Pemilik", mentor: "Mentor", mentee: "Mentee" };
+
 export default function SettingsMentor() {
   const { user, updateUser } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -65,7 +67,7 @@ export default function SettingsMentor() {
     email: user?.email || "",
     phone: user?.phone || "",
     bio: user?.bio || "",
-    meeting_url: localStorage.getItem("mentor_default_meet") || "",
+    meeting_url: localStorage.getItem(`mentor_default_meet:${user?.id}`) || "",
   });
 
   // Password Form
@@ -317,9 +319,9 @@ export default function SettingsMentor() {
       setProfileData((prev) => ({ ...prev, current_password: "" }));
 
       if (profileData.meeting_url?.trim()) {
-        localStorage.setItem("mentor_default_meet", profileData.meeting_url.trim());
+        localStorage.setItem(`mentor_default_meet:${user?.id}`, profileData.meeting_url.trim());
       } else {
-        localStorage.removeItem("mentor_default_meet");
+        localStorage.removeItem(`mentor_default_meet:${user?.id}`);
       }
 
       setFeedback({ type: "success", message: res.data?.message || "Profil mentor berhasil diperbarui." });
@@ -938,7 +940,7 @@ export default function SettingsMentor() {
                       <span className="text-gray-400 ml-2">{member.user?.email}</span>
                     </div>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-stone-100 text-stone-700">
-                      {member.member_role}
+                      {ROLE_LABELS[member.role] || member.role}
                     </span>
                   </div>
                 ))}
