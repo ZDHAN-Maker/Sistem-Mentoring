@@ -12,7 +12,8 @@ import {
   X 
 } from "lucide-react";
 import ExportButton from "../../../components/ExportButton";
-import { exportToExcel, exportToPDF } from "../../../utils/exportReport";
+import { exportToExcel, exportToPDF } from "../../../utils/lazyExport";
+import { toLocalDateKey } from "../../../utils/localDate";
 
 const ProgressReportAdmin = () => {
   const [reports, setReports] = useState([]);
@@ -56,7 +57,7 @@ const ProgressReportAdmin = () => {
     ]);
 
     exportToExcel({
-      fileName: `laporan-perkembangan-admin-${new Date().toISOString().slice(0, 10)}`,
+      fileName: `laporan-perkembangan-admin-${toLocalDateKey(new Date())}`,
       sheetName: "Laporan Perkembangan",
       headers,
       rows,
@@ -78,7 +79,7 @@ const ProgressReportAdmin = () => {
     exportToPDF({
       title: "MACCALOS - LAPORAN PERKEMBANGAN MENTEE",
       subTitle: "Rekapitulasi Evaluasi & Perkembangan Seluruh Program Bimbingan (Admin)",
-      fileName: `laporan-perkembangan-admin-${new Date().toISOString().slice(0, 10)}`,
+      fileName: `laporan-perkembangan-admin-${toLocalDateKey(new Date())}`,
       headers,
       rows,
       metadata: {

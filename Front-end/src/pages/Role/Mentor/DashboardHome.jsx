@@ -38,6 +38,7 @@ import {
   X,
   Target
 } from "lucide-react";
+import { toLocalDateKey } from "../../../utils/localDate";
 
 const DashboardHome = () => {
   const [stats, setStats] = useState(null);
@@ -87,10 +88,10 @@ const DashboardHome = () => {
 
   // Filter jadwal hari ini
   const todaySchedules = useMemo(() => {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = toLocalDateKey(new Date());
     return schedules.filter((sch) => {
       if (!sch.start_time) return false;
-      const schDateStr = new Date(sch.start_time).toISOString().slice(0, 10);
+      const schDateStr = toLocalDateKey(sch.start_time);
       return schDateStr === todayStr && sch.status !== "cancelled" && sch.status !== "canceled";
     });
   }, [schedules]);

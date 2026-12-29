@@ -56,7 +56,10 @@ class DashboardService
             'total_mentee'               => Pairing::where('mentor_id', $mentor->id)->where('status', 'active')->distinct('mentee_id')->count('mentee_id'),
             'pairing_aktif'              => $mentorPairingIds->count(),
             'jadwal_hari_ini'            => Schedule::whereIn('pairing_id', $mentorPairingIds)
-                ->whereDate('start_time', Carbon::today())
+                ->whereBetween('start_time', [
+                    Carbon::today(config('app.display_timezone'))->utc(),
+                    Carbon::tomorrow(config('app.display_timezone'))->utc()->subSecond(),
+                ])
                 ->count(),
             'total_materi'               => Material::where('mentor_id', $mentor->id)->count(),
             'materi_dipublish'           => Material::where('mentor_id', $mentor->id)->where('status', 'published')->count(),
@@ -129,7 +132,7 @@ class DashboardService
 
         return [
             'mentor_saya'            => $mentorNames,
-            'jadwal_berikutnya'      => $nextSchedule ? $nextSchedule->start_time->format('Y-m-d H:i') : 'Tidak Ada Jadwal Terdekat',
+            'jadwal_berikutnya'      => $nextSchedule ? $nextSchedule->start_time->timezone(config('app.display_timezone'))->format('Y-m-d H:i') : 'Tidak Ada Jadwal Terdekat',
             'total_materi'           => $totalMaterialsAvailable,
             'materi_selesai'         => $completedMaterialsCount,
             'progress_belajar_persen' => $progressBelajarPersen,

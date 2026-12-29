@@ -32,6 +32,7 @@ import {
   BellRing,
   StopCircle
 } from "lucide-react";
+import { toLocalDateKey } from "../../../utils/localDate";
 
 // Max capacity of mentees per mentor
 const MAX_MENTEES_PER_MENTOR = 5;
@@ -70,7 +71,7 @@ const PairingAdmin = () => {
   const [smartMatchOnly, setSmartMatchOnly] = useState(false);
 
   // Form State for Create Pairing
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = toLocalDateKey(new Date());
   const [formData, setFormData] = useState({
     mentor_id: "",
     mentee_id: "",
@@ -103,7 +104,7 @@ const PairingAdmin = () => {
       const start = new Date(formData.started_at);
       const end = new Date(start);
       end.setMonth(end.getMonth() + parseInt(formData.duration_months || 1));
-      setFormData(prev => ({ ...prev, ended_at: end.toISOString().split("T")[0] }));
+      setFormData(prev => ({ ...prev, ended_at: toLocalDateKey(end) }));
     }
   }, [formData.started_at, formData.duration_months]);
 
@@ -431,7 +432,7 @@ const PairingAdmin = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", `Rekap_Pairing_Mentoring_${new Date().toISOString().split("T")[0]}.csv`);
+    link.setAttribute("download", `Rekap_Pairing_Mentoring_${toLocalDateKey(new Date())}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

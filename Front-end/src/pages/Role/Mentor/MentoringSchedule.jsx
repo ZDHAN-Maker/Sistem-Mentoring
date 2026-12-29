@@ -28,6 +28,7 @@ import {
   Sparkles,
   Users
 } from "lucide-react";
+import { toLocalDateKey } from "../../../utils/localDate";
 
 export default function MentoringSchedule() {
   const [schedules, setSchedules] = useState([]);
@@ -91,14 +92,6 @@ export default function MentoringSchedule() {
     fetchData();
   }, []);
 
-  // Format YYYY-MM-DD lokal
-  const formatLocalDate = (date) => {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, "0");
-    const d = String(date.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  };
-
   // Format YYYY-MM-DDTHH:mm lokal untuk <input type="datetime-local">
   const formatLocalDateTime = (date) => {
     const y = date.getFullYear();
@@ -113,7 +106,7 @@ export default function MentoringSchedule() {
   const openCreateModal = (targetDate = null) => {
     let startStr, endStr;
     if (targetDate) {
-      const dateStr = formatLocalDate(targetDate);
+      const dateStr = toLocalDateKey(targetDate);
       startStr = `${dateStr}T09:00`;
       endStr = `${dateStr}T10:00`;
     } else {
@@ -170,7 +163,12 @@ export default function MentoringSchedule() {
     setSubmitting(true);
     setFeedback(null);
     try {
-      await api.post("/schedules", formData);
+      await api.post("/schedules", {
+        ...formData,
+        // datetime-local tidak membawa zona waktu; kirim sebagai UTC agar jam yang tampil sama persis
+        start_time: new Date(formData.start_time).toISOString(),
+        end_time: new Date(formData.end_time).toISOString(),
+      });
       setFeedback({ type: "success", message: "Jadwal bimbingan berhasil dibuat!" });
       setShowModal(false);
       fetchData();
@@ -315,8 +313,8 @@ export default function MentoringSchedule() {
     for (let i = firstDayIndex - 1; i >= 0; i--) {
       const dayNum = prevMonthTotalDays - i;
       const d = new Date(year, month - 1, dayNum);
-      const dateKey = formatLocalDate(d);
-      const daySchs = schedules.filter((s) => s.start_time && s.start_time.slice(0, 10) === dateKey);
+      const dateKey = toLocalDateKey(d);
+      const daySchs = schedules.filter((s) => s.start_time && toLocalDateKey(s.start_time) === dateKey);
 
       days.push({
         date: d,
@@ -329,12 +327,12 @@ export default function MentoringSchedule() {
     }
 
     // Hari di bulan aktif saat ini
-    const todayStr = formatLocalDate(new Date());
+    const todayStr = toLocalDateKey(new Date());
     for (let dayNum = 1; dayNum <= totalDays; dayNum++) {
       const d = new Date(year, month, dayNum);
-      const dateKey = formatLocalDate(d);
+      const dateKey = toLocalDateKey(d);
       const isToday = dateKey === todayStr;
-      const daySchs = schedules.filter((s) => s.start_time && s.start_time.slice(0, 10) === dateKey);
+      const daySchs = schedules.filter((s) => s.start_time && toLocalDateKey(s.start_time) === dateKey);
 
       days.push({
         date: d,
@@ -351,8 +349,8 @@ export default function MentoringSchedule() {
     if (remaining < 7) {
       for (let dayNum = 1; dayNum <= remaining; dayNum++) {
         const d = new Date(year, month + 1, dayNum);
-        const dateKey = formatLocalDate(d);
-        const daySchs = schedules.filter((s) => s.start_time && s.start_time.slice(0, 10) === dateKey);
+        const dateKey = toLocalDateKey(d);
+        const daySchs = schedules.filter((s) => s.start_time && toLocalDateKey(s.start_time) === dateKey);
 
         days.push({
           date: d,

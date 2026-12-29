@@ -75,6 +75,10 @@ return [
 
     'timezone' => 'UTC',
 
+    // Zona waktu untuk teks yang dibaca pengguna (notifikasi, email, ringkasan) dan untuk
+    // menafsirkan input tanggal yang tidak menyertakan offset. Database tetap menyimpan UTC.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Jakarta'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

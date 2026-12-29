@@ -24,6 +24,7 @@ import {
   ChevronRight,
   BookOpen
 } from "lucide-react";
+import { toLocalDateKey } from "../../../utils/localDate";
 
 export default function GiveTask() {
   const [tasks, setTasks] = useState([]);
@@ -365,7 +366,8 @@ export default function GiveTask() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredTasks.map((task) => {
             const isPublished = task.status === "published";
-            const isOverdue = task.due_date && new Date(task.due_date) < new Date();
+            // Tenggat berlaku sampai akhir hari, jadi bandingkan tanggalnya saja
+            const isOverdue = task.due_date && task.due_date.slice(0, 10) < toLocalDateKey(new Date());
 
             return (
               <div

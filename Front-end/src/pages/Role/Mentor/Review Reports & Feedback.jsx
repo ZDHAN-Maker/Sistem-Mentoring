@@ -27,7 +27,8 @@ import {
   UserCheck
 } from "lucide-react";
 import ExportButton from "../../../components/ExportButton";
-import { exportToExcel, exportToPDF } from "../../../utils/exportReport";
+import { exportToExcel, exportToPDF } from "../../../utils/lazyExport";
+import { toLocalDateKey } from "../../../utils/localDate";
 
 export default function ReviewReportsAndFeedback() {
   const [activeTab, setActiveTab] = useState("submissions"); // 'submissions' | 'progress_reports'
@@ -60,7 +61,7 @@ export default function ReviewReportsAndFeedback() {
   const [showReportModal, setShowReportModal] = useState(false);
   const [selectedPairingIds, setSelectedPairingIds] = useState([]);
   const [reportForm, setReportForm] = useState({
-    report_date: new Date().toISOString().slice(0, 10),
+    report_date: toLocalDateKey(new Date()),
     comprehension_level: "Sangat Baik",
     activeness: "Aktif",
     task_quality: "Memuaskan",
@@ -195,7 +196,7 @@ export default function ReviewReportsAndFeedback() {
     setSelectedPairingIds(allIds);
 
     setReportForm({
-      report_date: new Date().toISOString().slice(0, 10),
+      report_date: toLocalDateKey(new Date()),
       comprehension_level: "Sangat Baik",
       activeness: "Aktif",
       task_quality: "Memuaskan",
@@ -293,7 +294,7 @@ export default function ReviewReportsAndFeedback() {
       ]);
 
       exportToExcel({
-        fileName: `rekap-tugas-mentee-${new Date().toISOString().slice(0, 10)}`,
+        fileName: `rekap-tugas-mentee-${toLocalDateKey(new Date())}`,
         sheetName: "Rekap Nilai Tugas",
         headers,
         rows,
@@ -310,7 +311,7 @@ export default function ReviewReportsAndFeedback() {
       ]);
 
       exportToExcel({
-        fileName: `laporan-evaluasi-mentee-${new Date().toISOString().slice(0, 10)}`,
+        fileName: `laporan-evaluasi-mentee-${toLocalDateKey(new Date())}`,
         sheetName: "Evaluasi Mentee",
         headers,
         rows,
@@ -345,7 +346,7 @@ export default function ReviewReportsAndFeedback() {
       exportToPDF({
         title: "MACCALOS - REKAPITULASI PENILAIAN TUGAS",
         subTitle: "Rekapitulasi Hasil Pengumpulan & Penilaian Tugas Mentee Bimbingan",
-        fileName: `rekap-tugas-mentee-${new Date().toISOString().slice(0, 10)}`,
+        fileName: `rekap-tugas-mentee-${toLocalDateKey(new Date())}`,
         headers,
         rows,
         orientation: "landscape",
@@ -368,7 +369,7 @@ export default function ReviewReportsAndFeedback() {
       exportToPDF({
         title: "MACCALOS - LAPORAN EVALUASI PERKEMBANGAN MENTEE",
         subTitle: "Rekapitulasi Evaluasi & Catatan Perkembangan Belajar Mentee Bimbingan",
-        fileName: `laporan-evaluasi-mentee-${new Date().toISOString().slice(0, 10)}`,
+        fileName: `laporan-evaluasi-mentee-${toLocalDateKey(new Date())}`,
         headers,
         rows,
         orientation: "portrait",

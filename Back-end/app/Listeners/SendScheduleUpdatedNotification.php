@@ -22,7 +22,7 @@ class SendScheduleUpdatedNotification implements ShouldQueue
     {
         $schedule = $event->schedule;
         $mentee = $schedule->pairing->mentee;
-        $formattedDate = $schedule->start_time ? $schedule->start_time->format('d M Y, H:i') : ($schedule->schedule_date ?? '-');
+        $formattedDate = $schedule->start_time ? $schedule->start_time->timezone(config('app.display_timezone'))->format('d M Y, H:i') : ($schedule->schedule_date ?? '-');
 
         // Kirim notifikasi ke Mentee bahwa ada perubahan jadwal bimbingan
         $this->notificationService->sendNotification(

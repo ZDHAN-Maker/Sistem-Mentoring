@@ -13,7 +13,8 @@ import {
   X
 } from "lucide-react";
 import ExportButton from "../../../components/ExportButton";
-import { exportToExcel, exportToPDF } from "../../../utils/exportReport";
+import { exportToExcel, exportToPDF } from "../../../utils/lazyExport";
+import { toLocalDateKey } from "../../../utils/localDate";
 
 export default function MyReports() {
   const [reports, setReports] = useState([]);
@@ -50,7 +51,7 @@ export default function MyReports() {
     ]);
 
     exportToExcel({
-      fileName: `transkrip-evaluasi-mentee-${new Date().toISOString().slice(0, 10)}`,
+      fileName: `transkrip-evaluasi-mentee-${toLocalDateKey(new Date())}`,
       sheetName: "Transkrip Evaluasi",
       headers,
       rows,
@@ -71,7 +72,7 @@ export default function MyReports() {
     exportToPDF({
       title: "MACCALOS - TRANSKRIP EVALUASI BELAJAR",
       subTitle: "Laporan Resmi Hasil Evaluasi & Rekomendasi Pembelajaran Mentee",
-      fileName: `transkrip-evaluasi-mentee-${new Date().toISOString().slice(0, 10)}`,
+      fileName: `transkrip-evaluasi-mentee-${toLocalDateKey(new Date())}`,
       headers,
       rows,
       orientation: "portrait",
