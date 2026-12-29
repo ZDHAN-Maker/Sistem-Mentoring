@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\NotificationService;
 use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -81,6 +82,8 @@ class UserController extends Controller
             'bio'    => ['nullable', 'string', 'max:1000'],
             'avatar' => ['nullable', 'string', 'max:500'],
             'current_password' => ['nullable', 'string'],
+            'muted_notifications'   => ['sometimes', 'array'],
+            'muted_notifications.*' => [Rule::in(array_keys(NotificationService::MUTABLE_GROUPS))],
         ]);
 
         // Email dipakai untuk reset kata sandi & OTP, jadi penggantiannya wajib dikonfirmasi

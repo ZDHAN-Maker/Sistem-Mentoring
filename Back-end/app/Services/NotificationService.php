@@ -19,6 +19,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class NotificationService
 {
+    // Kelompok notifikasi yang bisa dimatikan pengguna => jenis notifikasi di dalamnya
+    public const MUTABLE_GROUPS = [
+        'task'       => ['new_task'],
+        'grade'      => ['submission_reviewed', 'progress_report_created'],
+        'submission' => ['submission_submitted'],
+        'schedule'   => ['schedule_created', 'schedule_updated', 'schedule_reminder'],
+    ];
+
     protected $webPushService;
 
     public function __construct(WebPushService $webPushService)
@@ -27,10 +35,17 @@ class NotificationService
     }
 
     /**
-     * FUNGSI INTERNAL: Mengirim notifikasi ke database & Web Push VAPID browser
+     * FUNGSI INTERNAL: Mengirim notifikasi ke database & Web Push VAPID browser.
+     * Mengembalikan null bila penerima mematikan jenis notifikasi ini.
      */
-    public function sendNotification(User $user, string $title, string $message, string $type, Model $reference = null): Notification
+    public function sendNotification(User $user, string $title, string $message, string $type, ?Model $reference = null): ?Notification
     {
+        foreach ($user->muted_notifications ?? [] as $group) {
+            if (in_array($type, self::MUTABLE_GROUPS[$group] ?? [], true)) {
+                return null;
+            }
+        }
+
         $notification = Notification::create([
             'user_id'        => $user->id,
             'title'          => $title,

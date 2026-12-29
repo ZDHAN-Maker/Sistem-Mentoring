@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
+    // Listener sudah didaftarkan eksplisit di EventServiceProvider. Auto-discovery dimatikan
+    // agar setiap notifikasi tidak terkirim dua kali.
+    ->withEvents(discover: false)
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(SecurityHeaders::class);
 

@@ -45,11 +45,7 @@ export default function SettingsMentee() {
   );
 
   // Notification Preferences
-  const [notifPrefs, setNotifPrefs] = useState({
-    on_new_task: true,
-    on_grade_released: true,
-    on_schedule_reminder: true,
-  });
+  const [mutedNotifications, setMutedNotifications] = useState(user?.muted_notifications || []);
 
   const [mentorData, setMentorData] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -95,6 +91,25 @@ export default function SettingsMentee() {
     } catch (err) {
       const msg = err.response?.data?.message || "Gagal memperbarui profil mentee.";
       setFeedback({ type: "error", message: msg });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleNotification = (group) =>
+    setMutedNotifications((muted) =>
+      muted.includes(group) ? muted.filter((item) => item !== group) : [...muted, group]
+    );
+
+  const handleSaveNotifications = async () => {
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const res = await api.put("/user/profile", { muted_notifications: mutedNotifications });
+      if (res.data?.data) updateUser(res.data.data);
+      setFeedback({ type: "success", message: "Preferensi notifikasi berhasil disimpan." });
+    } catch (err) {
+      setFeedback({ type: "error", message: err.response?.data?.message || "Gagal menyimpan preferensi notifikasi." });
     } finally {
       setSaving(false);
     }
@@ -499,8 +514,8 @@ export default function SettingsMentee() {
               </div>
               <input
                 type="checkbox"
-                checked={notifPrefs.on_new_task}
-                onChange={(e) => setNotifPrefs({ ...notifPrefs, on_new_task: e.target.checked })}
+                checked={!mutedNotifications.includes("task")}
+                onChange={() => toggleNotification("task")}
                 className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
@@ -512,21 +527,21 @@ export default function SettingsMentee() {
               </div>
               <input
                 type="checkbox"
-                checked={notifPrefs.on_grade_released}
-                onChange={(e) => setNotifPrefs({ ...notifPrefs, on_grade_released: e.target.checked })}
+                checked={!mutedNotifications.includes("grade")}
+                onChange={() => toggleNotification("grade")}
                 className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
 
             <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
               <div>
-                <span className="font-semibold text-xs text-gray-800 block">Pengingat Jadwal Mentoring</span>
-                <span className="text-[11px] text-gray-500">Pengingat otomatis sesi bimbingan 1-on-1 dengan mentor pembimbing.</span>
+                <span className="font-semibold text-xs text-gray-800 block">Jadwal Mentoring</span>
+                <span className="text-[11px] text-gray-500">Jadwal baru, perubahan jadwal, dan pengingat 1 jam sebelum sesi dimulai.</span>
               </div>
               <input
                 type="checkbox"
-                checked={notifPrefs.on_schedule_reminder}
-                onChange={(e) => setNotifPrefs({ ...notifPrefs, on_schedule_reminder: e.target.checked })}
+                checked={!mutedNotifications.includes("schedule")}
+                onChange={() => toggleNotification("schedule")}
                 className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
@@ -534,7 +549,8 @@ export default function SettingsMentee() {
 
           <div className="pt-3">
             <button
-              onClick={() => setFeedback({ type: "success", message: "Preferensi notifikasi berhasil disimpan." })}
+              onClick={handleSaveNotifications}
+              disabled={saving}
               className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
             >
               <Save size={16} />

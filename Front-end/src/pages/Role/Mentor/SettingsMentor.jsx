@@ -80,11 +80,7 @@ export default function SettingsMentor() {
   const [selectedExpertiseIds, setSelectedExpertiseIds] = useState([]);
 
   // Notifications preferences
-  const [notifPrefs, setNotifPrefs] = useState({
-    email_on_submission: true,
-    email_on_schedule: true,
-    inapp_sound: true,
-  });
+  const [mutedNotifications, setMutedNotifications] = useState(user?.muted_notifications || []);
 
   // Workspace & Quota State
   const [workspaceData, setWorkspaceData] = useState(null);
@@ -330,6 +326,25 @@ export default function SettingsMentor() {
     } catch (err) {
       const msg = err.response?.data?.message || "Gagal memperbarui profil mentor.";
       setFeedback({ type: "error", message: msg });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleNotification = (group) =>
+    setMutedNotifications((muted) =>
+      muted.includes(group) ? muted.filter((item) => item !== group) : [...muted, group]
+    );
+
+  const handleSaveNotifications = async () => {
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const res = await api.put("/user/profile", { muted_notifications: mutedNotifications });
+      if (res.data?.data) updateUser(res.data.data);
+      setFeedback({ type: "success", message: "Preferensi notifikasi berhasil disimpan." });
+    } catch (err) {
+      setFeedback({ type: "error", message: err.response?.data?.message || "Gagal menyimpan preferensi notifikasi." });
     } finally {
       setSaving(false);
     }
@@ -1051,8 +1066,8 @@ export default function SettingsMentor() {
               </div>
               <input
                 type="checkbox"
-                checked={notifPrefs.email_on_submission}
-                onChange={(e) => setNotifPrefs({ ...notifPrefs, email_on_submission: e.target.checked })}
+                checked={!mutedNotifications.includes("submission")}
+                onChange={() => toggleNotification("submission")}
                 className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
@@ -1064,8 +1079,8 @@ export default function SettingsMentor() {
               </div>
               <input
                 type="checkbox"
-                checked={notifPrefs.email_on_schedule}
-                onChange={(e) => setNotifPrefs({ ...notifPrefs, email_on_schedule: e.target.checked })}
+                checked={!mutedNotifications.includes("schedule")}
+                onChange={() => toggleNotification("schedule")}
                 className="w-4 h-4 text-[#9a6f00] rounded focus:ring-[#F4B840]/40"
               />
             </div>
@@ -1073,7 +1088,8 @@ export default function SettingsMentor() {
 
           <div className="pt-3">
             <button
-              onClick={() => setFeedback({ type: "success", message: "Preferensi notifikasi berhasil disimpan." })}
+              onClick={handleSaveNotifications}
+              disabled={saving}
               className="inline-flex items-center gap-2 px-6 py-2.5 maccalos-accent-pill text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer"
             >
               <Save size={16} />
