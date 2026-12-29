@@ -4,6 +4,11 @@ export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000/a
 export const getRegisterUrl = (planSlug = "starter", billing = "yearly") =>
   `${APP_URL}/register?plan=${encodeURIComponent(planSlug)}&billing=${encodeURIComponent(billing)}`;
 
+// Kontak dan halaman legal tampil hanya bila alamatnya diisi di .env
+export const CONTACT_URL = import.meta.env.VITE_CONTACT_URL || "";
+export const TERMS_URL = import.meta.env.VITE_TERMS_URL || "";
+export const PRIVACY_URL = import.meta.env.VITE_PRIVACY_URL || "";
+
 export const getLoginUrl = () => `${APP_URL}/login`;
 
 export const PLATFORM_FEATURES = [

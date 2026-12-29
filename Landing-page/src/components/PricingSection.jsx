@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Check, X, Sparkles, ArrowRight, ShieldCheck, TrendingUp, Layers, Building2 } from "lucide-react";
 import {
   API_URL,
+  CONTACT_URL,
   FALLBACK_PLANS,
   COMPARISON_ROWS,
   ADDON_ITEMS,
@@ -11,6 +12,7 @@ import Reveal from "./Reveal";
 
 function inferPlanSlug(plan, index) {
   if (plan.slug) return plan.slug;
+  if (plan.code) return plan.code === "studio" ? "mentorship" : plan.code;
   const title = (plan.title || "").toLowerCase();
   if (title.includes("starter") || title.includes("gratis") || index === 0) {
     return "starter";
@@ -461,10 +463,10 @@ export default function PricingSection() {
                 </p>
               </div>
               <a
-                href={getRegisterUrl("mentorship", billingCycle)}
+                href={CONTACT_URL || getRegisterUrl("mentorship", billingCycle)}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#F4B840] hover:bg-amber-400 text-[#0B0C0E] text-xs font-extrabold transition-all duration-400"
               >
-                <span>Konsultasi Paket Enterprise</span>
+                <span>{CONTACT_URL ? "Konsultasi Paket Enterprise" : "Mulai dari Paket Studio"}</span>
                 <ArrowRight size={14} />
               </a>
             </div>

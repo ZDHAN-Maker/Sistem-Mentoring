@@ -30,11 +30,11 @@ export default function HeroSection() {
     >
       {/* Background Image + Soft Scrim for Readability */}
       <img
-        src="/hero-bg.jpg"
+        src="/hero-bg.webp"
         alt=""
         aria-hidden="true"
         decoding="async"
-        fetchPriority="high"
+        {...{ fetchpriority: "high" }}
         className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
       />
       <div

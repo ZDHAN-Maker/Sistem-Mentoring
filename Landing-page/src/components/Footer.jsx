@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { getLoginUrl, getRegisterUrl } from "../data/maccalosData";
+import { CONTACT_URL, PRIVACY_URL, TERMS_URL, getLoginUrl, getRegisterUrl } from "../data/maccalosData";
 import Reveal from "./Reveal";
 
 export default function Footer() {
@@ -142,6 +142,19 @@ export default function Footer() {
       <div className="border-t border-stone-800/80 bg-stone-950 py-5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
           <span>© 2026 Maccalos. Seluruh Hak Cipta Dilindungi.</span>
+          <nav className="flex items-center gap-4" aria-label="Informasi legal dan kontak">
+            {[
+              [TERMS_URL, "Syarat & Ketentuan"],
+              [PRIVACY_URL, "Kebijakan Privasi"],
+              [CONTACT_URL, "Hubungi Kami"],
+            ]
+              .filter(([url]) => url)
+              .map(([url, label]) => (
+                <a key={label} href={url} className="hover:text-amber-300 transition">
+                  {label}
+                </a>
+              ))}
+          </nav>
           <span>Macca × Logos — Platform Mentoring Terarah</span>
         </div>
       </div>

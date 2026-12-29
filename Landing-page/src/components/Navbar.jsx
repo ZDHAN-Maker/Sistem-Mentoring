@@ -58,9 +58,22 @@ export default function Navbar({
       setActiveSection(current ? current.id : "");
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    // Batasi ke satu perhitungan per frame agar gulir tetap mulus
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        handleScroll();
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   const isLightMode = !isDark && (scrolled || mobileOpen);
@@ -259,7 +272,7 @@ export default function Navbar({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden bg-white border-b border-stone-200 px-4 pt-3 pb-5 space-y-3 shadow-xl">
+        <div className="md:hidden bg-white border-b border-stone-200 px-4 pt-3 pb-5 space-y-3 shadow-xl animate-maccalos-fade-up">
           <div className="flex flex-col space-y-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;

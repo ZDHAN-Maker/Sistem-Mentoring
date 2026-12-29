@@ -22,7 +22,7 @@ export default function ProgramSection() {
         className="dark:hidden absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
       />
       <img
-        src="/hero-bg.jpg"
+        src="/hero-bg.webp"
         alt=""
         aria-hidden="true"
         loading="lazy"
