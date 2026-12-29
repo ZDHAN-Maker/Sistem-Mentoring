@@ -305,7 +305,7 @@ class ExamController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => $e->getMessage(),
+                'message' => \App\Support\SafeError::message($e),
             ], 422);
         }
     }

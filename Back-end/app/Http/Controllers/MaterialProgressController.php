@@ -70,7 +70,7 @@ class MaterialProgressController extends Controller
             $statusCode = $e->getCode() === 403 ? 403 : 400;
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage()
+                'message' => \App\Support\SafeError::message($e)
             ], $statusCode);
         }
     }

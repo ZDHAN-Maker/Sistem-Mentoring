@@ -23,7 +23,7 @@ class MenteeController extends Controller
             $mentees = $this->menteeService->getAllMentees();
             return response()->json($mentees, 200);
         } catch (\Exception $e) {
-            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+            return response()->json(['message' => 'Error: ' . \App\Support\SafeError::message($e)], 500);
         }
     }
 
@@ -37,7 +37,7 @@ class MenteeController extends Controller
             return response()->json($mentee, 200);
         } catch (\Exception $e) {
             // Jika mentee tidak ditemukan, kembalikan status 404
-            return response()->json(['message' => 'Mentee not found: ' . $e->getMessage()], 404);
+            return response()->json(['message' => 'Mentee not found: ' . \App\Support\SafeError::message($e)], 404);
         }
     }
 
@@ -51,7 +51,7 @@ class MenteeController extends Controller
             $reports = $this->menteeService->getMenteeReports($id);
             return response()->json($reports, 200);
         } catch (\Exception $e) {
-            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+            return response()->json(['message' => 'Error: ' . \App\Support\SafeError::message($e)], 500);
         }
     }
 
@@ -64,7 +64,7 @@ class MenteeController extends Controller
             $tasks = $this->menteeService->getMenteeTasks($id);
             return response()->json($tasks, 200);
         } catch (\Exception $e) {
-            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+            return response()->json(['message' => 'Error: ' . \App\Support\SafeError::message($e)], 500);
         }
     }
 
@@ -83,7 +83,7 @@ class MenteeController extends Controller
             ], 201);
         } catch (\Exception $e) {
             return response()->json([
-                'message' => 'Gagal upload tugas: ' . $e->getMessage()
+                'message' => 'Gagal upload tugas: ' . \App\Support\SafeError::message($e)
             ], 400);
         }
     }
@@ -108,7 +108,7 @@ class MenteeController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Gagal mengambil data mentor: ' . $e->getMessage(),
+                'message' => 'Gagal mengambil data mentor: ' . \App\Support\SafeError::message($e),
             ], 500);
         }
     }

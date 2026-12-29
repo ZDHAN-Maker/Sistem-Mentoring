@@ -54,6 +54,14 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // URL aplikasi React (dipakai di tautan email & callback pembayaran).
+    'frontend_url' => rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/'),
+
+    // IP/CIDR reverse proxy tepercaya, dipisah koma. Gunakan '*' hanya bila server aplikasi
+    // tidak bisa dijangkau langsung dari internet. Tanpa ini semua pengunjung di balik proxy
+    // terlihat memakai satu IP yang sama dan berbagi batas percobaan login.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -98,7 +98,7 @@ class LearningActivityController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Gagal memperbarui keahlian: ' . $e->getMessage()
+                'message' => 'Gagal memperbarui keahlian: ' . \App\Support\SafeError::message($e)
             ], 400);
         }
     }

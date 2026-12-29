@@ -22,7 +22,7 @@ class StoreMaterialRequest extends FormRequest
             'description'  => ['nullable', 'string'],
             'type'         => ['required', 'string', 'in:video,pdf,link'],
             'file'         => ['nullable', 'file', 'mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,png,jpg,jpeg,webp', 'max:15360'],
-            'external_url' => ['nullable', 'string', 'max:500'],
+            'external_url' => ['nullable', 'url:http,https', 'max:500'],
             'duration'     => ['nullable', 'integer'],
             'status'       => ['nullable', 'string', 'in:draft,published'],
         ];
@@ -56,6 +56,7 @@ class StoreMaterialRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'external_url.url' => 'Tautan harus berupa alamat lengkap yang diawali http:// atau https://.',
             'file.mimes' => 'Format file yang didukung: PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, PNG, JPG, WEBP. Untuk video, gunakan tautan embed YouTube/Google Drive.',
             'file.max'   => 'Ukuran file maksimal adalah 15 MB (sesuai batas paket langganan Anda).',
         ];

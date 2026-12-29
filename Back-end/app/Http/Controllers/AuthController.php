@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use App\Models\User;
+use App\Support\SafeError;
 use Exception;
 
 class AuthController extends Controller
@@ -68,7 +69,7 @@ class AuthController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Registrasi gagal: ' . $e->getMessage()
+                'message' => 'Registrasi gagal: ' . SafeError::message($e)
             ], 400);
         }
     }
@@ -176,7 +177,7 @@ class AuthController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => $e->getMessage(),
+                'message' => \App\Support\SafeError::message($e),
             ], 422);
         }
     }
@@ -201,7 +202,7 @@ class AuthController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => $e->getMessage(),
+                'message' => \App\Support\SafeError::message($e),
             ], 422);
         }
     }

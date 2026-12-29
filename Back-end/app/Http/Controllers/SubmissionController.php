@@ -59,9 +59,9 @@ class SubmissionController extends Controller
                 'data'   => $submission
             ], 200);
         } catch (NotFoundHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['status' => 'error', 'message' => \App\Support\SafeError::message($e)], 404);
         } catch (AuthorizationException $e) {
-            return response()->json(['status' => 'forbidden', 'message' => $e->getMessage()], 403);
+            return response()->json(['status' => 'forbidden', 'message' => \App\Support\SafeError::message($e)], 403);
         }
     }
 
@@ -86,11 +86,11 @@ class SubmissionController extends Controller
             ], 201);
 
         } catch (AuthorizationException $e) {
-            return response()->json(['status' => 'forbidden', 'message' => $e->getMessage()], 403);
+            return response()->json(['status' => 'forbidden', 'message' => \App\Support\SafeError::message($e)], 403);
         } catch (NotFoundHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['status' => 'error', 'message' => \App\Support\SafeError::message($e)], 404);
         } catch (Exception $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
+            return response()->json(['status' => 'error', 'message' => \App\Support\SafeError::message($e)], 400);
         }
     }
 
@@ -114,9 +114,9 @@ class SubmissionController extends Controller
             ], 200);
 
         } catch (AuthorizationException $e) {
-            return response()->json(['status' => 'forbidden', 'message' => $e->getMessage()], 403);
+            return response()->json(['status' => 'forbidden', 'message' => \App\Support\SafeError::message($e)], 403);
         } catch (NotFoundHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['status' => 'error', 'message' => \App\Support\SafeError::message($e)], 404);
         } catch (Exception $e) {
             return response()->json(['status' => 'error', 'message' => 'Gagal memproses penilaian.'], 400);
         }

@@ -133,7 +133,7 @@ class BillingController extends Controller
 
                 return response()->json([
                     'status'  => 'error',
-                    'message' => 'Gagal membuat sesi pembayaran Midtrans: ' . $e->getMessage(),
+                    'message' => 'Gagal membuat sesi pembayaran Midtrans: ' . \App\Support\SafeError::message($e),
                 ], 502);
             }
         }
@@ -191,7 +191,7 @@ class BillingController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => $e->getMessage(),
+                'message' => \App\Support\SafeError::message($e),
             ], 400);
         }
     }

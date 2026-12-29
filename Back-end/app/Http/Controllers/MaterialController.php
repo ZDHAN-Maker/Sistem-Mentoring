@@ -88,7 +88,7 @@ class MaterialController extends Controller
             $statusCode = $e->getCode() === 403 ? 403 : 400;
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage()
+                'message' => \App\Support\SafeError::message($e)
             ], $statusCode);
         }
     }
@@ -116,7 +116,7 @@ class MaterialController extends Controller
             $statusCode = $e->getCode() === 403 ? 403 : 400;
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage()
+                'message' => \App\Support\SafeError::message($e)
             ], $statusCode);
         }
     }
@@ -138,7 +138,7 @@ class MaterialController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage()
+                'message' => \App\Support\SafeError::message($e)
             ], 403);
         }
     }

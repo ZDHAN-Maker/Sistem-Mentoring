@@ -18,7 +18,7 @@ class StoreScheduleRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'location' => ['nullable', 'string', 'max:255'],
-            'meeting_link' => ['nullable', 'url', 'max:255'],
+            'meeting_link' => ['nullable', 'url:http,https', 'max:255'],
             // Waktu mulai minimal adalah waktu saat ini
             'start_time' => ['required', 'date', 'after_or_equal:now'],
             // Waktu selesai harus setelah waktu mulai

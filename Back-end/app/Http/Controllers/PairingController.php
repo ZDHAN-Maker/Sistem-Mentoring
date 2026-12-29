@@ -60,7 +60,7 @@ class PairingController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Gagal membuat pairing: ' . $e->getMessage()
+                'message' => 'Gagal membuat pairing: ' . \App\Support\SafeError::message($e)
             ], 400);
         }
     }
@@ -85,7 +85,7 @@ class PairingController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Gagal mengakhiri pairing: ' . $e->getMessage()
+                'message' => 'Gagal mengakhiri pairing: ' . \App\Support\SafeError::message($e)
             ], 400);
         }
     }
@@ -116,7 +116,7 @@ class PairingController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Gagal memperpanjang masa langganan: ' . $e->getMessage()
+                'message' => 'Gagal memperpanjang masa langganan: ' . \App\Support\SafeError::message($e)
             ], 400);
         }
     }

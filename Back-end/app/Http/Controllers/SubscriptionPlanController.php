@@ -35,7 +35,7 @@ class SubscriptionPlanController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Gagal memuat paket langganan: ' . $e->getMessage()
+                'message' => 'Gagal memuat paket langganan: ' . \App\Support\SafeError::message($e)
             ], 500);
         }
     }
@@ -85,7 +85,7 @@ class SubscriptionPlanController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Gagal membuat paket: ' . $e->getMessage()
+                'message' => 'Gagal membuat paket: ' . \App\Support\SafeError::message($e)
             ], 400);
         }
     }
@@ -122,7 +122,7 @@ class SubscriptionPlanController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Gagal memperbarui paket: ' . $e->getMessage()
+                'message' => 'Gagal memperbarui paket: ' . \App\Support\SafeError::message($e)
             ], 400);
         }
     }
@@ -144,7 +144,7 @@ class SubscriptionPlanController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Gagal menghapus paket: ' . $e->getMessage()
+                'message' => 'Gagal menghapus paket: ' . \App\Support\SafeError::message($e)
             ], 400);
         }
     }
@@ -168,7 +168,7 @@ class SubscriptionPlanController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Gagal mengubah status: ' . $e->getMessage()
+                'message' => 'Gagal mengubah status: ' . \App\Support\SafeError::message($e)
             ], 400);
         }
     }

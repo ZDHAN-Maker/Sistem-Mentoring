@@ -80,9 +80,9 @@ class NotificationController extends Controller
                 'badges'  => $this->notificationService->getBadgeSummary($request->user()),
             ], 200);
         } catch (NotFoundHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['status' => 'error', 'message' => \App\Support\SafeError::message($e)], 404);
         } catch (AuthorizationException $e) {
-            return response()->json(['status' => 'forbidden', 'message' => $e->getMessage()], 403);
+            return response()->json(['status' => 'forbidden', 'message' => \App\Support\SafeError::message($e)], 403);
         }
     }
 
@@ -143,7 +143,7 @@ class NotificationController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Gagal menyiarkan pengumuman: ' . $e->getMessage()
+                'message' => 'Gagal menyiarkan pengumuman: ' . \App\Support\SafeError::message($e)
             ], 500);
         }
     }
@@ -163,9 +163,9 @@ class NotificationController extends Controller
                 'badges'  => $this->notificationService->getBadgeSummary($request->user()),
             ], 200);
         } catch (NotFoundHttpException $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 404);
+            return response()->json(['status' => 'error', 'message' => \App\Support\SafeError::message($e)], 404);
         } catch (AuthorizationException $e) {
-            return response()->json(['status' => 'forbidden', 'message' => $e->getMessage()], 403);
+            return response()->json(['status' => 'forbidden', 'message' => \App\Support\SafeError::message($e)], 403);
         }
     }
 }

@@ -70,12 +70,12 @@ class ProgressReportController extends Controller
         } catch (AuthorizationException $e) {
             return response()->json([
                 'status'  => 'forbidden',
-                'message' => $e->getMessage()
+                'message' => \App\Support\SafeError::message($e)
             ], 403);
         } catch (Exception $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Gagal menyimpan laporan: ' . $e->getMessage()
+                'message' => 'Gagal menyimpan laporan: ' . \App\Support\SafeError::message($e)
             ], 400);
         }
     }
@@ -96,12 +96,12 @@ class ProgressReportController extends Controller
         } catch (NotFoundHttpException $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => $e->getMessage()
+                'message' => \App\Support\SafeError::message($e)
             ], 404);
         } catch (AuthorizationException $e) {
             return response()->json([
                 'status'  => 'forbidden',
-                'message' => $e->getMessage()
+                'message' => \App\Support\SafeError::message($e)
             ], 403);
         }
     }
@@ -123,12 +123,12 @@ class ProgressReportController extends Controller
         } catch (NotFoundHttpException $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => $e->getMessage()
+                'message' => \App\Support\SafeError::message($e)
             ], 404);
         } catch (AuthorizationException $e) {
             return response()->json([
                 'status'  => 'forbidden',
-                'message' => $e->getMessage()
+                'message' => \App\Support\SafeError::message($e)
             ], 403);
         }
     }
@@ -149,12 +149,12 @@ class ProgressReportController extends Controller
         } catch (NotFoundHttpException $e) {
             return response()->json([
                 'status'  => 'error',
-                'message' => $e->getMessage()
+                'message' => \App\Support\SafeError::message($e)
             ], 404);
         } catch (AuthorizationException $e) {
             return response()->json([
                 'status'  => 'forbidden',
-                'message' => $e->getMessage()
+                'message' => \App\Support\SafeError::message($e)
             ], 403);
         }
     }

@@ -74,7 +74,7 @@ class MidtransService
             ? 'https://app.midtrans.com/snap/v1/transactions'
             : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
 
-        $frontendUrl = rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/');
+        $frontendUrl = config('app.frontend_url');
         $cycleLabel = $tx->billing_cycle === 'yearly' ? 'Tahunan (Gratis 2 Bln)' : 'Bulanan';
 
         $payload = [

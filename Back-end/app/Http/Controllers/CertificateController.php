@@ -121,7 +121,7 @@ class CertificateController extends Controller
             'skkni_reference' => 'nullable|string|max:255',
             'grade'           => 'nullable|string|max:100',
             'competencies'    => 'nullable|array',
-            'credential_url'  => 'nullable|url|max:500',
+            'credential_url'  => 'nullable|url:http,https|max:500',
         ]);
 
         $issuer = $request->user();
