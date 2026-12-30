@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../context/useAuth";
 import api from "../../../axiosInstance";
+import { fetchAllPages } from "../../../utils/fetchAllPages";
 import {
   CircularArcGauge,
   CommandKpiStrip,
@@ -59,15 +60,15 @@ export default function DashboardHome() {
   const fetchDashboard = async () => {
     setLoading(true);
     try {
-      const [dashRes, taskRes, schRes, mentorRes] = await Promise.all([
+      const [dashRes, allTasks, schRes, mentorRes] = await Promise.all([
         api.get("/dashboard"),
-        api.get("/tasks?per_page=200"),
+        fetchAllPages("/tasks"),
         api.get("/schedules"),
         api.get("/my-mentor").catch(() => ({ data: { data: null } }))
       ]);
 
       setStats(dashRes.data?.cards || {});
-      setTasks(taskRes.data?.data || []);
+      setTasks(allTasks);
       setSchedules(schRes.data?.data || schRes.data || []);
       setMentorData(mentorRes.data?.data || null);
     } catch (err) {

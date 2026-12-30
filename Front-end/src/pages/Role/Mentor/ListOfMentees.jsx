@@ -4,6 +4,7 @@ import { useAuth } from "../../../context/useAuth";
 import api from "../../../axiosInstance";
 import PlanBadgeIcon from "../../../components/PlanBadgeIcon";
 import ModalPortal from "../../../components/ModalPortal";
+import EndMentoringModal from "../../../components/EndMentoringModal";
 import { 
   Users, 
   RefreshCw, 
@@ -27,7 +28,8 @@ import {
   BookOpen,
   ArrowUpRight,
   TrendingUp,
-  Sparkles
+  Sparkles,
+  UserMinus
 } from "lucide-react";
 
 const ListOfMentees = () => {
@@ -39,6 +41,8 @@ const ListOfMentees = () => {
   const [statusFilter, setStatusFilter] = useState("all"); // 'all' | 'active' | 'completed'
   const [copiedPhone, setCopiedPhone] = useState(null);
   const [selectedMentee, setSelectedMentee] = useState(null);
+  const [pairingToEnd, setPairingToEnd] = useState(null);
+  const [successMessage, setSuccessMessage] = useState("");
 
   const fetchMentees = async () => {
     setLoading(true);
@@ -57,6 +61,11 @@ const ListOfMentees = () => {
   useEffect(() => {
     fetchMentees();
   }, [user]);
+
+  const openEndModal = (pairing) => {
+    setSuccessMessage("");
+    setPairingToEnd(pairing);
+  };
 
   // Salin nomor HP
   const handleCopyPhone = (phone, id) => {
@@ -231,6 +240,13 @@ const ListOfMentees = () => {
         <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-center gap-2">
           <AlertCircle size={18} />
           <span>{error}</span>
+        </div>
+      )}
+
+      {successMessage && (
+        <div role="status" className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm flex items-center gap-2">
+          <CheckCircle2 size={18} className="shrink-0" />
+          <span>{successMessage}</span>
         </div>
       )}
 
@@ -424,6 +440,16 @@ const ListOfMentees = () => {
                     <Calendar size={13} className="text-blue-600" />
                     <span>Jadwal</span>
                   </Link>
+
+                  {item.status === "active" && (
+                    <button
+                      onClick={() => openEndModal(item)}
+                      className="col-span-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 rounded-xl transition flex items-center justify-center gap-1.5"
+                    >
+                      <UserMinus size={13} />
+                      <span>Akhiri Bimbingan</span>
+                    </button>
+                  )}
                 </div>
               </div>
             );
@@ -438,9 +464,22 @@ const ListOfMentees = () => {
           <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
             {searchQuery
               ? `Tidak ada data mentee yang cocok dengan kata kunci "${searchQuery}". Coba kata kunci lain.`
-              : "Administrator belum memasangkan mentee ke akun Anda. Ketika pairing dibuat oleh admin, mentee akan otomatis muncul di sini."}
+              : "Bagikan kode kelas Anda di menu Kelas & Undangan. Mentee yang bergabung akan otomatis muncul di sini."}
           </p>
         </div>
+      )}
+
+      {pairingToEnd && (
+        <EndMentoringModal
+          pairingId={pairingToEnd.pairing_id}
+          menteeName={pairingToEnd.mentee?.name || "mentee ini"}
+          onClose={() => setPairingToEnd(null)}
+          onEnded={(message) => {
+            setPairingToEnd(null);
+            setSuccessMessage(message);
+            fetchMentees();
+          }}
+        />
       )}
 
       {/* Modal Detail Profil & Riwayat Mentee */}

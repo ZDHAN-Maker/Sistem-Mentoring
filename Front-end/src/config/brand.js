@@ -24,6 +24,6 @@ export const PLAN_META = {
     name: "Studio",
     monthlyPrice: "Rp 299.000 / bulan",
     yearlyPrice: "Rp 2.990.000 / tahun (Gratis 2 bulan)",
-    summary: "Hingga 250 mentee, 50 kelas, 5 mentor, 1.500 soal CBT, Maccalos Live multi-room (8 org, 3 room), storage 4 GB, & Panel Admin.",
+    summary: "Hingga 250 mentee, 50 kelas, 5 mentor, 1.500 soal CBT, Maccalos Live multi-room (8 org, 3 room), storage 4 GB, & Panel Studio.",
   },
 };

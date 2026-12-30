@@ -138,7 +138,9 @@ export default function Register() {
     }
   };
 
-  const switchQuery = selectedPlan ? `?plan=${selectedPlan.key}` : "";
+  const switchQuery = selectedPlan
+    ? `?plan=${selectedPlan.key}&billing=${billingParam === "monthly" ? "monthly" : "yearly"}`
+    : "";
   const pricingUrl = `${LANDING_URL.replace(/\/$/, "")}/#harga`;
 
   return (

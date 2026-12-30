@@ -1,11 +1,12 @@
 // src/App.jsx
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/useAuth';
 import { ThemeProvider } from './context/ThemeContext';
 import ProtectedRoute from './components/PrivateRoute';
 import PageLoader from './components/PageLoader';
 import QuotaUpgradeModal from './components/QuotaUpgradeModal';
+import { getHomePath } from './utils/homePath';
 
 const Login = lazy(() => import('./Auth/Login'));
 const Register = lazy(() => import('./Auth/Register'));
@@ -16,8 +17,15 @@ const DashboardAdmin = lazy(() => import('./pages/Role/Admin/DashboardAdmin'));
 const DashboardMentor = lazy(() => import('./pages/Role/Mentor/DashboardMentor'));
 const DashboardMentee = lazy(() => import('./pages/Role/Mentee/DashboardMentee'));
 
+// Satu-satunya penentu tujuan setelah masuk, supaya tidak berebut dengan navigate() di Login
+const HomeRedirect = () => {
+  const { role } = useAuth();
+  const { search } = useLocation();
+  return <Navigate to={getHomePath(role, search)} replace />;
+};
+
 const AppContent = () => {
-  const { isAuthenticated, role, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
     return <PageLoader />;
@@ -35,7 +43,7 @@ const AppContent = () => {
           path="/"
           element={
             isAuthenticated ? (
-              <Navigate to={`/${role}-dashboard`} replace />
+              <HomeRedirect />
             ) : (
               <Navigate to="/login" replace />
             )
@@ -46,25 +54,25 @@ const AppContent = () => {
         <Route
           path="/login"
           element={
-            isAuthenticated ? <Navigate to={`/${role}-dashboard`} replace /> : <Login />
+            isAuthenticated ? <HomeRedirect /> : <Login />
           }
         />
         <Route
           path="/register"
           element={
-            isAuthenticated ? <Navigate to={`/${role}-dashboard`} replace /> : <Register />
+            isAuthenticated ? <HomeRedirect /> : <Register />
           }
         />
         <Route
           path="/forgot-password"
           element={
-            isAuthenticated ? <Navigate to={`/${role}-dashboard`} replace /> : <ForgotPassword />
+            isAuthenticated ? <HomeRedirect /> : <ForgotPassword />
           }
         />
         <Route
           path="/reset-password"
           element={
-            isAuthenticated ? <Navigate to={`/${role}-dashboard`} replace /> : <ResetPassword />
+            isAuthenticated ? <HomeRedirect /> : <ResetPassword />
           }
         />
 
@@ -103,7 +111,7 @@ const AppContent = () => {
           path="*"
           element={
             isAuthenticated ? (
-              <Navigate to={`/${role}-dashboard`} replace />
+              <HomeRedirect />
             ) : (
               <Navigate to="/login" replace />
             )

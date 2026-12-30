@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import api from "../axiosInstance";
 import AuthShell from "../components/AuthShell";
@@ -32,25 +32,6 @@ export default function Login() {
   const showDemoAccounts =
     import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
 
-  const getPostLoginDestination = (userRole) => {
-    const rawPlan = (planParam || localStorage.getItem("pending_subscription_plan") || "").toLowerCase();
-    const normalizedPlan = rawPlan === "mentorship" ? "studio" : rawPlan;
-    const rawBilling = (billingParam || localStorage.getItem("pending_billing_cycle") || "yearly").toLowerCase();
-    const validBilling = rawBilling === "monthly" ? "monthly" : "yearly";
-
-    if (userRole === "mentor" && ["pro", "studio"].includes(normalizedPlan)) {
-      return `/mentor-dashboard/settings?tab=workspace&checkout=${normalizedPlan}&billing=${validBilling}`;
-    }
-
-    const redirectPaths = {
-      admin: "/admin-dashboard",
-      mentor: "/mentor-dashboard",
-      mentee: "/mentee-dashboard",
-    };
-
-    return redirectPaths[userRole] || "/";
-  };
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -68,7 +49,6 @@ export default function Login() {
   const [resendCooldown, setResendCooldown] = useState(0);
   const [resendingOtp, setResendingOtp] = useState(false);
 
-  const navigate = useNavigate();
   const { login, verifyTwoFactorLogin } = useAuth();
 
   useEffect(() => {
@@ -116,8 +96,7 @@ export default function Login() {
         setIsLoading(false);
         return;
       }
-
-      navigate(getPostLoginDestination(result.role));
+      // Setelah status masuk tersimpan, App.jsx mengarahkan ke halaman yang sesuai
     } catch (error) {
       let msg = "Terjadi kesalahan saat login.";
 
@@ -158,12 +137,7 @@ export default function Login() {
     setIsLoading(true);
 
     try {
-      const { role: userRole } = await verifyTwoFactorLogin(
-        twoFactorChallenge.challenge_token,
-        twoFactorCode.trim()
-      );
-
-      navigate(getPostLoginDestination(userRole));
+      await verifyTwoFactorLogin(twoFactorChallenge.challenge_token, twoFactorCode.trim());
     } catch (error) {
       setErrorMessage(
         error.response?.data?.message ||
@@ -200,7 +174,9 @@ export default function Login() {
     setErrorMessage("");
   };
 
-  const switchQuery = selectedPlan ? `?plan=${selectedPlan.key}` : "";
+  const switchQuery = selectedPlan
+    ? `?plan=${selectedPlan.key}&billing=${billingParam === "monthly" ? "monthly" : "yearly"}`
+    : "";
 
   return (
     <AuthShell

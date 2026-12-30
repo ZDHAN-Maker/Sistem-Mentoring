@@ -28,7 +28,7 @@ import {
   X,
 } from "lucide-react";
 
-export default function Sidebar() {
+export default function Sidebar({ showStudioPanel = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { role, user, logout } = useAuth();
@@ -107,6 +107,9 @@ export default function Sidebar() {
           { name: "Dashboard", path: "/mentor-dashboard", icon: LayoutDashboard },
           { name: "Kelas & Undangan", path: "/mentor-dashboard/classes", icon: KeyRound },
           { name: "Daftar Mentee", path: "/mentor-dashboard/mentees", icon: Users },
+          ...(showStudioPanel
+            ? [{ name: "Panel Studio", path: "/mentor-dashboard/studio", icon: UserCheck }]
+            : []),
         ],
       },
       {

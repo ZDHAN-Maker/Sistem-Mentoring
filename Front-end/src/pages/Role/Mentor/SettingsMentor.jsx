@@ -53,6 +53,23 @@ const WORKSPACE_PLANS = [
   },
 ];
 
+const formatDate = (value) =>
+  new Date(value).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+
+// Akibat membeli paket ini sekarang, dihitung server (QuotaService::planChange)
+const describePlanChange = (change, planName, subscription) => {
+  if (!subscription?.is_active || !change) return "";
+  if (subscription.is_trial) return "Langsung aktif. Sisa hari masa coba ditambahkan.";
+  if (change.mode === "renew") return `Masa aktif ditambah mulai ${formatDate(change.paid_from)}.`;
+  if (change.mode === "upgrade") {
+    return `Langsung aktif. Sisa masa ${subscription.plan_title} Anda menjadi +${change.bonus_days} hari ${planName}.`;
+  }
+  if (change.mode === "downgrade") {
+    return `Mulai aktif ${formatDate(change.paid_from)}, setelah masa aktif yang sudah Anda bayar selesai.`;
+  }
+  return "";
+};
+
 const ROLE_LABELS = { owner: "Pemilik", mentor: "Mentor", mentee: "Mentee" };
 
 export default function SettingsMentor() {
@@ -111,7 +128,7 @@ export default function SettingsMentor() {
       const res = await api.get("/workspace/me");
       const data = res.data?.data || null;
       setWorkspaceData(data);
-      if (data?.subscription?.billing_cycle) {
+      if (data?.subscription?.is_active && !data.subscription.is_trial) {
         setBillingCycle(data.subscription.billing_cycle);
       }
     } catch {
@@ -165,7 +182,11 @@ export default function SettingsMentor() {
           window.dispatchEvent(new CustomEvent("maccalos:workspace-updated"));
           setFeedback({
             type: "success",
-            message: `Pembayaran lunas! Paket ${planCode.toUpperCase()} telah aktif di workspace Anda.`,
+            message: `Pembayaran lunas! ${
+              workspaceData?.plan_changes?.[planCode]?.mode === "downgrade"
+                ? `Paket ${planCode.toUpperCase()} aktif otomatis setelah paket sekarang berakhir.`
+                : `Paket ${planCode.toUpperCase()} telah aktif di workspace Anda.`
+            }`,
           });
         },
         onPending: (invoice, config) => {
@@ -199,7 +220,7 @@ export default function SettingsMentor() {
   const handlePlanChangeRef = useRef(handlePlanChange);
   handlePlanChangeRef.current = handlePlanChange;
 
-  // Auto-trigger checkout saat Mentor baru daftar dengan paket Pro / Studio lalu login
+  // Buka pembayaran otomatis untuk Mentor baru yang sudah memilih paket saat mendaftar
   useEffect(() => {
     if (autoCheckoutTriggeredRef.current || !workspaceData) return;
 
@@ -227,11 +248,11 @@ export default function SettingsMentor() {
       setSearchParams({ tab: "workspace" }, { replace: true });
     }
 
-    if (workspaceData?.subscription?.plan_code === targetPlan) {
-      return;
-    }
-
     setBillingCycle(targetCycle);
+
+    // Paket yang masih aktif hanya diganti atau diperpanjang lewat klik, bukan otomatis
+    if (workspaceData.subscription?.is_active && !workspaceData.subscription.is_trial) return;
+
     handlePlanChangeRef.current(targetPlan, targetCycle);
   }, [workspaceData, searchParams, setSearchParams]);
 
@@ -267,7 +288,7 @@ export default function SettingsMentor() {
       };
       const res = await api.post("/workspace/mentors", payload);
       setNewMentorForm({ name: "", email: "" });
-      await fetchWorkspace();
+      window.dispatchEvent(new CustomEvent("maccalos:workspace-updated"));
       setFeedback({
         type: "success",
         message: res.data?.message || "Akun mentor baru berhasil ditambahkan ke workspace.",
@@ -673,17 +694,15 @@ export default function SettingsMentor() {
                 <p className="text-xs text-gray-500 mt-0.5">
                   Paket Aktif:{" "}
                   <strong className="text-gray-900 uppercase">
-                    {workspaceData?.subscription?.plan_title || "Starter"}
+                    {workspaceData?.subscription?.plan_title || "-"}
                   </strong>{" "}
-                  ({workspaceData?.subscription?.billing_cycle === "yearly" ? "Tahunan" : "Bulanan"})
+                  {workspaceData?.subscription?.is_active &&
+                    !workspaceData.subscription.is_trial &&
+                    `(${workspaceData.subscription.billing_cycle === "yearly" ? "Tahunan" : "Bulanan"})`}
                   {workspaceData?.subscription?.ends_at && (
                     <span className="ml-2 text-[11px] font-semibold text-[#9a6f00]">
                       • Berlaku s/d{" "}
-                      {new Date(workspaceData.subscription.ends_at).toLocaleDateString("id-ID", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
+                      {formatDate(workspaceData.subscription.ends_at)}
                       {workspaceData.subscription.days_remaining != null &&
                         ` (${workspaceData.subscription.days_remaining} hari lagi)`}
                     </span>
@@ -712,10 +731,24 @@ export default function SettingsMentor() {
               </div>
             </div>
 
-            {workspaceData?.subscription?.expired_notice && (
+            {workspaceData?.subscription?.is_active === false && (
               <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2.5">
                 <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-600" />
-                <span>{workspaceData.subscription.expired_notice}</span>
+                <span>
+                  {workspaceData.subscription.expired_notice ||
+                    "Paket Anda belum aktif. Pilih paket di bawah dan selesaikan pembayaran untuk mulai membuat kelas dan menerima mentee."}
+                </span>
+              </div>
+            )}
+
+            {workspaceData?.subscription?.next_plan && (
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2.5">
+                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-emerald-600" />
+                <span>
+                  Paket berikutnya sudah dibayar: <strong>{workspaceData.subscription.next_plan.plan_title}</strong>, aktif otomatis{" "}
+                  {formatDate(workspaceData.subscription.next_plan.starts_at)} sampai{" "}
+                  {formatDate(workspaceData.subscription.next_plan.ends_at)}.
+                </span>
               </div>
             )}
 
@@ -723,8 +756,9 @@ export default function SettingsMentor() {
               <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-[#9a6f00] flex items-start gap-2.5">
                 <AlertCircle size={16} className="shrink-0 mt-0.5" />
                 <span>
-                  Masa aktif paket Anda akan berakhir dalam{" "}
-                  <strong>{workspaceData.subscription.days_remaining} hari</strong>. Lakukan perpanjangan agar kuota workspace tidak otomatis turun ke Starter.
+                  {workspaceData.subscription.is_trial ? "Masa coba gratis" : "Masa aktif paket Anda"} akan berakhir dalam{" "}
+                  <strong>{workspaceData.subscription.days_remaining} hari</strong>.{" "}
+                  {workspaceData.subscription.is_trial ? "Bayar" : "Perpanjang"} sekarang, sisa hari Anda tidak hilang. Setelah berakhir, data hanya bisa dilihat.
                 </span>
               </div>
             )}
@@ -772,7 +806,11 @@ export default function SettingsMentor() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {WORKSPACE_PLANS.map((plan) => {
-                const isCurrent = workspaceData?.subscription?.plan_code === plan.code;
+                const subscription = workspaceData?.subscription;
+                const isCurrent =
+                  subscription?.is_active && !subscription.is_trial && subscription.plan_code === plan.code;
+                const change = workspaceData?.plan_changes?.[plan.code];
+                const changeNote = describePlanChange(change, plan.name, subscription);
                 const price = billingCycle === "yearly" ? plan.yearly : plan.monthly;
                 return (
                   <div
@@ -804,18 +842,21 @@ export default function SettingsMentor() {
                         </p>
                       )}
                       <p className="text-xs text-gray-600 mt-2">{plan.summary}</p>
+                      {changeNote && (
+                        <p className="text-[11px] font-semibold text-[#8a5d05] mt-2">{changeNote}</p>
+                      )}
                     </div>
                     <button
                       type="button"
-                      disabled={isCurrent || saving}
+                      disabled={saving || workspaceData?.is_owner === false}
                       onClick={() => handlePlanChange(plan.code)}
-                      className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition disabled:opacity-50 ${
-                        isCurrent
-                          ? "bg-gray-100 text-gray-500 cursor-default"
-                          : "maccalos-accent-pill cursor-pointer"
-                      }`}
+                      className="w-full py-2 px-3 rounded-xl text-xs font-bold transition disabled:opacity-50 maccalos-accent-pill cursor-pointer"
                     >
-                      {isCurrent ? "Paket Saat Ini" : `Bayar & Aktifkan ${plan.name}`}
+                      {isCurrent
+                        ? `Perpanjang ${plan.name}`
+                        : change?.mode === "downgrade"
+                        ? `Bayar & Jadwalkan ${plan.name}`
+                        : `Bayar & Aktifkan ${plan.name}`}
                     </button>
                   </div>
                 );
@@ -850,7 +891,7 @@ export default function SettingsMentor() {
 
             {invoices.length === 0 ? (
               <p className="text-xs text-gray-400 py-2">
-                Belum ada riwayat invoice langganan. Pilih paket Pro atau Studio di atas untuk melakukan checkout.
+                Belum ada riwayat invoice langganan. Pilih paket di atas untuk membayar.
               </p>
             ) : (
               <div className="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">
@@ -926,7 +967,7 @@ export default function SettingsMentor() {
                   Tim Mentor Workspace
                 </h3>
                 <p className="text-xs text-gray-500">
-                  Tambahkan rekan mentor ke dalam workspace Anda (tersedia pada paket Studio hingga 5 mentor).
+                  Tambahkan rekan mentor ke dalam workspace Anda (tersedia pada paket Studio hingga 5 mentor). Atur mentee dan hapus mentor di Panel Studio.
                 </p>
               </div>
             </div>

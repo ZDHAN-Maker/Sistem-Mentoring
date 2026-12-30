@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../axiosInstance";
+import { fetchAllPages } from "../../../utils/fetchAllPages";
 import ModalPortal from "../../../components/ModalPortal";
 import { 
   FileText, 
@@ -21,13 +22,13 @@ export default function MyReports() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedReport, setSelectedReport] = useState(null);
+  const [canExport, setCanExport] = useState(false);
 
   const fetchReports = async () => {
     setLoading(true);
     setError("");
     try {
-      const res = await api.get("/progress-reports?per_page=200");
-      setReports(res.data?.data || []);
+      setReports(await fetchAllPages("/progress-reports"));
     } catch (err) {
       console.error("Gagal memuat laporan perkembangan:", err);
       setError("Gagal memuat laporan perkembangan Anda.");
@@ -38,6 +39,11 @@ export default function MyReports() {
 
   useEffect(() => {
     fetchReports();
+    // Unduhan mengikuti paket mentor (mulai Pro)
+    api
+      .get("/workspace/me")
+      .then((res) => setCanExport(Boolean(res.data?.access?.export_reports)))
+      .catch(() => {});
   }, []);
 
   const handleExportExcel = () => {
@@ -95,12 +101,14 @@ export default function MyReports() {
         </div>
 
         <div className="flex items-center gap-2">
-          <ExportButton
-            onExportExcel={handleExportExcel}
-            onExportPDF={handleExportPDF}
-            label="Unduh Transkrip"
-            disabled={reports.length === 0}
-          />
+          {canExport && (
+            <ExportButton
+              onExportExcel={handleExportExcel}
+              onExportPDF={handleExportPDF}
+              label="Unduh Transkrip"
+              disabled={reports.length === 0}
+            />
+          )}
           <button
             onClick={fetchReports}
             className="inline-flex items-center gap-2 px-3 py-2 text-sm text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition cursor-pointer"

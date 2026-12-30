@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import api from "../../../axiosInstance";
+import { fetchAllPages } from "../../../utils/fetchAllPages";
 import ModalPortal from "../../../components/ModalPortal";
 import { 
   FileText, 
@@ -24,8 +24,7 @@ const ProgressReportAdmin = () => {
   const fetchReports = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/progress-reports?per_page=200");
-      setReports(res.data.data || []);
+      setReports(await fetchAllPages("/progress-reports"));
     } catch (err) {
       console.error("Gagal mengambil laporan perkembangan:", err);
     } finally {

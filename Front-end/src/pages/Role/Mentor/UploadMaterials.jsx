@@ -72,7 +72,7 @@ export default function UploadMaterials() {
         api.get("/my-mentees")
       ]);
       setMaterials(matRes.data?.data || matRes.data || []);
-      setMentees(menteeRes.data?.data || []);
+      setMentees((menteeRes.data?.data || []).filter((m) => m.status === "active"));
     } catch (err) {
       console.error("Gagal mengambil data materi/mentee:", err);
       setFeedback({ type: "error", message: "Gagal memuat daftar materi pembelajaran." });

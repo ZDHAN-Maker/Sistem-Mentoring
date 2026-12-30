@@ -81,7 +81,7 @@ export default function MentoringSchedule() {
       ]);
 
       setSchedules(schRes.data?.data || schRes.data || []);
-      setMentees(menteeRes.data?.data || []);
+      setMentees((menteeRes.data?.data || []).filter((m) => m.status === "active"));
     } catch (err) {
       console.error("Gagal mengambil jadwal:", err);
       setFeedback({ type: "error", message: "Gagal memuat jadwal bimbingan." });

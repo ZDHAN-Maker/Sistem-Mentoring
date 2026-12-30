@@ -19,6 +19,7 @@ import {
   Ban
 } from "lucide-react";
 import PlanBadgeIcon from "../../../components/PlanBadgeIcon";
+import WorkspaceQuotaCard from "./WorkspaceQuotaCard";
 
 const SubscriptionPlansAdmin = () => {
   const [plans, setPlans] = useState([]);
@@ -351,6 +352,8 @@ const SubscriptionPlansAdmin = () => {
           </button>
         </div>
       )}
+
+      <WorkspaceQuotaCard onFeedback={setFeedback} />
 
       {/* Invoice & Aktivasi Pembayaran Workspace */}
       <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">

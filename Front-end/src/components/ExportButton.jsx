@@ -4,8 +4,10 @@ import {
   Download, 
   FileSpreadsheet, 
   FileText, 
-  ChevronDown 
+  ChevronDown,
+  Lock
 } from "lucide-react";
+import { openUpgradePrompt } from "../utils/upgradePrompt";
 
 export default function ExportButton({
   onExportExcel,
@@ -13,6 +15,7 @@ export default function ExportButton({
   label = "Export Laporan",
   disabled = false,
   className = "",
+  locked = false,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -41,6 +44,20 @@ export default function ExportButton({
     setIsOpen(false);
     if (onExportPDF) onExportPDF();
   };
+
+  if (locked) {
+    return (
+      <button
+        type="button"
+        onClick={() => openUpgradePrompt("Ekspor laporan ke Excel dan PDF tersedia mulai paket Pro.")}
+        className={`inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer ${className}`}
+      >
+        <Lock size={15} className="text-[#9a6f00]" />
+        <span>{label}</span>
+        <span className="px-1.5 py-0.5 rounded-md bg-[#F4B840]/20 text-[#7a5800] text-[10px] font-extrabold">Pro</span>
+      </button>
+    );
+  }
 
   return (
     <div className={`relative inline-block text-left ${className}`} ref={dropdownRef}>

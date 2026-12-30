@@ -81,7 +81,7 @@ api.interceptors.response.use(
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     }
 
-    if (status === 403 && error.response?.data?.code === "QUOTA_EXCEEDED") {
+    if (["QUOTA_EXCEEDED", "SUBSCRIPTION_INACTIVE"].includes(error.response?.data?.code)) {
       window.dispatchEvent(
         new CustomEvent("maccalos:quota-exceeded", {
           detail: error.response.data,

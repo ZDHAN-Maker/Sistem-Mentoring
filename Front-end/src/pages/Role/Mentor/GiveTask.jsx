@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import api from "../../../axiosInstance";
+import { fetchAllPages } from "../../../utils/fetchAllPages";
 import PlanBadgeIcon from "../../../components/PlanBadgeIcon";
 import ModalPortal from "../../../components/ModalPortal";
 import { 
@@ -54,15 +55,18 @@ export default function GiveTask() {
     status: "published" // 'published' | 'draft'
   });
 
+  // Tugas baru hanya untuk bimbingan aktif; tugas mentee yang selesai tetap bisa difilter
+  const activeMentees = mentees.filter((m) => m.status === "active");
+
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [taskRes, menteeRes] = await Promise.all([
-        api.get("/tasks?per_page=200"),
+      const [allTasks, menteeRes] = await Promise.all([
+        fetchAllPages("/tasks"),
         api.get("/my-mentees")
       ]);
 
-      setTasks(taskRes.data?.data || []);
+      setTasks(allTasks);
       setMentees(menteeRes.data?.data || []);
     } catch (err) {
       console.error("Gagal mengambil data tugas/mentee:", err);
@@ -81,7 +85,7 @@ export default function GiveTask() {
     setEditingTask(null);
     setTargetMode("all");
     // Default pilih semua pairing ID mentee yang tersedia
-    const allIds = mentees.map((m) => m.pairing_id);
+    const allIds = activeMentees.map((m) => m.pairing_id);
     setSelectedPairingIds(allIds);
 
     setFormData({
@@ -121,7 +125,7 @@ export default function GiveTask() {
 
   // Pilih Semua Mentee
   const handleSelectAllMentees = () => {
-    const allIds = mentees.map((m) => m.pairing_id);
+    const allIds = activeMentees.map((m) => m.pairing_id);
     setSelectedPairingIds(allIds);
   };
 
@@ -321,7 +325,7 @@ export default function GiveTask() {
             <option value="all">Semua Mentee ({tasks.length})</option>
             {mentees.map((m) => (
               <option key={m.pairing_id} value={m.pairing_id}>
-                Mentee: {m.mentee?.name}
+                Mentee: {m.mentee?.name}{m.status === "active" ? "" : " (selesai)"}
               </option>
             ))}
           </select>
@@ -506,7 +510,7 @@ export default function GiveTask() {
                         onClick={handleSelectAllMentees}
                         className="text-[#9a6f00] hover:underline font-semibold"
                       >
-                        Pilih Semua ({mentees.length})
+                        Pilih Semua ({activeMentees.length})
                       </button>
                       <span className="text-gray-300">•</span>
                       <button
@@ -521,8 +525,8 @@ export default function GiveTask() {
 
                   {/* Checklist Card Mentee */}
                   <div className="max-h-48 overflow-y-auto space-y-2 border border-gray-200 rounded-xl p-2.5 bg-gray-50/50">
-                    {mentees.length > 0 ? (
-                      mentees.map((m) => {
+                    {activeMentees.length > 0 ? (
+                      activeMentees.map((m) => {
                         const isSelected = selectedPairingIds.includes(m.pairing_id);
                         return (
                           <div
@@ -573,7 +577,7 @@ export default function GiveTask() {
                       <span>Mentee yang akan menerima tugas ini:</span>
                     </span>
                     <span className="font-bold bg-white px-2 py-0.5 rounded-md border border-amber-300">
-                      {selectedPairingIds.length} dari {mentees.length} Mentee
+                      {selectedPairingIds.length} dari {activeMentees.length} Mentee
                     </span>
                   </div>
                 </div>

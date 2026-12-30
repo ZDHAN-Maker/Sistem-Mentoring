@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api, { getStorageUrl } from "../../../axiosInstance";
+import { fetchAllPages } from "../../../utils/fetchAllPages";
 import ModalPortal from "../../../components/ModalPortal";
 import { refreshBadgesFromServer } from "../../../utils/badgeSync";
 import { 
@@ -31,17 +32,18 @@ export default function MyTasks() {
   const [file, setFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState(null);
+  const [maxFileMb, setMaxFileMb] = useState(null);
 
   const fetchData = async () => {
     setLoading(true);
     setError("");
     try {
-      const [taskRes, subRes] = await Promise.all([
-        api.get("/tasks?per_page=200"),
-        api.get("/submissions?per_page=200")
+      const [allTasks, allSubmissions] = await Promise.all([
+        fetchAllPages("/tasks"),
+        fetchAllPages("/submissions")
       ]);
-      setTasks(taskRes.data?.data || []);
-      setSubmissions(subRes.data?.data || []);
+      setTasks(allTasks);
+      setSubmissions(allSubmissions);
     } catch (err) {
       console.error("Gagal memuat tugas & submission:", err);
       setError("Gagal memuat daftar tugas.");
@@ -52,6 +54,10 @@ export default function MyTasks() {
 
   useEffect(() => {
     fetchData();
+    api
+      .get("/workspace/me")
+      .then((res) => setMaxFileMb(res.data?.data?.limits?.max_file_size_mb ?? null))
+      .catch(() => {});
   }, []);
 
   // Map submissions by task_id
@@ -106,12 +112,18 @@ export default function MyTasks() {
     }
   };
 
+  // Nilai dengan pilihan "Selesai & Lulus" disimpan server sebagai "graded"
+  const isGraded = (sub) => ["reviewed", "graded"].includes(sub?.status);
+
+  // Tugas dari bimbingan yang sudah selesai hanya menjadi riwayat
+  const isOngoing = (task) => task.pairing?.status === "active";
+
   // Filter tasks
   const filteredTasks = tasks.filter(t => {
     const sub = submissionMap[t.id];
-    if (activeTab === "pending") return !sub;
+    if (activeTab === "pending") return !sub && isOngoing(t);
     if (activeTab === "submitted") return sub && sub.status === "submitted";
-    if (activeTab === "reviewed") return sub && (sub.status === "reviewed" || sub.status === "completed");
+    if (activeTab === "reviewed") return isGraded(sub);
     return true;
   });
 
@@ -155,7 +167,7 @@ export default function MyTasks() {
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
-          Perlu Dikerjakan ({tasks.filter(t => !submissionMap[t.id]).length})
+          Perlu Dikerjakan ({tasks.filter(t => !submissionMap[t.id] && isOngoing(t)).length})
         </button>
         <button
           onClick={() => setActiveTab("submitted")}
@@ -175,7 +187,7 @@ export default function MyTasks() {
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
         >
-          Sudah Dinilai ({tasks.filter(t => submissionMap[t.id]?.status === "reviewed" || submissionMap[t.id]?.status === "completed").length})
+          Sudah Dinilai ({tasks.filter(t => isGraded(submissionMap[t.id])).length})
         </button>
       </div>
 
@@ -207,7 +219,7 @@ export default function MyTasks() {
         <div key={activeTab} className="space-y-4 animate-maccalos-tab-in maccalos-stagger-children">
           {filteredTasks.map(task => {
             const sub = submissionMap[task.id];
-            const isReviewed = sub && (sub.status === "reviewed" || sub.status === "completed");
+            const isReviewed = isGraded(sub);
             const isSubmitted = sub && sub.status === "submitted";
 
             return (
@@ -316,13 +328,17 @@ export default function MyTasks() {
 
                 {/* Action button */}
                 <div className="flex justify-end pt-2">
-                  <button
-                    onClick={() => handleOpenSubmit(task)}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs font-semibold rounded-xl shadow-xs transition"
-                  >
-                    <Upload size={14} />
-                    {sub ? "Kumpulkan Ulang / Perbarui Jawaban" : "Kerjakan & Kumpulkan Tugas"}
-                  </button>
+                  {isOngoing(task) ? (
+                    <button
+                      onClick={() => handleOpenSubmit(task)}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#14171F] hover:bg-black text-[#F4B840] text-xs font-semibold rounded-xl shadow-xs transition"
+                    >
+                      <Upload size={14} />
+                      {sub ? "Kumpulkan Ulang / Perbarui Jawaban" : "Kerjakan & Kumpulkan Tugas"}
+                    </button>
+                  ) : (
+                    <span className="text-xs text-gray-500">Bimbingan untuk tugas ini sudah selesai</span>
+                  )}
                 </div>
               </div>
             );
@@ -376,10 +392,11 @@ export default function MyTasks() {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Unggah Berkas Pendukung (Opsional: PDF, ZIP, Gambar, Maks. 10MB)
+                  Unggah Berkas Pendukung (Opsional: PDF, Word, ZIP, Gambar{maxFileMb ? `, maks. ${maxFileMb} MB` : ""})
                 </label>
                 <input
                   type="file"
+                  accept=".pdf,.doc,.docx,.zip,.png,.jpg"
                   onChange={(e) => setFile(e.target.files[0] || null)}
                   className="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#F4B840]/15 file:text-[#9a6f00] hover:file:bg-[#F4B840]/15 cursor-pointer"
                 />

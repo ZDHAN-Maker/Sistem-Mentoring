@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../context/useAuth";
 import api from "../../../axiosInstance";
+import { fetchAllPages } from "../../../utils/fetchAllPages";
 import { 
   GraduationCap, 
   UserCheck, 
@@ -27,15 +28,15 @@ export default function StudentPortalMentee() {
   const fetchPortalData = async () => {
     setLoading(true);
     try {
-      const [dashRes, mentorRes, subRes] = await Promise.all([
+      const [dashRes, mentorRes, allSubmissions] = await Promise.all([
         api.get("/dashboard"),
         api.get("/my-mentor").catch(() => ({ data: { data: null } })),
-        api.get("/submissions?per_page=200").catch(() => ({ data: { data: [] } }))
+        fetchAllPages("/submissions").catch(() => [])
       ]);
 
       setStats(dashRes.data?.cards || {});
       setMentorData(mentorRes.data?.data || null);
-      setSubmissions(subRes.data?.data || []);
+      setSubmissions(allSubmissions);
     } catch (err) {
       console.error("Gagal memuat portal siswa:", err);
     } finally {

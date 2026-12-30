@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import api, { getStorageUrl } from "../../../axiosInstance";
+import { fetchAllPages } from "../../../utils/fetchAllPages";
 import ModalPortal from "../../../components/ModalPortal";
 import { refreshBadgesFromServer } from "../../../utils/badgeSync";
 import { 
@@ -30,7 +31,7 @@ import ExportButton from "../../../components/ExportButton";
 import { exportToExcel, exportToPDF } from "../../../utils/lazyExport";
 import { toLocalDateKey } from "../../../utils/localDate";
 
-export default function ReviewReportsAndFeedback() {
+export default function ReviewReportsAndFeedback({ workspace }) {
   const [activeTab, setActiveTab] = useState("submissions"); // 'submissions' | 'progress_reports'
   const [submissions, setSubmissions] = useState([]);
   const [reports, setReports] = useState([]);
@@ -81,14 +82,14 @@ export default function ReviewReportsAndFeedback() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [subRes, repRes, menteeRes] = await Promise.all([
-        api.get("/submissions?per_page=200"),
-        api.get("/progress-reports?per_page=200"),
+      const [allSubmissions, allReports, menteeRes] = await Promise.all([
+        fetchAllPages("/submissions"),
+        fetchAllPages("/progress-reports"),
         api.get("/my-mentees"),
       ]);
 
-      setSubmissions(subRes.data?.data || subRes.data || []);
-      setReports(repRes.data?.data || repRes.data || []);
+      setSubmissions(allSubmissions);
+      setReports(allReports);
       setMentees(menteeRes.data?.data || []);
     } catch (err) {
       console.error("Gagal mengambil data review:", err);
@@ -101,6 +102,15 @@ export default function ReviewReportsAndFeedback() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Evaluasi baru hanya untuk bimbingan aktif; riwayat mentee yang selesai tetap bisa difilter
+  const activeMentees = useMemo(() => mentees.filter((m) => m.status === "active"), [mentees]);
+
+  // Mentee yang bergabung lagi punya dua pairing, tetapi cukup muncul sekali di filter tugas
+  const uniqueMentees = useMemo(
+    () => [...new Map(mentees.map((m) => [m.mentee?.id, m])).values()],
+    [mentees]
+  );
 
   // Filter Submissions
   const filteredSubmissions = useMemo(() => {
@@ -150,7 +160,7 @@ export default function ReviewReportsAndFeedback() {
     setReviewForm({
       grade: submission.grade !== null && submission.grade !== undefined ? submission.grade : "",
       feedback: submission.feedback || "",
-      status: submission.status === "completed" ? "completed" : "reviewed",
+      status: submission.status === "graded" ? "completed" : "reviewed",
     });
     setShowReviewModal(true);
   };
@@ -192,7 +202,7 @@ export default function ReviewReportsAndFeedback() {
   // Handler Buka Modal Buat Report (Group / Multi-Mentee)
   const openReportModal = () => {
     // Default pilih semua mentee
-    const allIds = mentees.map((m) => m.pairing_id);
+    const allIds = activeMentees.map((m) => m.pairing_id);
     setSelectedPairingIds(allIds);
 
     setReportForm({
@@ -215,7 +225,7 @@ export default function ReviewReportsAndFeedback() {
   };
 
   const handleSelectAllMentees = () => {
-    const allIds = mentees.map((m) => m.pairing_id);
+    const allIds = activeMentees.map((m) => m.pairing_id);
     setSelectedPairingIds(allIds);
   };
 
@@ -396,6 +406,7 @@ export default function ReviewReportsAndFeedback() {
           <ExportButton
             onExportExcel={handleExportExcel}
             onExportPDF={handleExportPDF}
+            locked={Boolean(workspace) && !workspace.limits?.features?.export_reports}
             label={activeTab === "submissions" ? "Export Nilai Tugas" : "Export Evaluasi"}
             disabled={activeTab === "submissions" ? filteredSubmissions.length === 0 : filteredReports.length === 0}
           />
@@ -492,7 +503,7 @@ export default function ReviewReportsAndFeedback() {
                 className="p-2 text-xs border border-gray-200 rounded-xl bg-white text-gray-700 outline-none focus:ring-1 focus:ring-[#F4B840]/40"
               >
                 <option value="all">Semua Mentee</option>
-                {mentees.map((m) => (
+                {uniqueMentees.map((m) => (
                   <option key={m.mentee?.id || m.pairing_id} value={m.mentee?.id}>
                     Mentee: {m.mentee?.name}
                   </option>
@@ -648,7 +659,7 @@ export default function ReviewReportsAndFeedback() {
                 <option value="all">Semua Mentee ({reports.length})</option>
                 {mentees.map((m) => (
                   <option key={m.pairing_id} value={m.pairing_id}>
-                    Mentee: {m.mentee?.name}
+                    Mentee: {m.mentee?.name}{m.status === "active" ? "" : " (selesai)"}
                   </option>
                 ))}
               </select>
@@ -890,7 +901,7 @@ export default function ReviewReportsAndFeedback() {
                       onClick={handleSelectAllMentees}
                       className="text-[#9a6f00] hover:underline font-semibold"
                     >
-                      Pilih Semua ({mentees.length})
+                      Pilih Semua ({activeMentees.length})
                     </button>
                     <span className="text-gray-300">•</span>
                     <button
@@ -905,8 +916,8 @@ export default function ReviewReportsAndFeedback() {
 
                 {/* Checklist Card Mentee */}
                 <div className="max-h-48 overflow-y-auto space-y-2 border border-gray-200 rounded-xl p-2.5 bg-gray-50/50">
-                  {mentees.length > 0 ? (
-                    mentees.map((m) => {
+                  {activeMentees.length > 0 ? (
+                    activeMentees.map((m) => {
                       const isSelected = selectedPairingIds.includes(m.pairing_id);
                       return (
                         <div
@@ -957,7 +968,7 @@ export default function ReviewReportsAndFeedback() {
                     <span>Mentee yang menerima evaluasi ini:</span>
                   </span>
                   <span className="font-bold bg-white px-2 py-0.5 rounded-md border border-amber-300">
-                    {selectedPairingIds.length} dari {mentees.length} Mentee
+                    {selectedPairingIds.length} dari {activeMentees.length} Mentee
                   </span>
                 </div>
               </div>

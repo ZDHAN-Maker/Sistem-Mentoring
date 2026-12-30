@@ -44,6 +44,9 @@ const ICE_SERVERS = [
 
 const REACTION_EMOJIS = ["👏", "👍", "🔥", "❤️", "🎉"];
 
+// Peringatan sebelum sesi ditutup otomatis oleh batas durasi paket
+const ENDING_SOON_SECONDS = 5 * 60;
+
 function formatElapsed(sec) {
   const s = Math.max(0, Number(sec || 0));
   const h = Math.floor(s / 3600);
@@ -163,6 +166,8 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
   const [statusNotice, setStatusNotice] = useState("");
+  const remainingSec = roomInfo?.remaining_seconds ?? null;
+  const isEndingSoon = phase === "joined" && remainingSec !== null && remainingSec <= ENDING_SOON_SECONDS;
   const [joining, setJoining] = useState(false);
 
   // Refs for WebRTC & cleanup
@@ -437,6 +442,7 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
     let cancelled = false;
 
     const runSync = async () => {
+      if (cancelled) return;
       try {
         const res = await api.get(`/live-rooms/${roomCode}/sync`, {
           params: {
@@ -450,8 +456,25 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
 
         // Room ended check
         if (data.room?.status === "ended") {
-          setStatusNotice("Host telah mengakhiri sesi Maccalos Live ini.");
-          setTimeout(() => onExit(), 1800);
+          cancelled = true;
+          // Simpan rekaman yang masih berjalan sebelum ruangan ditutup
+          if (mediaRecorderRef.current?.state === "recording") mediaRecorderRef.current.stop();
+          setIsRecording(false);
+          const byLimit = data.room.ended_by_limit;
+          setRoomInfo((prev) => ({ ...(prev || {}), remaining_seconds: null }));
+          setStatusNotice(
+            byLimit
+              ? `Sesi berakhir: batas ${data.room.duration_limit_minutes} menit telah habis.`
+              : "Host telah mengakhiri sesi Maccalos Live ini."
+          );
+          setTimeout(() => onExit(), byLimit ? 4000 : 1800);
+          return;
+        }
+
+        if (data.seat_lost) {
+          cancelled = true;
+          setStatusNotice("Koneksi Anda sempat terputus dan kursi sudah dipakai peserta lain.");
+          setTimeout(() => onExit(), 4000);
           return;
         }
 
@@ -780,9 +803,9 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
                 <>
                   <span>&bull;</span>
                   <span className="font-mono text-slate-300">{formatElapsed(elapsedSec)}</span>
-                  {roomInfo?.duration_limit_minutes && (
-                    <span className="text-amber-300">
-                      (Batas {roomInfo.duration_limit_minutes} mnt)
+                  {remainingSec !== null && (
+                    <span className="text-amber-300 whitespace-nowrap">
+                      (sisa {Math.ceil(remainingSec / 60)} mnt)
                     </span>
                   )}
                 </>
@@ -808,6 +831,14 @@ export default function LiveRoomStage({ roomCode, initialRoom, onExit }) {
           </button>
         </div>
       </header>
+
+      {isEndingSoon && (
+        <div className="px-4 py-2 bg-amber-400 text-[#12151D] text-xs font-bold text-center shrink-0" role="status">
+          Sesi berakhir otomatis dalam{" "}
+          <span className="font-mono tabular-nums">{formatElapsed(remainingSec)}</span>
+          {isHost && ". Simpan notulensi Anda sekarang."}
+        </div>
+      )}
 
       {/* Status Notice Toast */}
       {statusNotice && (

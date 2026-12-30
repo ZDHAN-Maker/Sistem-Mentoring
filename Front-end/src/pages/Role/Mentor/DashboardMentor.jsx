@@ -1,10 +1,13 @@
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import Sidebar from "../../../components/Sidebar";
 import Navbar from "../../../components/Navbar";
 import PageTransition from "../../../components/PageTransition";
 import ConsoleBackdrop from "../../../components/ConsoleBackdrop";
+import SubscriptionBanner from "../../../components/SubscriptionBanner";
 import { useAuth } from "../../../context/useAuth";
+import api from "../../../axiosInstance";
+import { canManageTeam } from "../../../utils/studioAccess";
 
 const DashboardHome = lazy(() => import("./DashboardHome"));
 const ListOfMentees = lazy(() => import("./ListOfMentees"));
@@ -16,6 +19,7 @@ const AnnouncementsMentor = lazy(() => import("./AnnouncementsMentor"));
 const SettingsMentor = lazy(() => import("./SettingsMentor"));
 const MentorClasses = lazy(() => import("./MentorClasses"));
 const MentorExams = lazy(() => import("./MentorExams"));
+const StudioPanel = lazy(() => import("./StudioPanel"));
 const MentorChat = lazy(() => import("./MentorChat"));
 const MaccalosLivePage = lazy(() => import("../../Live/MaccalosLivePage"));
 
@@ -32,12 +36,24 @@ const PageSkeleton = () => (
 
 const DashboardMentor = () => {
   const { role } = useAuth();
+  const [workspace, setWorkspace] = useState(null);
+
+  useEffect(() => {
+    const load = () =>
+      api
+        .get("/workspace/me")
+        .then((res) => setWorkspace(res.data?.data || null))
+        .catch(() => {});
+    load();
+    window.addEventListener("maccalos:workspace-updated", load);
+    return () => window.removeEventListener("maccalos:workspace-updated", load);
+  }, []);
 
   return (
     <div className="flex h-dvh overflow-hidden bg-[#F5F4F0] text-stone-900 relative">
       <ConsoleBackdrop />
 
-      <Sidebar role={role} />
+      <Sidebar role={role} showStudioPanel={canManageTeam(workspace)} />
 
       <div
         data-maccalos-scroll="true"
@@ -46,6 +62,7 @@ const DashboardMentor = () => {
         <Navbar />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0 max-w-[1440px] mx-auto">
+          <SubscriptionBanner workspace={workspace} />
           <Suspense fallback={<PageSkeleton />}>
             <PageTransition>
               <Routes>
@@ -57,8 +74,9 @@ const DashboardMentor = () => {
                 <Route path="/live" element={<MaccalosLivePage />} />
                 <Route path="/live/:roomCode" element={<MaccalosLivePage />} />
                 <Route path="/schedules" element={<MentoringSchedule />} />
-                <Route path="/reports" element={<ReviewReportsAndFeedback />} />
+                <Route path="/reports" element={<ReviewReportsAndFeedback workspace={workspace} />} />
                 <Route path="/materials" element={<UploadMaterials />} />
+                <Route path="/studio" element={<StudioPanel workspace={workspace} />} />
                 <Route path="/chat" element={<MentorChat />} />
                 <Route path="/announcements" element={<AnnouncementsMentor />} />
                 <Route path="/settings" element={<SettingsMentor />} />

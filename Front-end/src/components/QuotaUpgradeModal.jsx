@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../axiosInstance";
 import ModalPortal from "./ModalPortal";
+import { useAuth } from "../context/useAuth";
 import { startWorkspaceCheckout } from "../utils/midtransSnap";
 import {
   AlertTriangle,
@@ -12,6 +13,19 @@ import {
   X,
   RefreshCw,
 } from "lucide-react";
+
+const STARTER_OPTION = {
+  code: "starter",
+  name: "Starter",
+  monthly: "Rp 50.000",
+  yearly: "Rp 500.000",
+  yearlyEquiv: "Setara Rp 41.667/bln (Gratis 2 bulan)",
+  highlights: [
+    "Hingga 15 mentee aktif & 2 kelas mentoring",
+    "Bank Soal 40 soal, 3 ujian CBT & Storage 250 MB",
+    "Maccalos Live 1-on-1 (45 mnt/sesi)",
+  ],
+};
 
 const PLAN_OPTIONS = [
   {
@@ -37,13 +51,14 @@ const PLAN_OPTIONS = [
       "Hingga 250 mentee aktif & 50 kelas mentoring",
       "Hingga 5 akun mentor, 1.500 soal CBT & Storage 4 GB",
       "Maccalos Live multi-room (8 peserta, 3 room bersamaan)",
-      "Panel admin pairing, broadcast Web Push & export massal",
+      "Panel Studio: pairing, broadcast Web Push & export massal",
     ],
   },
 ];
 
 export default function QuotaUpgradeModal() {
   const navigate = useNavigate();
+  const { role } = useAuth();
   const [payload, setPayload] = useState(null);
   const [billingCycle, setBillingCycle] = useState("yearly");
   const [upgradingCode, setUpgradingCode] = useState(null);
@@ -66,7 +81,8 @@ export default function QuotaUpgradeModal() {
     };
   }, []);
 
-  if (!payload) return null;
+  // Mentee tidak bisa membeli paket; pesan kesalahannya sudah tampil di halaman masing-masing
+  if (!payload || role === "mentee") return null;
 
   const handleClose = () => {
     if (upgradingCode) return;
@@ -129,12 +145,16 @@ export default function QuotaUpgradeModal() {
     }
   };
 
+  // Paket belum aktif: semua paket ditawarkan, termasuk Starter
+  const isInactive = payload.code === "SUBSCRIPTION_INACTIVE";
+  const isLockedFeature = payload.limit === 0;
+  const planOptions = isInactive ? [STARTER_OPTION, ...PLAN_OPTIONS] : PLAN_OPTIONS;
   const usage = payload.usage || {};
   const limits = payload.limits || {};
 
   return (
     <ModalPortal onClose={handleClose}>
-      <div className="bg-white rounded-3xl border border-stone-200 max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden animate-maccalos-modal-enter">
+      <div className={`bg-white rounded-3xl border border-stone-200 ${isInactive ? "max-w-4xl" : "max-w-2xl"} w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden animate-maccalos-modal-enter`}>
         {/* Header */}
         <div className="bg-[#191C23] text-white px-6 py-4 flex items-start justify-between gap-4 shrink-0">
           <div className="flex items-start gap-3">
@@ -143,10 +163,10 @@ export default function QuotaUpgradeModal() {
             </div>
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#F4B840]">
-                Batas Kuota Paket Tercapai
+                {isInactive ? "Paket Belum Aktif" : isLockedFeature ? "Belum Termasuk di Paket Anda" : "Batas Kuota Paket Tercapai"}
               </span>
               <h3 className="text-lg font-extrabold leading-snug mt-0.5">
-                Upgrade Paket Workspace Maccalos
+                {isInactive ? "Aktifkan Paket untuk Melanjutkan" : "Upgrade Paket Workspace Maccalos"}
               </h3>
               <p className="text-xs text-slate-300 mt-1">
                 {payload.message ||
@@ -271,11 +291,17 @@ export default function QuotaUpgradeModal() {
             </div>
           </div>
 
+          {!isInactive && (
+            <p className="text-xs text-stone-600">
+              Paket baru langsung aktif setelah dibayar. Sisa masa aktif paket lama tidak hangus, tetapi diubah menjadi hari tambahan.
+            </p>
+          )}
+
           {/* Upgrade Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {PLAN_OPTIONS.map((plan) => {
+          <div className={`grid grid-cols-1 gap-4 ${isInactive ? "md:grid-cols-3" : "sm:grid-cols-2"}`}>
+            {planOptions.map((plan) => {
               const isStudio = plan.code === "studio";
-              const isCurrent = payload.plan_code === plan.code;
+              const isCurrent = !isInactive && payload.plan === plan.code;
               const price = billingCycle === "yearly" ? plan.yearly : plan.monthly;
               return (
                 <div

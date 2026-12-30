@@ -37,6 +37,7 @@ import {
   sendTestPushNotification, 
   registerServiceWorker 
 } from '../services/webPush';
+import { openUpgradePrompt } from '../utils/upgradePrompt';
 
 const ROUTE_TITLES = {
   "/admin-dashboard": "Dashboard Admin",
@@ -52,6 +53,7 @@ const ROUTE_TITLES = {
   "/mentor-dashboard": "Dashboard Mentor",
   "/mentor-dashboard/classes": "Kelas & Kode Undangan",
   "/mentor-dashboard/mentees": "Daftar Mentee",
+  "/mentor-dashboard/studio": "Panel Studio",
   "/mentor-dashboard/schedules": "Jadwal Mentoring",
   "/mentor-dashboard/live": "Maccalos Live",
   "/mentor-dashboard/exams": "Bank Soal & Ujian",
@@ -102,6 +104,7 @@ const Navbar = () => {
   const [subscribingPush, setSubscribingPush] = useState(false);
   const [testingPush, setTestingPush] = useState(false);
   const [pushAlert, setPushAlert] = useState(null);
+  const [pushInPlan, setPushInPlan] = useState(null); // null = belum diketahui
 
   const fetchNotifs = async (silent = true) => {
     if (!silent) setIsRefreshing(true);
@@ -161,6 +164,15 @@ const Navbar = () => {
       window.removeEventListener(BADGE_SYNC_EVENT, onBadgeSync);
     };
   }, []);
+
+  // Web Push mengikuti paket mentor (mulai Pro); diperiksa saat lonceng dibuka
+  useEffect(() => {
+    if (!showDropdown || !pushSupported) return;
+    api
+      .get('/workspace/me')
+      .then((res) => setPushInPlan(Boolean(res.data?.access?.web_push)))
+      .catch(() => {});
+  }, [showDropdown, pushSupported]);
 
   const handleEnablePush = async (e) => {
     e?.stopPropagation();
@@ -586,7 +598,24 @@ const Navbar = () => {
                   </div>
 
                   {/* Web Push VAPID Control Box */}
-                  {pushSupported && (
+                  {pushSupported && pushInPlan === false && role === 'mentor' && (
+                    <div className="mt-2.5 p-2 rounded-xl bg-amber-50/70 border border-amber-200/70 flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-stone-700 font-medium">
+                        Notifikasi ke perangkat untuk Anda dan mentee tersedia mulai paket Pro
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowDropdown(false);
+                          openUpgradePrompt('Notifikasi Web Push tersedia mulai paket Pro.');
+                        }}
+                        className="text-[10px] font-bold bg-[#12151D] hover:bg-black text-[#F4B840] px-2.5 py-1 rounded-lg shrink-0 cursor-pointer"
+                      >
+                        Lihat Paket
+                      </button>
+                    </div>
+                  )}
+                  {pushSupported && pushInPlan && (
                     <div className="mt-2.5 p-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs">
                       {pushPermission === 'granted' ? (
                         <div className="flex items-center justify-between gap-2">
