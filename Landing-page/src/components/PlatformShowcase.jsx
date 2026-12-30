@@ -33,7 +33,7 @@ const FEATURE_ICONS = {
 const ROLE_ICONS = {
   mentor: Users,
   mentee: GraduationCap,
-  admin: Shield,
+  studio: Shield,
 };
 
 export default function PlatformShowcase() {
@@ -181,21 +181,21 @@ export default function PlatformShowcase() {
           </div>
         </div>
 
-        {/* 2. SECTION 3 RUANG KERJA TERPISAH (ROLE ARCHITECTURE) */}
+        {/* 2. SECTION PORTAL PER PERAN (ROLE ARCHITECTURE) */}
         <div className="space-y-8 pt-4 border-t border-stone-200/80">
           <Reveal duration={900} className="max-w-2xl mx-auto text-center space-y-2.5">
             <h3 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-              3 Ruang Kerja Terpisah dalam Satu Akun
+              Portal Terpisah untuk Mentor dan Mentee
             </h3>
             <p className="text-sm text-stone-600">
-              Setiap peran mendapatkan tampilan dan hak akses yang fokus pada kebutuhannya masing-masing:
+              Setiap peran mendapatkan tampilan dan hak akses yang fokus pada kebutuhannya. Pemilik paket Studio juga mendapat Panel Studio.
             </p>
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {ROLE_WORKSPACES.map((ws, idx) => {
               const Icon = ROLE_ICONS[ws.id] || LayoutDashboard;
-              const isStudio = ws.id === "admin";
+              const isStudio = ws.id === "studio";
               return (
                 <Reveal key={ws.id} delay={idx * 130} duration={950} className="flex">
                   <div

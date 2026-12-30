@@ -25,15 +25,14 @@ Maccalos menggunakan model **3 Tier Berlangganan (`Starter`, `Pro`, `Studio`)** 
 | **Materi Video** | Embed link YouTube/Drive *(0 beban disk)* | Embed link YouTube/Drive *(0 beban disk)* | Embed link YouTube/Drive *(0 beban disk)* |
 | **Potongan Komisi Platform** | **0%** | **0%** | **0%** |
 | **Portal Belajar Mentee & Penugasan** | Termasuk | Termasuk | Termasuk |
-| **Link Profil & Katalog Publik Mentor** | Link standar | Link custom | Link custom |
 | **Kalender Sesi 1-on-1 & Notulensi** | — | Termasuk | Termasuk |
 | **Export Laporan Progres (PDF & Excel)** | — | Termasuk | Termasuk (Massal) |
 | **Notifikasi Web Push Jadwal & Tugas** | — | Termasuk | Termasuk |
-| **Panel Admin Pairing & Broadcast Web Push** | — | — | Termasuk |
+| **Panel Studio: Pairing & Broadcast Web Push** | — | — | Termasuk |
 
 ---
 
-## 2. Paket Enterprise & Add-On Kapasitas
+## 2. Paket Enterprise & Rencana Fitur
 
 ### A. Paket Enterprise / Dedicated Server (Mulai Rp 750.000/bulan)
 Diperuntukkan bagi lembaga kursus, bootcamp besar, kampus, atau institusi yang membutuhkan:
@@ -41,7 +40,11 @@ Diperuntukkan bagi lembaga kursus, bootcamp besar, kampus, atau institusi yang m
 - Ruang kelas webinar **50–100+ peserta** (Media Server SFU terpisah)
 - Server & database dedicated terpisah, custom domain penuh, serta SLA prioritas.
 
-### B. Add-On Fleksibel (Untuk Paket Pro & Studio)
+### B. Tambahan mentee per pelanggan (diatur Admin)
+Pelanggan yang hanya butuh 1 atau 2 mentee lebih tidak harus ganti paket. Admin membuka **Paket Langganan > Kuota Mentee Pelanggan**, mengisi jumlah tambahan, lalu menyimpan. Tambahan berlaku sampai diubah lagi, termasuk setelah perpanjangan atau ganti paket. Biayanya ditagih terpisah oleh Admin; invoice Midtrans tidak ikut berubah.
+
+### C. Rencana (belum dibuat, jangan ditampilkan di Landing Page)
+- **Link custom & katalog publik mentor** (Pro & Studio)
 - **Tambah +25 Mentee Aktif:** `+Rp 29.000 / bulan`
 - **Tambah +1 GB Storage Dokumen:** `+Rp 20.000 / bulan`
 
@@ -49,8 +52,7 @@ Diperuntukkan bagi lembaga kursus, bootcamp besar, kampus, atau institusi yang m
 
 ## 3. Strategi Promosi Launching & Infrastruktur
 
-1. **Promo Founding Mentor (Kuota Terbatas 25 Workspace Perdana):**
-   - Menjaga kualitas server & pendampingan onboarding untuk 25 pelanggan pertama.
+1. **Penawaran awal:**
    - Dorong paket **Tahunan (Bayar 10 Bulan = Pakai 12 Bulan / Gratis 2 Bulan)** agar arus kas di awal langsung menutup biaya VPS tahunan.
    - **ROI Hook:** Cukup 1 mentee membayar Rp 150.000 saja, biaya langganan Pro sudah balik modal 100%.
 2. **Kebijakan Perlindungan Server (Anti-Overload pada VPS KVM M/L):**
@@ -59,6 +61,8 @@ Diperuntukkan bagi lembaga kursus, bootcamp besar, kampus, atau institusi yang m
    - **Maccalos Live** diposisikan transparan sebagai **Ruang Bimbingan Privat 1-on-1 & Grup Kecil (2–8 peserta)** berbasis Native WebRTC, dengan batas concurrent active room per workspace (`1 / 1 / 3`). Untuk webinar massal 50+ orang, mentor tetap dapat menempelkan tautan eksternal (Zoom / Google Meet) di menu Jadwal Mentoring.
 
 ---
+
+**Peran akun:** pelanggan hanya memakai peran Mentor dan Mentee. Peran Admin khusus untuk pemilik platform Maccalos dan tidak bisa dibuat lewat pendaftaran.
 
 ## 4. Alur Subscribe → Register → Login → Aktivasi
 
@@ -75,11 +79,23 @@ Portal Register (/register?plan=starter|pro|mentorship&billing=monthly|yearly)
 Portal Login (/login?registered=1&plan=...)
    │  User masuk menggunakan akun yang baru dibuat
    ▼
-Dashboard Portal
-   │  - Workspace dibuat dengan snapshot kuota Fair Usage Cap sesuai paket
+Pengaturan > Paket & Kuota
+   │  - Workspace mendapat masa coba 3 hari dengan kuota Starter
+   │  - Pemilih Pro/Studio langsung dibukakan pembayaran; pemilih Starter masuk ke dashboard
+   ▼
+Pembayaran lunas (Midtrans) atau disetujui Admin
+   │  - Snapshot kuota Fair Usage Cap sesuai paket dibuat
    ▼
 Workspace Mentoring Siap Digunakan
 ```
+
+**Aturan masa aktif:**
+- Masa coba 3 hari (`QuotaService::TRIAL_DAYS`) diberikan sekali saat mentor mendaftar. Kuotanya selalu Starter. Sisa hari coba ditambahkan bila mentor membayar lebih awal.
+- Tanpa paket aktif, mentor hanya bisa melihat dan menghapus data, dan mentee baru tidak bisa bergabung. Mentee yang sudah ada tetap bisa belajar dan mengumpulkan tugas.
+- Paket yang habis tidak turun ke Starter gratis. Data tetap tersimpan sampai diperpanjang.
+- Memperpanjang paket yang sama menambah masa aktif dari tanggal berakhirnya, bukan dari tanggal bayar.
+- Naik paket langsung aktif. Sisa hari paket lama dikonversi menurut harga bulanan: 299 hari Pro (Rp 99.000) menjadi 99 hari Studio (Rp 299.000).
+- Turun paket dijadwalkan: mulai aktif otomatis setelah masa aktif yang sudah dibayar selesai.
 
 ---
 

@@ -18,11 +18,11 @@ export const PLATFORM_FEATURES = [
     tierBadge: "Tersedia mulai: Starter",
     title: "Ruang Kerja Terpisah per Peran",
     shortDesc:
-      "Mentor dan mentee mendapatkan tampilan yang fokus pada kebutuhannya masing-masing, dilengkapi Panel Admin untuk pengelola multi-mentor.",
+      "Mentor dan mentee mendapatkan tampilan yang fokus pada kebutuhannya masing-masing, dilengkapi Panel Studio untuk pengelola multi-mentor.",
     highlights: [
       "Portal Mentor untuk kelola materi, nilai tugas, jadwal sesi 1-on-1 & progres mentee",
       "Ruang Belajar Mentee untuk akses modul, kumpul tugas, chat & pantau evaluasi",
-      "Panel Admin (Paket Studio) untuk kelola banyak mentor, pairing & broadcast",
+      "Panel Studio (Paket Studio) untuk kelola banyak mentor, pairing & broadcast",
     ],
     previewTitle: "Arsitektur Peran Siap Pakai",
     previewStats: [
@@ -39,7 +39,7 @@ export const PLATFORM_FEATURES = [
     shortDesc:
       "Susun modul pembelajaran terstruktur dan pantau progres belajar tiap mentee secara otomatis sampai benar-benar mahir.",
     highlights: [
-      "Upload modul belajar Anda sendiri dan kelompokkan per kelas atau topik",
+      "Upload modul belajar Anda sendiri untuk semua mentee atau mentee tertentu",
       "Progress tracker otomatis mencatat persentase penyelesaian tiap mentee",
       "Tinggalkan file yang tercecer di Google Drive dan link yang sulit dicari",
     ],
@@ -59,7 +59,7 @@ export const PLATFORM_FEATURES = [
       "Terima pengumpulan tugas proyek, beri nilai, dan tulis catatan evaluasi langsung di satu halaman tanpa bolak-balik chat.",
     highlights: [
       "Mentee mengumpulkan file atau tautan tugas proyek langsung di kelas",
-      "Status review jelas: Menunggu Review, Perlu Revisi, atau Lulus",
+      "Status tugas jelas: Belum Dikerjakan, Menunggu Penilaian, atau Dinilai",
       "Catatan evaluasi dan skor tersimpan rapi sebagai rekam jejak belajar",
     ],
     previewTitle: "Alur Evaluasi Tugas",
@@ -91,14 +91,14 @@ export const PLATFORM_FEATURES = [
   {
     id: "chat",
     badge: "Chat Konsultasi",
-    tierBadge: "Dasar (Starter) • Penuh (Pro+)",
+    tierBadge: "Tersedia mulai: Starter",
     title: "Chat Konsultasi Eksklusif",
     shortDesc:
       "Jaga komunikasi bimbingan tetap eksklusif di dalam platform tanpa mencampur urusan mentoring dengan WhatsApp pribadi.",
     highlights: [
       "Ruang chat terintegrasi langsung di portal antara mentor dan mentee",
       "Riwayat diskusi per mentee terdokumentasi rapi dan mudah ditelusuri",
-      "Notifikasi pesan baru langsung muncul di perangkat pengguna",
+      "Notifikasi pesan baru langsung muncul di portal",
     ],
     previewTitle: "Komunikasi Bimbingan",
     previewStats: [
@@ -152,10 +152,10 @@ export const ROLE_WORKSPACES = [
     ],
   },
   {
-    id: "admin",
-    role: "Panel Admin",
+    id: "studio",
+    role: "Panel Studio",
     badge: "Paket Studio",
-    desc: "Kelola banyak mentor, atur pairing mentor-mentee, dan kirim pengumuman broadcast.",
+    desc: "Menu tambahan di Portal Mentor untuk pemilik paket Studio: kelola banyak mentor, atur pairing mentor-mentee, dan kirim pengumuman broadcast.",
     points: [
       "Kelola hingga 5 akun mentor dalam satu workspace",
       "Atur pairing mentor-mentee & pantau rekap lintas kelas",
@@ -238,7 +238,7 @@ export const USE_CASES = [
     description:
       "Untuk penyelenggara bootcamp atau komunitas belajar yang membutuhkan manajemen multi-mentor, pairing, dan rekap nilai massal.",
     benefits: [
-      "Panel Admin penuh untuk mengelola hingga 5 mentor & pairing mentor-mentee",
+      "Panel Studio untuk mengelola hingga 5 mentor & pairing mentor-mentee",
       "Broadcast pengumuman dan notifikasi Web Push ke seluruh peserta",
       "Export rekap nilai massal lintas kelas ke Excel & PDF dalam satu klik",
     ],
@@ -301,22 +301,9 @@ export const FALLBACK_PLANS = [
       { text: "Bank Soal & Ujian CBT hingga 1.500 soal & 100 paket ujian", available: true },
       { text: "Maccalos Live Multi-Room (Maks. 8 peserta, 3 room aktif bersamaan)", available: true },
       { text: "Storage dokumen 4 GB (maks. 15 MB/file) & video via link embed", available: true },
-      { text: "Panel Admin Penuh: Pairing, Broadcast Web Push & Export Massal", available: true },
+      { text: "Panel Studio: Pairing, Broadcast Web Push & Export Massal", available: true },
       { text: "Prioritas bantuan teknis & sesi onboarding", available: true },
     ],
-  },
-];
-
-export const ADDON_ITEMS = [
-  {
-    title: "Tambah +25 Mentee Aktif",
-    price: "+Rp 29.000 / bulan",
-    desc: "Perluas kapasitas mentee tanpa harus langsung pindah ke paket Studio.",
-  },
-  {
-    title: "Tambah +1 GB Storage Dokumen",
-    price: "+Rp 20.000 / bulan",
-    desc: "Tambahan ruang simpan modul PDF, slide presentasi, dan lampiran tugas.",
   },
 ];
 
@@ -330,11 +317,10 @@ export const COMPARISON_ROWS = [
   { label: "Materi Video (YouTube/Drive Embed)", starter: "Termasuk", pro: "Termasuk", studio: "Termasuk" },
   { label: "Potongan Komisi Platform", starter: "0%", pro: "0%", studio: "0%" },
   { label: "Portal Belajar Mentee & Penugasan", starter: "Termasuk", pro: "Termasuk", studio: "Termasuk" },
-  { label: "Link Profil & Katalog Publik Mentor", starter: "Link standar", pro: "Link custom", studio: "Link custom" },
   { label: "Kalender Sesi 1-on-1 & Notulensi", starter: false, pro: "Termasuk", studio: "Termasuk" },
   { label: "Export Laporan Progres (PDF & Excel)", starter: false, pro: "Termasuk", studio: "Termasuk (Massal)" },
   { label: "Notifikasi Web Push Jadwal & Tugas", starter: false, pro: "Termasuk", studio: "Termasuk" },
-  { label: "Panel Admin Pairing & Broadcast Web Push", starter: false, pro: false, studio: "Termasuk" },
+  { label: "Panel Studio: Pairing & Broadcast Web Push", starter: false, pro: false, studio: "Termasuk" },
 ];
 
 export const FAQ_ITEMS = [
@@ -356,7 +342,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Apakah saya bisa mulai dari paket Starter dulu sebelum ke Pro?",
-    a: "Bisa. Anda dapat berlangganan paket Starter (Rp 50.000/bln atau Rp 500.000/tahun — gratis 2 bulan), mengunggah materi, dan menjalankan alur mentoring bersama hingga 15 mentee pertama. Anda bisa menambah add-on atau upgrade ke Pro/Studio kapan saja.",
+    a: "Bisa. Anda dapat berlangganan paket Starter (Rp 50.000/bln atau Rp 500.000/tahun — gratis 2 bulan), mengunggah materi, dan menjalankan alur mentoring bersama hingga 15 mentee pertama. Anda bisa upgrade ke Pro/Studio kapan saja.",
   },
   {
     q: "Bagaimana jika lembaga saya butuh lebih dari 250 mentee atau server khusus?",
