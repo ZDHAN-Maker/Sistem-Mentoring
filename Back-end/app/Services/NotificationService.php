@@ -29,7 +29,7 @@ class NotificationService
 
     protected $webPushService;
 
-    public function __construct(WebPushService $webPushService)
+    public function __construct(WebPushService $webPushService, protected QuotaService $quotaService)
     {
         $this->webPushService = $webPushService;
     }
@@ -58,7 +58,9 @@ class NotificationService
 
         // Kirim Web Push VAPID ke perangkat penerima lewat antrean
         try {
-            if (!$this->webPushService->isConfigured() || !PushSubscription::where('user_id', $user->id)->exists()) {
+            if (!$this->webPushService->isConfigured()
+                || !PushSubscription::where('user_id', $user->id)->exists()
+                || !$this->quotaService->canExportAndPush($user)) {
                 return $notification;
             }
 
@@ -189,7 +191,7 @@ class NotificationService
 
         $pendingTasks = $user->hasRole('Mentee')
             ? Task::where('status', 'published')
-                ->whereHas('pairing', fn ($q) => $q->where('mentee_id', $user->id))
+                ->whereHas('pairing', fn ($q) => $q->where('mentee_id', $user->id)->where('status', 'active'))
                 ->whereDoesntHave('submissions', fn ($q) => $q->where('mentee_id', $user->id))
                 ->count()
             : 0;

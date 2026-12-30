@@ -15,7 +15,7 @@ class StoreSubmissionRequest extends FormRequest
     {
         return [
             'task_id'   => ['required', 'integer', 'exists:tasks,id'],
-            'file'      => ['nullable', 'file', 'mimes:pdf,doc,docx,zip,png,jpg', 'max:10240'], // Max 10MB
+            'file'      => ['nullable', 'file', 'mimes:pdf,doc,docx,zip,png,jpg', 'max:15360'], // Batas paket tertinggi; batas paket mentor dicek di SubmissionService
             'answer'    => ['nullable', 'string'],
         ];
     }

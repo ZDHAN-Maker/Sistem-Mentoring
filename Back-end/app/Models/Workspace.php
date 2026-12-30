@@ -14,12 +14,14 @@ class Workspace extends Model
         'name',
         'slug',
         'status',
+        'extra_mentees',
         'external_tenant_id',
         'settings',
     ];
 
     protected $casts = [
-        'settings' => 'array',
+        'settings'      => 'array',
+        'extra_mentees' => 'integer',
     ];
 
     public function owner(): BelongsTo
@@ -40,8 +42,7 @@ class Workspace extends Model
     public function activeSubscription(): HasOne
     {
         return $this->hasOne(WorkspaceSubscription::class)
-            ->where('status', 'active')
-            ->latestOfMany();
+            ->ofMany(['id' => 'max'], fn ($query) => $query->where('status', 'active'));
     }
 
     public function classes(): HasMany

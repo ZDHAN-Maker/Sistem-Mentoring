@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\QuotaExceededException;
 use App\Support\PerPage;
 use App\Models\Submission;
 use App\Models\Task;
@@ -93,6 +94,10 @@ class SubmissionService
             throw new AuthorizationException('Tugas ini tidak ditugaskan untuk Anda.');
         }
 
+        if ($task->pairing->status !== 'active') {
+            throw new Exception('Bimbingan untuk tugas ini sudah selesai, jadi jawaban tidak bisa dikirim lagi.');
+        }
+
         if ($task->status !== 'published') {
             throw new Exception('Gagal mengumpulkan. Tugas ini belum dipublikasikan atau sudah ditutup oleh mentor.');
         }
@@ -100,7 +105,14 @@ class SubmissionService
         // Berkas mentee ikut memakai kuota penyimpanan workspace mentor
         $workspace = $task->pairing->workspace_id ? Workspace::find($task->pairing->workspace_id) : null;
         if ($file && $workspace) {
-            $this->quotaService->assertCanUploadFile($workspace, (int) $file->getSize());
+            try {
+                $this->quotaService->assertCanUploadFile($workspace, (int) $file->getSize());
+            } catch (QuotaExceededException $e) {
+                // Mentee tidak bisa mengganti paket, jadi pesannya berisi hal yang bisa ia lakukan
+                throw new QuotaExceededException($e->resource, $e->used, $e->limit, $e->planCode, $e->resource === 'file_size'
+                    ? "Ukuran berkas melebihi batas {$e->limit} MB. Kompres berkas Anda atau kirim tautan Google Drive."
+                    : 'Penyimpanan kelas ini sudah penuh. Kirim tautan Google Drive atau hubungi mentor Anda.');
+            }
         }
 
         $filePath = $file ? $file->store('submissions/files', 'public') : null;

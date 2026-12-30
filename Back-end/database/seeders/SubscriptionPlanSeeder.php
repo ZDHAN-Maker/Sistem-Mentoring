@@ -112,7 +112,7 @@ class SubscriptionPlanSeeder extends Seeder
                     ['text' => 'Bank Soal & Ujian CBT hingga 1.500 soal & 100 paket ujian', 'available' => true],
                     ['text' => 'Maccalos Live Multi-Room (Maks. 8 peserta, 3 room aktif bersamaan)', 'available' => true],
                     ['text' => 'Storage dokumen 4 GB (maks. 15 MB/file) & video via link embed', 'available' => true],
-                    ['text' => 'Panel Admin Penuh: Pairing, Broadcast Web Push & Export Massal', 'available' => true],
+                    ['text' => 'Panel Studio: Pairing, Broadcast Web Push & Export Massal', 'available' => true],
                     ['text' => 'Prioritas bantuan teknis & sesi onboarding', 'available' => true],
                 ],
                 'feature_flags' => [

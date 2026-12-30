@@ -37,7 +37,7 @@ class ProgressReportService
             $query->where('pairing_id', $filters['pairing_id']);
         }
 
-        return $query->latest('report_date')->paginate(PerPage::from($filters));
+        return $query->latest('report_date')->latest('id')->paginate(PerPage::from($filters));
     }
 
     /**

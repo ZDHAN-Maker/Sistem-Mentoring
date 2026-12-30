@@ -24,10 +24,11 @@ class ScheduleService
     {
         $pairing = Pairing::where('id', $data['pairing_id'])
             ->where('mentor_id', $mentor->id)
+            ->where('status', 'active')
             ->first();
 
         if (!$pairing) {
-            throw new AuthorizationException('Sesi pairing tidak valid atau bukan milik Anda.');
+            throw new AuthorizationException('Sesi pairing tidak valid, sudah selesai, atau bukan milik Anda.');
         }
 
         $workspace = $this->quotaService->resolveWorkspaceForUser($mentor);

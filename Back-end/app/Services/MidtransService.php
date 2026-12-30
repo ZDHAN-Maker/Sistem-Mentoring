@@ -236,15 +236,17 @@ class MidtransService
 
             $plan = SubscriptionPlan::findOrFail($locked->subscription_plan_id);
             $workspace = $locked->workspace_id
-                ? Workspace::find($locked->workspace_id)
+                ? Workspace::where('id', $locked->workspace_id)->lockForUpdate()->first()
                 : $this->quotaService->resolveWorkspaceForUser($locked->user);
 
+            $subscription = null;
             if ($workspace) {
-                $this->quotaService->assignSubscription(
+                $subscription = $this->quotaService->assignSubscription(
                     $workspace,
                     $plan,
                     $locked->billing_cycle,
-                    $externalId ?: $locked->invoice_number
+                    $externalId ?: $locked->invoice_number,
+                    preserveRemaining: true
                 );
                 $workspace->update(['status' => 'active']);
             }
@@ -266,7 +268,11 @@ class MidtransService
                     $this->notificationService->sendNotification(
                         $locked->user,
                         "Pembayaran Berhasil: Paket {$plan->title}",
-                        "Invoice {$locked->invoice_number} senilai Rp " . number_format($locked->amount, 0, ',', '.') . " telah lunas. Paket {$plan->title} ({$cycleLabel}) kini aktif di workspace Anda.",
+                        "Invoice {$locked->invoice_number} senilai Rp " . number_format($locked->amount, 0, ',', '.') . " telah lunas. Paket {$plan->title} ({$cycleLabel}) " . match ($subscription?->status) {
+                            'scheduled' => "akan aktif mulai {$subscription->starts_at->format('d M Y')} sampai {$subscription->ends_at->format('d M Y')}.",
+                            'active'    => "aktif di workspace Anda sampai {$subscription->ends_at->format('d M Y')}.",
+                            default     => 'tercatat.',
+                        },
                         'billing_paid',
                         $locked
                     );

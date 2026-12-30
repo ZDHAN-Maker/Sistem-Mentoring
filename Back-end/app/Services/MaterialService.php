@@ -81,11 +81,12 @@ class MaterialService
         // Jika ditujukan untuk pairing-pairing tertentu
         $validPairings = Pairing::whereIn('id', $pairingIds)
             ->where('mentor_id', $mentor->id)
+            ->where('status', 'active')
             ->with('mentee')
             ->get();
 
         if ($validPairings->isEmpty()) {
-            throw new Exception("Sesi pairing tidak valid atau bukan milik Anda.", 403);
+            throw new Exception("Sesi pairing tidak valid, sudah selesai, atau bukan milik Anda.", 403);
         }
 
         $created = [];

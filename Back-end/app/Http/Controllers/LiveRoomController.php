@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\QuotaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class LiveRoomController extends Controller
@@ -36,7 +37,7 @@ class LiveRoomController extends Controller
                 return response()->json(['status' => 'success', 'data' => [], 'plan_limits' => null]);
             }
 
-            LiveRoom::closeAbandoned($workspace->id);
+            LiveRoom::closeStale($workspace->id);
 
             $planLimits = $this->resolveLivePlanLimits($workspace);
             $rooms = LiveRoom::with(['host:id,name,email', 'mentoringClass:id,title'])
@@ -83,7 +84,9 @@ class LiveRoomController extends Controller
             })
             ->latest('id')
             ->get()
-            ->map(fn (LiveRoom $room) => $this->serializeRoomSummary($room));
+            ->reject(fn (LiveRoom $room) => $room->isOvertime())
+            ->map(fn (LiveRoom $room) => $this->serializeRoomSummary($room))
+            ->values();
 
         return response()->json([
             'status' => 'success',
@@ -180,7 +183,9 @@ class LiveRoomController extends Controller
         if ($room->status === 'ended') {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Sesi Maccalos Live ini sudah berakhir.',
+                'message' => $room->endedByLimit()
+                    ? "Sesi ini sudah berakhir karena batas {$room->duration_limit_minutes} menit per sesi telah habis."
+                    : 'Sesi Maccalos Live ini sudah berakhir.',
             ], 422);
         }
 
@@ -189,17 +194,6 @@ class LiveRoomController extends Controller
             return response()->json([
                 'status'  => 'error',
                 'message' => 'Ruang rapat sedang dikunci oleh Mentor (Host).',
-            ], 403);
-        }
-
-        $activeCount = $this->activeParticipantsQuery($room->id)
-            ->where('user_id', '!=', $user->id)
-            ->count();
-
-        if (!$isHost && $activeCount >= $room->max_participants) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => "Kapasitas ruang penuh (maks. {$room->max_participants} peserta pada paket aktif).",
             ], 403);
         }
 
@@ -221,22 +215,37 @@ class LiveRoomController extends Controller
             ->whereNull('consumed_at')
             ->update(['consumed_at' => now()]);
 
-        $participant = LiveRoomParticipant::updateOrCreate(
-            [
-                'live_room_id' => $room->id,
-                'user_id'      => $user->id,
-            ],
-            [
-                'role'              => $isHost ? 'host' : 'participant',
-                'is_mic_on'         => (bool) ($validated['is_mic_on'] ?? true),
-                'is_cam_on'         => (bool) ($validated['is_cam_on'] ?? true),
-                'is_screen_sharing' => false,
-                'is_hand_raised'    => false,
-                'joined_at'         => now(),
-                'left_at'           => null,
-                'last_seen_at'      => now(),
-            ]
-        );
+        $participant = DB::transaction(function () use ($room, $user, $isHost, $validated) {
+            // Kunci baris room agar dua peserta yang masuk bersamaan tidak mengisi kursi yang sama
+            LiveRoom::whereKey($room->id)->lockForUpdate()->first();
+            if (!$isHost && !$this->hasSeatFor($room, $user)) {
+                return null;
+            }
+
+            return LiveRoomParticipant::updateOrCreate(
+                [
+                    'live_room_id' => $room->id,
+                    'user_id'      => $user->id,
+                ],
+                [
+                    'role'              => $isHost ? 'host' : 'participant',
+                    'is_mic_on'         => (bool) ($validated['is_mic_on'] ?? true),
+                    'is_cam_on'         => (bool) ($validated['is_cam_on'] ?? true),
+                    'is_screen_sharing' => false,
+                    'is_hand_raised'    => false,
+                    'joined_at'         => now(),
+                    'left_at'           => null,
+                    'last_seen_at'      => now(),
+                ]
+            );
+        });
+
+        if (!$participant) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => "Ruangan penuh (maks. {$room->max_participants} orang termasuk mentor).",
+            ], 403);
+        }
 
         $planLimits = $this->resolveLivePlanLimits($room->workspace);
 
@@ -355,8 +364,13 @@ class LiveRoomController extends Controller
             $this->assertCanAccessRoom($user, $room);
         }
 
+        $seatLost = false;
         if ($myParticipant && $myParticipant->left_at === null) {
-            $myParticipant->update(['last_seen_at' => now()]);
+            // Koneksi sempat putus cukup lama: kursinya bisa saja sudah dipakai peserta lain
+            $seatLost = (int) $room->host_id !== (int) $user->id
+                && !$this->activeParticipantsQuery($room->id)->where('user_id', $user->id)->exists()
+                && !$this->hasSeatFor($room, $user);
+            $myParticipant->update($seatLost ? ['left_at' => now()] : ['last_seen_at' => now()]);
         }
 
         // Ambil & tandai sinyal WebRTC yang ditujukan ke user ini
@@ -406,6 +420,8 @@ class LiveRoomController extends Controller
                     'host_notes'             => $room->host_notes,
                     'started_at'             => $room->started_at?->toIso8601String(),
                     'duration_limit_minutes' => $room->duration_limit_minutes,
+                    'remaining_seconds'      => $room->remainingSeconds(),
+                    'ended_by_limit'         => $room->endedByLimit(),
                 ],
                 'participants'      => $this->getActiveParticipantsPayload($room->id),
                 'signals'           => $pendingSignals->map(fn (LiveRoomSignal $s) => [
@@ -417,6 +433,7 @@ class LiveRoomController extends Controller
                 'reactions'         => $reactions->values(),
                 'messages'          => $messages,
                 'mute_requested_at' => $muteRequestedAt,
+                'seat_lost'         => $seatLost,
             ],
         ]);
     }
@@ -502,13 +519,7 @@ class LiveRoomController extends Controller
                 ]);
 
             case 'end_room':
-                $room->update([
-                    'status'   => 'ended',
-                    'ended_at' => now(),
-                ]);
-                LiveRoomParticipant::where('live_room_id', $room->id)
-                    ->whereNull('left_at')
-                    ->update(['left_at' => now()]);
+                $room->finish();
                 return response()->json([
                     'status'  => 'success',
                     'message' => 'Sesi Maccalos Live telah diakhiri untuk semua peserta.',
@@ -541,7 +552,10 @@ class LiveRoomController extends Controller
 
     protected function findRoomByCodeOrFail(string $roomCode): LiveRoom
     {
-        return LiveRoom::where('room_code', strtoupper(trim($roomCode)))->firstOrFail();
+        $room = LiveRoom::where('room_code', strtoupper(trim($roomCode)))->firstOrFail();
+        $room->finishIfOvertime();
+
+        return $room;
     }
 
     protected function assertCanAccessRoom(User $user, LiveRoom $room): void
@@ -575,6 +589,16 @@ class LiveRoomController extends Controller
         return LiveRoomParticipant::where('live_room_id', $roomId)
             ->whereNull('left_at')
             ->where('last_seen_at', '>=', now()->subSeconds(25));
+    }
+
+    /** Kursi untuk peserta selain host. Satu kursi selalu disisakan untuk host, termasuk saat ia belum masuk. */
+    protected function hasSeatFor(LiveRoom $room, User $user): bool
+    {
+        $others = $this->activeParticipantsQuery($room->id)
+            ->whereNotIn('user_id', [$user->id, $room->host_id])
+            ->count();
+
+        return $others < $room->max_participants - 1;
     }
 
     protected function getActiveParticipantsPayload(int $roomId): array
@@ -636,6 +660,7 @@ class LiveRoomController extends Controller
             'is_locked'              => $room->is_locked,
             'max_participants'       => $room->max_participants,
             'duration_limit_minutes' => $room->duration_limit_minutes,
+            'remaining_seconds'      => $room->remainingSeconds(),
             'host_notes'             => $room->host_notes,
             'host_id'                => $room->host_id,
             'host_name'              => $room->host?->name ?? 'Mentor',

@@ -37,12 +37,12 @@ Artisan::command('maccalos:expire-subscriptions', function (QuotaService $quotaS
     }
 
     $this->info("Selesai memproses {$count} langganan kedaluwarsa.");
-})->purpose('Downgrade otomatis langganan workspace yang telah melewati masa aktif (ends_at)');
+})->purpose('Akhiri langganan workspace yang telah melewati masa aktif (ends_at)');
 
 Artisan::command('maccalos:close-stale-live-rooms', function () {
-    $closed = LiveRoom::closeAbandoned();
-    $this->info("Menutup {$closed} ruang live yang sudah ditinggalkan.");
-})->purpose('Tutup ruang Maccalos Live tanpa peserta aktif agar kuota room kembali tersedia');
+    $closed = LiveRoom::closeStale();
+    $this->info("Menutup {$closed} ruang live yang ditinggalkan atau habis durasinya.");
+})->purpose('Tutup ruang Maccalos Live yang kosong atau melewati batas durasi agar kuota room kembali tersedia');
 
 Artisan::command('maccalos:remind-schedules', function (NotificationService $notifications) {
     $schedules = MentoringSchedule::with(['pairing.mentor', 'pairing.mentee'])

@@ -7,7 +7,6 @@ use App\Models\Pairing;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Workspace;
-use App\Models\WorkspaceMember;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -58,13 +57,12 @@ class AuthService
                 $requestedPlan = $this->quotaService->normalizePlanCode($data['plan_code'] ?? 'starter');
                 $requestedCycle = ($data['billing_cycle'] ?? 'yearly') === 'monthly' ? 'monthly' : 'yearly';
 
-                // Workspace baru selalu dimulai aman di kuota Starter sampai pembayaran terverifikasi
+                // Mentor baru mencoba dengan kuota Starter beberapa hari, paket apa pun yang dipilih
                 $workspace = $this->quotaService->provisionWorkspaceForMentor(
                     $user,
-                    'starter',
-                    $requestedCycle,
-                    $data['workspace_name'] ?? null
+                    workspaceName: $data['workspace_name'] ?? null
                 );
+                $this->quotaService->startTrial($workspace);
 
                 if (in_array($requestedPlan, ['pro', 'studio'], true)) {
                     $pendingCheckout = [
@@ -83,12 +81,7 @@ class AuthService
                 }
 
                 $workspace = Workspace::where('id', $class->workspace_id)->lockForUpdate()->firstOrFail();
-                $this->quotaService->assertCanAddMentee($workspace, $user->id);
-
-                WorkspaceMember::firstOrCreate(
-                    ['workspace_id' => $workspace->id, 'user_id' => $user->id],
-                    ['role' => 'mentee', 'status' => 'active', 'joined_at' => now()]
-                );
+                $this->quotaService->addMentee($workspace, $user->id);
 
                 Pairing::create([
                     'workspace_id'    => $workspace->id,

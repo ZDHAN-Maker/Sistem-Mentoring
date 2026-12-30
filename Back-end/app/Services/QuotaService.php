@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\QuotaExceededException;
+use App\Exceptions\WorkspaceInactiveException;
 use App\Models\Exam;
 use App\Models\LiveRoom;
 use App\Models\Material;
@@ -15,11 +16,15 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Models\WorkspaceMember;
 use App\Models\WorkspaceSubscription;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class QuotaService
 {
+    public const TRIAL_DAYS = 3;
+
     /**
      * Normalisasi kode paket dari URL/Landing Page (misal 'mentorship' -> 'studio').
      */
@@ -34,10 +39,11 @@ class QuotaService
 
     /**
      * Membuat workspace default untuk Mentor jika belum memilikinya.
+     * Tanpa $planCode, workspace dibuat belum aktif sampai paketnya dibayar.
      */
     public function provisionWorkspaceForMentor(
         User $mentor,
-        ?string $planCode = 'starter',
+        ?string $planCode = null,
         string $billingCycle = 'monthly',
         ?string $workspaceName = null
     ): Workspace {
@@ -68,11 +74,8 @@ class QuotaService
                 'joined_at'    => now(),
             ]);
 
-            $normalizedCode = $this->normalizePlanCode($planCode);
-            $plan = SubscriptionPlan::where('code', $normalizedCode)->first()
-                ?? SubscriptionPlan::orderBy('sort_order')->first();
-
-            if ($plan) {
+            if ($planCode !== null) {
+                $plan = SubscriptionPlan::where('code', $this->normalizePlanCode($planCode))->firstOrFail();
                 $this->assignSubscription($workspace, $plan, $billingCycle);
             }
 
@@ -132,20 +135,31 @@ class QuotaService
 
     /**
      * Mengaktifkan atau mengganti paket langganan workspace beserta snapshot kuota.
+     * Dengan $preserveRemaining (pembayaran pelanggan), sisa masa aktif tidak hangus: lihat planChange().
      */
     public function assignSubscription(
         Workspace $workspace,
         SubscriptionPlan $plan,
         string $billingCycle = 'monthly',
-        ?string $externalSubscriptionId = null
+        ?string $externalSubscriptionId = null,
+        bool $preserveRemaining = false
     ): WorkspaceSubscription {
-        // Nonaktifkan subscription aktif sebelumnya
-        WorkspaceSubscription::where('workspace_id', $workspace->id)
-            ->where('status', 'active')
-            ->update(['status' => 'cancelled']);
+        $change = $preserveRemaining
+            ? $this->planChange($workspace, $plan)
+            : ['mode' => 'new', 'paid_from' => now()];
+        $isScheduled = $change['mode'] === 'downgrade';
 
         $cycle = $billingCycle === 'yearly' ? 'yearly' : 'monthly';
-        $endsAt = $cycle === 'yearly' ? now()->addYear() : now()->addMonth();
+        $endsAt = $cycle === 'yearly' ? $change['paid_from']->copy()->addYear() : $change['paid_from']->copy()->addMonth();
+
+        if (!$isScheduled) {
+            // Nonaktifkan subscription aktif sebelumnya
+            WorkspaceSubscription::where('workspace_id', $workspace->id)
+                ->where('status', 'active')
+                ->update(['status' => 'cancelled']);
+            $this->shiftScheduledSubscriptions($workspace, $endsAt);
+        }
+
         $planCode = $this->normalizePlanCode($plan->code ?? strtolower($plan->title));
         $defaults = $this->getPlanDefaults($planCode);
 
@@ -153,8 +167,8 @@ class QuotaService
             'workspace_id'             => $workspace->id,
             'subscription_plan_id'     => $plan->id,
             'billing_cycle'            => $cycle,
-            'status'                   => 'active',
-            'starts_at'                => now(),
+            'status'                   => $isScheduled ? 'scheduled' : 'active',
+            'starts_at'                => $isScheduled ? $change['paid_from'] : now(),
             'ends_at'                  => $endsAt,
             'external_subscription_id' => $externalSubscriptionId,
             'limits_snapshot'          => [
@@ -176,13 +190,111 @@ class QuotaService
     }
 
     /**
+     * Masa coba gratis dengan kuota Starter, hanya diberikan sekali saat mentor mendaftar.
+     */
+    public function startTrial(Workspace $workspace): void
+    {
+        $plan = SubscriptionPlan::where('code', 'starter')->first();
+        if ($plan) {
+            $this->assignSubscription($workspace, $plan)->update([
+                'is_trial' => true,
+                'ends_at'  => now()->addDays(self::TRIAL_DAYS),
+            ]);
+        }
+    }
+
+    /**
+     * Menentukan mulai kapan masa yang dibayar dihitung bila workspace membeli $plan sekarang:
+     * - renew: paket sama, dihitung dari tanggal berakhir yang sekarang
+     * - upgrade: aktif langsung, sisa hari paket lama dikonversi menurut perbandingan harga bulanan
+     * - downgrade: dijadwalkan setelah semua masa aktif yang sudah dibayar selesai
+     * - new: belum ada paket aktif, atau masih masa coba (sisa hari coba tetap ditambahkan)
+     *
+     * @return array{mode: string, paid_from: \Illuminate\Support\Carbon}
+     */
+    public function planChange(Workspace $workspace, SubscriptionPlan $plan): array
+    {
+        $current = $this->currentSubscription($workspace);
+        if (!$current?->ends_at) {
+            return ['mode' => 'new', 'paid_from' => now()];
+        }
+        if ($current->is_trial) {
+            return ['mode' => 'new', 'paid_from' => $current->ends_at];
+        }
+        if ((int) $current->subscription_plan_id === (int) $plan->id) {
+            return ['mode' => 'renew', 'paid_from' => $current->ends_at];
+        }
+
+        $oldPrice = (int) $current->plan?->numeric_price;
+        $newPrice = (int) $plan->numeric_price;
+        if ($newPrice < $oldPrice) {
+            return [
+                'mode'      => 'downgrade',
+                'paid_from' => $this->scheduledQuery($workspace)->latest('ends_at')->first()?->ends_at ?? $current->ends_at,
+            ];
+        }
+
+        $remainingSeconds = now()->diffInSeconds($current->ends_at);
+        $ratio = $newPrice > 0 ? $oldPrice / $newPrice : 1;
+
+        return ['mode' => 'upgrade', 'paid_from' => now()->addSeconds((int) round($remainingSeconds * $ratio))];
+    }
+
+    /**
+     * Ringkasan akibat membeli tiap paket, untuk ditampilkan sebelum pelanggan membayar.
+     */
+    public function previewPlanChanges(Workspace $workspace): array
+    {
+        return SubscriptionPlan::whereIn('code', ['starter', 'pro', 'studio'])->get()
+            ->mapWithKeys(function (SubscriptionPlan $plan) use ($workspace) {
+                $change = $this->planChange($workspace, $plan);
+
+                return [$plan->code => [
+                    'mode'       => $change['mode'],
+                    'paid_from'  => $change['paid_from']->toIso8601String(),
+                    'bonus_days' => (int) round(now()->diffInDays($change['paid_from'])),
+                ]];
+            })
+            ->all();
+    }
+
+    protected function scheduledQuery(Workspace $workspace): Builder
+    {
+        return WorkspaceSubscription::where('workspace_id', $workspace->id)->where('status', 'scheduled');
+    }
+
+    /**
+     * Geser paket terjadwal supaya tetap mulai tepat setelah paket aktif berakhir, tanpa mengubah lamanya.
+     */
+    protected function shiftScheduledSubscriptions(Workspace $workspace, Carbon $startsAt): void
+    {
+        foreach ($this->scheduledQuery($workspace)->with('plan')->orderBy('starts_at')->get() as $next) {
+            $seconds = (int) round($next->starts_at->diffInSeconds($next->ends_at));
+            $endsAt = $startsAt->copy()->addSeconds($seconds);
+            $next->update(['starts_at' => $startsAt, 'ends_at' => $endsAt]);
+            $startsAt = $endsAt;
+        }
+    }
+
+    /**
      * Resolve workspace aktif milik user (owner, mentor anggota, atau mentee).
      */
     public function resolveWorkspaceForUser(User $user): ?Workspace
     {
         $owned = Workspace::where('owner_id', $user->id)->first();
-        if ($owned) {
+        if ($owned && $this->hasActiveSubscription($owned, paidOnly: true)) {
             return $owned;
+        }
+        if ($owned) {
+            // Mentor yang diundang ke tim Studio bekerja di workspace tim selama workspace-nya sendiri belum dibayar
+            $team = WorkspaceMember::where('user_id', $user->id)
+                ->where('workspace_id', '!=', $owned->id)
+                ->where('role', 'mentor')
+                ->where('status', 'active')
+                ->with('workspace')
+                ->first()?->workspace;
+
+            return $team && $this->hasActiveSubscription($team) ? $team : $owned;
         }
 
         $membership = WorkspaceMember::where('user_id', $user->id)
@@ -196,10 +308,44 @@ class QuotaService
 
         // Lazy provision jika user adalah Mentor lama yang dibuat via seeder
         if ($user->hasRole('Mentor')) {
-            return $this->provisionWorkspaceForMentor($user, 'starter', 'monthly');
+            return $this->provisionWorkspaceForMentor($user);
         }
 
         return null;
+    }
+
+    protected function activeSubscriptionQuery(Workspace $workspace): Builder
+    {
+        return WorkspaceSubscription::where('workspace_id', $workspace->id)
+            ->where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()));
+    }
+
+    public function hasActiveSubscription(Workspace $workspace, bool $paidOnly = false): bool
+    {
+        // Paket terjadwal yang waktunya sudah tiba dihitung aktif; statusnya diganti saat kuota dibaca
+        return $this->activeSubscriptionQuery($workspace)
+                ->when($paidOnly, fn ($q) => $q->where('is_trial', false))
+                ->exists()
+            || $this->scheduledQuery($workspace)
+                ->where('starts_at', '<=', now())
+                ->where('ends_at', '>', now())
+                ->exists();
+    }
+
+    /**
+     * Paket yang berlaku saat ini, setelah masa aktif yang lewat dan paket terjadwal diproses.
+     */
+    public function currentSubscription(Workspace $workspace): ?WorkspaceSubscription
+    {
+        return $this->enforceSubscriptionLifecycle(
+            $workspace,
+            WorkspaceSubscription::with('plan')
+                ->where('workspace_id', $workspace->id)
+                ->where('status', 'active')
+                ->latest('id')
+                ->first()
+        );
     }
 
     /**
@@ -207,31 +353,27 @@ class QuotaService
      */
     public function getUsageAndLimits(Workspace $workspace): array
     {
-        $sub = WorkspaceSubscription::with('plan')
-            ->where('workspace_id', $workspace->id)
-            ->where('status', 'active')
-            ->latest('id')
-            ->first();
+        $sub = $this->currentSubscription($workspace);
+        $next = $this->scheduledQuery($workspace)->with('plan')->orderBy('starts_at')->first();
 
-        $sub = $this->enforceSubscriptionLifecycle($workspace, $sub);
+        // Tanpa paket aktif, batas paket terakhir tetap ditampilkan. Mentor sendiri ditahan
+        // oleh middleware EnsureActiveSubscription dan mentee baru oleh assertCanAddMentee.
+        $lastExpired = $sub ? null : $this->lastExpiredSubscription($workspace);
 
-        $plan = $sub?->plan;
-        $snapshot = $sub?->limits_snapshot ?? [];
-
-        $recentExpired = null;
-        if (($snapshot['plan_code'] ?? $plan?->code ?? 'starter') === 'starter') {
-            $recentExpired = WorkspaceSubscription::where('workspace_id', $workspace->id)
-                ->where('status', 'expired')
-                ->where('updated_at', '>=', now()->subDays(30))
-                ->latest('id')
-                ->first();
-        }
+        $plan = ($sub ?? $lastExpired)?->plan;
+        $snapshot = ($sub ?? $lastExpired)?->limits_snapshot ?? [];
 
         $planCode = $this->normalizePlanCode($snapshot['plan_code'] ?? $plan?->code ?? 'starter');
-        $planTitle = $snapshot['plan_title'] ?? $plan?->title ?? ucfirst($planCode);
+        $planTitle = $sub ? ($snapshot['plan_title'] ?? $plan?->title ?? ucfirst($planCode)) : 'Belum Aktif';
+        if ($sub?->is_trial) {
+            $planTitle .= ' (Masa Coba)';
+        }
         $defaults = $this->getPlanDefaults($planCode);
 
         $maxMentees           = array_key_exists('max_mentees', $snapshot) ? $snapshot['max_mentees'] : ($plan?->max_mentees ?? $defaults['max_mentees']);
+        if ($maxMentees !== null) {
+            $maxMentees += (int) $workspace->extra_mentees; // tambahan khusus pelanggan ini dari Admin
+        }
         $maxMentors           = array_key_exists('max_mentors', $snapshot) ? $snapshot['max_mentors'] : ($plan?->max_mentors ?? $defaults['max_mentors']);
         $maxClasses           = array_key_exists('max_classes', $snapshot) ? $snapshot['max_classes'] : ($plan?->max_classes ?? $defaults['max_classes']);
         $maxQuestions         = array_key_exists('max_questions', $snapshot) ? $snapshot['max_questions'] : ($plan?->max_questions ?? $defaults['max_questions']);
@@ -241,7 +383,7 @@ class QuotaService
         $maxLiveParticipants  = array_key_exists('max_live_participants', $snapshot) ? $snapshot['max_live_participants'] : ($plan?->max_live_participants ?? $defaults['max_live_participants']);
         $maxLiveDurationMin   = array_key_exists('max_live_duration_minutes', $snapshot) ? $snapshot['max_live_duration_minutes'] : ($plan?->max_live_duration_minutes ?? $defaults['max_live_duration_minutes']);
         $maxConcurrentRooms   = array_key_exists('max_concurrent_live_rooms', $snapshot) ? $snapshot['max_concurrent_live_rooms'] : ($plan?->max_concurrent_live_rooms ?? $defaults['max_concurrent_live_rooms']);
-        $features             = $snapshot['feature_flags'] ?? $plan?->feature_flags ?? [];
+        $features             = $this->planFeatures($sub ?? $lastExpired);
 
         // Hitung penggunaan aktual
         $mentorsCount = WorkspaceMember::where('workspace_id', $workspace->id)
@@ -284,17 +426,28 @@ class QuotaService
                 'plan_code'        => $planCode,
                 'plan_title'       => $planTitle,
                 'billing_cycle'    => $sub?->billing_cycle ?? 'monthly',
-                'status'           => $sub?->status ?? 'active',
+                'status'           => $sub?->status ?? 'inactive',
+                'is_active'        => $sub !== null,
+                'is_trial'         => (bool) $sub?->is_trial,
                 'starts_at'        => $sub?->starts_at?->toIso8601String(),
                 'ends_at'          => $sub?->ends_at?->toIso8601String(),
                 'days_remaining'   => $sub?->ends_at && $sub->ends_at->isFuture()
                     ? (int) ceil(now()->diffInHours($sub->ends_at) / 24)
                     : null,
-                'is_expiring_soon' => $sub?->ends_at
+                // Paket berikutnya yang sudah dibayar dan menunggu paket ini berakhir
+                'next_plan'        => $next ? [
+                    'plan_title' => $next->plan?->title,
+                    'starts_at'  => $next->starts_at?->toIso8601String(),
+                    'ends_at'    => $next->ends_at?->toIso8601String(),
+                ] : null,
+                'is_expiring_soon' => $sub?->ends_at && !$next
                     ? ($sub->ends_at->isFuture() && $sub->ends_at->lte(now()->addDays(7)))
                     : false,
-                'expired_notice'   => $recentExpired
-                    ? 'Masa aktif paket ' . ($recentExpired->limits_snapshot['plan_title'] ?? 'berbayar') . ' Anda telah berakhir pada ' . $recentExpired->ends_at?->format('d M Y') . '. Workspace otomatis memakai kuota Starter sampai diperpanjang.'
+                'expired_notice'   => $lastExpired
+                    ? ($lastExpired->is_trial ? 'Masa coba gratis' : 'Masa aktif paket ' . ($lastExpired->limits_snapshot['plan_title'] ?? 'berbayar'))
+                        . ' Anda telah berakhir pada ' . $lastExpired->ends_at?->format('d M Y')
+                        . '. Data Anda tetap tersimpan dan bisa dilihat. '
+                        . ($lastExpired->is_trial ? 'Bayar' : 'Perpanjang') . ' paket untuk mengelola mentoring lagi.'
                     : null,
             ],
             'limits' => [
@@ -323,7 +476,8 @@ class QuotaService
     }
 
     /**
-     * Cek dan lakukan auto-downgrade aman ke kuota Starter bila langganan aktif sudah melewati ends_at.
+     * Akhiri langganan yang sudah melewati ends_at lalu aktifkan paket terjadwal berikutnya bila ada.
+     * Mengembalikan null bila tidak ada paket aktif lagi.
      */
     public function enforceSubscriptionLifecycle(
         Workspace $workspace,
@@ -340,46 +494,25 @@ class QuotaService
                 ->first();
 
             if (!$locked || $locked->status !== 'active' || !$locked->ends_at || $locked->ends_at->isFuture()) {
-                return $locked;
+                return $locked?->status === 'active' ? $locked : null;
             }
 
             $expiredTitle = $locked->limits_snapshot['plan_title'] ?? $locked->plan?->title ?? 'Langganan';
+            $expiredLabel = $locked->is_trial ? 'Masa Coba Gratis' : "Masa Aktif Paket {$expiredTitle}";
             $locked->update(['status' => 'expired']);
 
-            $starterPlan = SubscriptionPlan::where('code', 'starter')->first();
-            $starterDefaults = $this->getPlanDefaults('starter');
-
-            $fallback = WorkspaceSubscription::create([
-                'workspace_id'             => $workspace->id,
-                'subscription_plan_id'     => $starterPlan?->id ?? $locked->subscription_plan_id,
-                'billing_cycle'            => 'monthly',
-                'status'                   => 'active',
-                'starts_at'                => now(),
-                'ends_at'                  => null,
-                'external_subscription_id' => 'auto-downgrade:' . $locked->id,
-                'limits_snapshot'          => [
-                    'plan_code'                 => 'starter',
-                    'plan_title'                => $starterPlan?->title ?? 'Starter',
-                    'max_mentees'               => $starterPlan?->max_mentees ?? $starterDefaults['max_mentees'],
-                    'max_mentors'               => $starterPlan?->max_mentors ?? $starterDefaults['max_mentors'],
-                    'max_classes'               => $starterPlan?->max_classes ?? $starterDefaults['max_classes'],
-                    'max_questions'             => $starterPlan?->max_questions ?? $starterDefaults['max_questions'],
-                    'max_exams'                 => $starterPlan?->max_exams ?? $starterDefaults['max_exams'],
-                    'max_storage_mb'            => $starterPlan?->max_storage_mb ?? $starterDefaults['max_storage_mb'],
-                    'max_file_size_mb'          => $starterPlan?->max_file_size_mb ?? $starterDefaults['max_file_size_mb'],
-                    'max_live_participants'     => $starterPlan?->max_live_participants ?? $starterDefaults['max_live_participants'],
-                    'max_live_duration_minutes' => $starterPlan?->max_live_duration_minutes ?? $starterDefaults['max_live_duration_minutes'],
-                    'max_concurrent_live_rooms' => $starterPlan?->max_concurrent_live_rooms ?? $starterDefaults['max_concurrent_live_rooms'],
-                    'feature_flags'             => $starterPlan?->feature_flags ?? [],
-                ],
-            ]);
+            $this->scheduledQuery($workspace)->where('ends_at', '<=', now())->update(['status' => 'expired']);
+            $next = $this->scheduledQuery($workspace)->with('plan')->orderBy('starts_at')->first();
+            $next?->update(['status' => 'active']);
 
             if ($workspace->owner) {
                 try {
                     app(NotificationService::class)->sendNotification(
                         $workspace->owner,
-                        "Masa Aktif Paket {$expiredTitle} Berakhir",
-                        "Masa aktif langganan {$expiredTitle} telah berakhir pada {$locked->ends_at->format('d M Y')}. Kuota workspace dialihkan ke Starter hingga Anda melakukan perpanjangan.",
+                        "{$expiredLabel} Berakhir",
+                        "{$expiredLabel} telah berakhir pada {$locked->ends_at->format('d M Y')}. " . ($next
+                            ? "Paket {$next->plan?->title} yang sudah Anda bayar kini aktif sampai {$next->ends_at->format('d M Y')}."
+                            : 'Data Anda tetap tersimpan. Bayar paket di Pengaturan untuk mengelola mentoring lagi.'),
                         'subscription_expired',
                         $locked
                     );
@@ -388,7 +521,7 @@ class QuotaService
                 }
             }
 
-            return $fallback->load('plan');
+            return $next;
         });
     }
 
@@ -450,6 +583,10 @@ class QuotaService
     public function assertCanAddMentee(Workspace $workspace, ?int $menteeUserId = null): void
     {
         $info = $this->getUsageAndLimits($workspace);
+        if (!$info['subscription']['is_active']) {
+            throw new WorkspaceInactiveException($info['subscription']['plan_code']);
+        }
+
         $limit = $info['limits']['max_mentees'];
         $used = $info['usage']['mentees'];
 
@@ -473,6 +610,37 @@ class QuotaService
                 $info['subscription']['plan_code'],
                 "Kuota mentee paket {$info['subscription']['plan_title']} sudah penuh ({$used}/{$limit}). Upgrade paket Anda untuk menampung lebih banyak mentee."
             );
+        }
+    }
+
+    /**
+     * Daftarkan mentee ke workspace setelah lolos kuota. Mentee lama yang sudah dikeluarkan diaktifkan lagi.
+     */
+    public function addMentee(Workspace $workspace, int $menteeUserId): void
+    {
+        $this->assertCanAddMentee($workspace, $menteeUserId);
+
+        $member = WorkspaceMember::firstOrNew(['workspace_id' => $workspace->id, 'user_id' => $menteeUserId]);
+        if (!$member->exists || ($member->role === 'mentee' && $member->status !== 'active')) {
+            $member->fill(['role' => 'mentee', 'status' => 'active', 'joined_at' => now()])->save();
+        }
+    }
+
+    /**
+     * Bebaskan kuota mentee bila tidak ada lagi bimbingan aktifnya di workspace. Riwayatnya tetap tersimpan.
+     */
+    public function releaseMentee(int $workspaceId, int $menteeUserId): void
+    {
+        $stillActive = Pairing::where('workspace_id', $workspaceId)
+            ->where('mentee_id', $menteeUserId)
+            ->where('status', 'active')
+            ->exists();
+
+        if (!$stillActive) {
+            WorkspaceMember::where('workspace_id', $workspaceId)
+                ->where('user_id', $menteeUserId)
+                ->where('role', 'mentee')
+                ->update(['status' => 'inactive']);
         }
     }
 
@@ -574,7 +742,7 @@ class QuotaService
      */
     public function assertCanStartLiveRoom(Workspace $workspace): void
     {
-        LiveRoom::closeAbandoned($workspace->id);
+        LiveRoom::closeStale($workspace->id);
 
         $info = $this->getUsageAndLimits($workspace);
         $limit = $info['limits']['max_concurrent_live_rooms'] ?? 1;
@@ -589,6 +757,50 @@ class QuotaService
                 "Batas ruang Maccalos Live aktif bersamaan paket {$info['subscription']['plan_title']} sudah penuh ({$active}/{$limit} room). Akhiri sesi yang masih terbuka atau upgrade ke Studio (hingga 3 room bersamaan)."
             );
         }
+    }
+
+    protected function lastExpiredSubscription(Workspace $workspace): ?WorkspaceSubscription
+    {
+        return WorkspaceSubscription::with('plan')
+            ->where('workspace_id', $workspace->id)
+            ->where('status', 'expired')
+            ->latest('id')
+            ->first();
+    }
+
+    protected function planFeatures(?WorkspaceSubscription $sub): array
+    {
+        $flags = $sub?->limits_snapshot['feature_flags'] ?? $sub?->plan?->feature_flags ?? [];
+        $planCode = $this->normalizePlanCode($sub?->limits_snapshot['plan_code'] ?? $sub?->plan?->code ?? 'starter');
+
+        // Langganan lama bisa belum menyimpan penanda fitur; ekspor terbuka mulai paket Pro
+        $flags['export_reports'] ??= $planCode !== 'starter';
+
+        return $flags;
+    }
+
+    /**
+     * Ekspor laporan dan Web Push dijual bersama mulai paket Pro. Mentee mengikuti paket mentornya,
+     * termasuk setelah bimbingannya selesai agar transkripnya tetap bisa diunduh.
+     */
+    public function canExportAndPush(User $user): bool
+    {
+        if ($user->hasRole('Admin')) {
+            return true;
+        }
+
+        $workspaces = $user->hasRole('Mentor')
+            ? collect([$this->resolveWorkspaceForUser($user)])->filter()
+            : Workspace::whereIn('id', WorkspaceMember::where('user_id', $user->id)->select('workspace_id'))
+                ->orWhereIn('id', Pairing::where('mentee_id', $user->id)->whereNotNull('workspace_id')->select('workspace_id'))
+                ->get();
+
+        // Akun yang belum tergabung ke kelas mana pun tidak terikat paket
+        return $workspaces->isEmpty() || $workspaces->contains(
+            fn (Workspace $workspace) => $this->planFeatures(
+                $this->currentSubscription($workspace) ?? $this->lastExpiredSubscription($workspace)
+            )['export_reports']
+        );
     }
 
     /**

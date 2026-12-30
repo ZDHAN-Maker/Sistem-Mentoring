@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use App\Models\User;
 use App\Models\Role;
+use App\Services\QuotaService;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
@@ -47,6 +48,8 @@ class DatabaseSeeder extends Seeder
         if ($mentorRole) {
             $mentor->roles()->syncWithoutDetaching([$mentorRole->id]);
         }
+        // Akun demo langsung memakai paket aktif tanpa pembayaran
+        app(QuotaService::class)->provisionWorkspaceForMentor($mentor, 'starter', 'yearly');
 
         $mentee = User::updateOrCreate(
             ['email' => 'mentee@example.com'],

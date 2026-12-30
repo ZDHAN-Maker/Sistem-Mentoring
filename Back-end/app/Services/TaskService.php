@@ -94,11 +94,12 @@ class TaskService
 
         $validPairings = Pairing::whereIn('id', $pairingIds)
             ->where('mentor_id', $mentor->id)
+            ->where('status', 'active')
             ->with('mentee')
             ->get();
 
         if ($validPairings->isEmpty()) {
-            throw new AuthorizationException('Tidak ada sesi pairing mentee yang valid milik Anda.');
+            throw new AuthorizationException('Tidak ada mentee bimbingan aktif milik Anda yang dipilih.');
         }
 
         $createdTasks = [];

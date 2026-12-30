@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\QuotaExceededException;
 use App\Models\PushSubscription;
+use App\Services\QuotaService;
 use App\Services\WebPushService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,7 +13,7 @@ class PushSubscriptionController extends Controller
 {
     protected $webPushService;
 
-    public function __construct(WebPushService $webPushService)
+    public function __construct(WebPushService $webPushService, protected QuotaService $quotaService)
     {
         $this->webPushService = $webPushService;
     }
@@ -113,6 +115,10 @@ class PushSubscriptionController extends Controller
     public function sendTestPush(Request $request): JsonResponse
     {
         $user = $request->user();
+        if (!$this->quotaService->canExportAndPush($user)) {
+            return (new QuotaExceededException('web_push', 0, 0, 'starter', 'Notifikasi Web Push tersedia mulai paket Pro.'))->toResponse();
+        }
+
         $roleSlug = strtolower($user->roles->first()->name ?? 'mentee');
 
         $sentCount = $this->webPushService->sendToUser(

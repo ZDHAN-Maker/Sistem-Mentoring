@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 class LiveRoom extends Model
 {
@@ -36,15 +37,63 @@ class LiveRoom extends Model
         'ended_at'               => 'datetime',
     ];
 
-    /**
-     * Tutup room 'live' yang sudah tidak berpenghuni (tab ditutup tanpa menekan "Akhiri Sesi").
-     * Tanpa ini room menggantung selamanya dan menghabiskan kuota room bersamaan.
-     */
-    public static function closeAbandoned(?int $workspaceId = null, int $idleMinutes = 10): int
+    /** Waktu sesi harus berakhir menurut batas durasi paket; null bila belum mulai atau tanpa batas. */
+    public function deadline(): ?Carbon
     {
+        return $this->started_at && $this->duration_limit_minutes
+            ? $this->started_at->copy()->addMinutes($this->duration_limit_minutes)
+            : null;
+    }
+
+    public function remainingSeconds(): ?int
+    {
+        $deadline = $this->deadline();
+
+        return $deadline ? max(0, (int) ceil(now()->diffInSeconds($deadline))) : null;
+    }
+
+    public function isOvertime(): bool
+    {
+        return $this->status === 'live' && $this->remainingSeconds() === 0;
+    }
+
+    /** Sesi berakhir karena durasinya habis, bukan karena host menekan "Akhiri Sesi". */
+    public function endedByLimit(): bool
+    {
+        return $this->status === 'ended' && $this->deadline() && $this->ended_at?->gte($this->deadline());
+    }
+
+    public function finish(?Carbon $endedAt = null): void
+    {
+        $this->update(['status' => 'ended', 'ended_at' => $endedAt ?? now()]);
+        $this->participants()->whereNull('left_at')->update(['left_at' => now()]);
+    }
+
+    public function finishIfOvertime(): void
+    {
+        if ($this->isOvertime()) {
+            $this->finish($this->deadline());
+        }
+    }
+
+    /**
+     * Tutup room yang melewati batas durasi, juga room 'live' yang sudah tidak berpenghuni
+     * (tab ditutup tanpa menekan "Akhiri Sesi"). Tanpa ini room menggantung selamanya dan
+     * menghabiskan kuota room bersamaan.
+     */
+    public static function closeStale(?int $workspaceId = null, int $idleMinutes = 10): int
+    {
+        $overtime = static::query()
+            ->where('status', 'live')
+            ->when($workspaceId, fn ($q) => $q->where('workspace_id', $workspaceId))
+            ->get()
+            ->filter->isOvertime()
+            ->each->finishIfOvertime()
+            ->count();
+
         $threshold = now()->subMinutes($idleMinutes);
 
-        return static::query()
+        return $overtime + static::query()
             ->where('status', 'live')
             ->when($workspaceId, fn ($q) => $q->where('workspace_id', $workspaceId))
             ->where(fn ($q) => $q->whereNull('started_at')->orWhere('started_at', '<', $threshold))

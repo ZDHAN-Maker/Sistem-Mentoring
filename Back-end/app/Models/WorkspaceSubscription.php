@@ -12,6 +12,7 @@ class WorkspaceSubscription extends Model
         'subscription_plan_id',
         'billing_cycle',
         'status',
+        'is_trial',
         'starts_at',
         'ends_at',
         'limits_snapshot',
@@ -19,6 +20,7 @@ class WorkspaceSubscription extends Model
     ];
 
     protected $casts = [
+        'is_trial'        => 'boolean',
         'starts_at'       => 'datetime',
         'ends_at'         => 'datetime',
         'limits_snapshot' => 'array',

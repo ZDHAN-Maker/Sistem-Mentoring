@@ -6,7 +6,6 @@ use App\Exceptions\QuotaExceededException;
 use App\Models\MentoringClass;
 use App\Models\Pairing;
 use App\Models\Workspace;
-use App\Models\WorkspaceMember;
 use App\Services\QuotaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -204,12 +203,7 @@ class MentoringClassController extends Controller
         try {
             $pairing = DB::transaction(function () use ($class, $mentee) {
                 $lockedWorkspace = Workspace::where('id', $class->workspace_id)->lockForUpdate()->firstOrFail();
-                $this->quotaService->assertCanAddMentee($lockedWorkspace, $mentee->id);
-
-                WorkspaceMember::firstOrCreate(
-                    ['workspace_id' => $lockedWorkspace->id, 'user_id' => $mentee->id],
-                    ['role' => 'mentee', 'status' => 'active', 'joined_at' => now()]
-                );
+                $this->quotaService->addMentee($lockedWorkspace, $mentee->id);
 
                 return Pairing::create([
                     'workspace_id'    => $lockedWorkspace->id,

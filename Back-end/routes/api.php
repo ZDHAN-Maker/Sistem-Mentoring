@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\MentorExpertiseController;
+use App\Http\Controllers\AdminWorkspaceController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\WorkspaceController;
+use App\Http\Controllers\WorkspacePanelController;
 use App\Http\Controllers\MentoringClassController;
 use App\Http\Controllers\SystemSettingController;
 use App\Http\Controllers\InternalWebhookController;
@@ -71,15 +73,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/user/two-factor', [TwoFactorController::class, 'disable'])->middleware('throttle:10,1,two-factor');
 });
 
+// Mengakhiri bimbingan. Tetap boleh saat paket Mentor tidak aktif, sama seperti menghapus data.
+Route::patch('/pairings/{pairing}/complete', [PairingController::class, 'complete'])
+    ->middleware(['auth:sanctum', 'role:Admin,Mentor']);
+
 Route::middleware(['auth:sanctum', 'role:Admin'])->group(function () {
     // Menampilkan semua pairing
     Route::get('/pairings', [PairingController::class, 'index']);
 
     // Membuat pairing baru
     Route::post('/pairings', [PairingController::class, 'store']);
-
-    // Mengakhiri masa pairing
-    Route::patch('/pairings/{pairing}/complete', [PairingController::class, 'complete']);
 
     // Memperpanjang masa langganan / durasi pairing
     Route::patch('/pairings/{pairing}/extend', [PairingController::class, 'extend']);
@@ -115,7 +118,16 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/workspace/me', [WorkspaceController::class, 'me']);
     // Upgrade langsung dikunci khusus Admin; Mentor wajib lewat /billing/checkout + Midtrans / Admin Approval
     Route::post('/workspace/subscription', [WorkspaceController::class, 'updateSubscription'])->middleware('role:Admin');
-    Route::post('/workspace/mentors', [WorkspaceController::class, 'addMentor'])->middleware('role:Mentor,Admin');
+    Route::post('/workspace/mentors', [WorkspaceController::class, 'addMentor'])->middleware(['role:Mentor,Admin', 'subscribed']);
+
+    // Panel Studio untuk pemilik workspace (dibatasi ke workspace-nya sendiri, bukan peran Admin)
+    Route::middleware(['role:Mentor', 'subscribed'])->prefix('workspace')->group(function () {
+        Route::get('/panel', [WorkspacePanelController::class, 'show']);
+        Route::get('/submissions', [WorkspacePanelController::class, 'gradeRecap']);
+        Route::post('/pairings', [WorkspacePanelController::class, 'assignMentor']);
+        Route::delete('/mentors/{member}', [WorkspacePanelController::class, 'removeMentor']);
+        Route::post('/broadcast', [WorkspacePanelController::class, 'broadcast'])->middleware('throttle:10,1,workspace-broadcast');
+    });
 
     Route::get('/billing/config', [BillingController::class, 'config']);
     Route::get('/billing/invoices', [BillingController::class, 'myInvoices'])->middleware('role:Mentor,Admin');
@@ -123,15 +135,17 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/billing/invoices/{invoice}/refresh-status', [BillingController::class, 'refreshStatus'])->middleware('role:Mentor,Admin');
 
     Route::middleware('role:Admin')->group(function () {
+        Route::get('/admin/workspaces', [AdminWorkspaceController::class, 'index']);
+        Route::patch('/admin/workspaces/{workspace}/extra-mentees', [AdminWorkspaceController::class, 'updateExtraMentees']);
         Route::get('/admin/billing/invoices', [BillingController::class, 'adminIndex']);
         Route::post('/admin/billing/invoices/{invoice}/approve', [BillingController::class, 'adminApprove']);
         Route::post('/admin/billing/invoices/{invoice}/reject', [BillingController::class, 'adminReject']);
     });
 
     Route::get('/classes', [MentoringClassController::class, 'index']);
-    Route::post('/classes', [MentoringClassController::class, 'store'])->middleware('role:Mentor,Admin');
-    Route::put('/classes/{mentoringClass}', [MentoringClassController::class, 'update'])->middleware('role:Mentor,Admin');
-    Route::post('/classes/{mentoringClass}/regenerate-code', [MentoringClassController::class, 'regenerateCode'])->middleware('role:Mentor,Admin');
+    Route::post('/classes', [MentoringClassController::class, 'store'])->middleware(['role:Mentor,Admin', 'subscribed']);
+    Route::put('/classes/{mentoringClass}', [MentoringClassController::class, 'update'])->middleware(['role:Mentor,Admin', 'subscribed']);
+    Route::post('/classes/{mentoringClass}/regenerate-code', [MentoringClassController::class, 'regenerateCode'])->middleware(['role:Mentor,Admin', 'subscribed']);
     Route::post('/classes/join', [MentoringClassController::class, 'joinByCode'])->middleware(['role:Mentee', 'throttle:10,1,join-class']);
 });
 
@@ -184,7 +198,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // ==========================================
     // AREA MENTOR (Manajemen Jadwal)
     // ==========================================
-    Route::middleware('role:Mentor')->group(function () {
+    Route::middleware(['role:Mentor', 'subscribed'])->group(function () {
         Route::post('/schedules', [ScheduleController::class, 'store']);
         Route::put('/schedules/{schedule}', [ScheduleController::class, 'update']);
         Route::patch('/schedules/{schedule}/status', [ScheduleController::class, 'updateStatus']);
@@ -202,7 +216,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // ==========================================
     // AREA MENTOR (Manajemen Materi)
     // ==========================================
-    Route::middleware('role:Mentor')->group(function () {
+    Route::middleware(['role:Mentor', 'subscribed'])->group(function () {
         Route::post('/materials', [MaterialController::class, 'store']);
 
         // Memakai POST untuk mempermudah upload file saat Update (atau minta frontend kirim _method=PUT)
@@ -235,7 +249,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/progress-reports/{id}', [ProgressReportController::class, 'show']);
 
     // Endpoint khusus yang hanya boleh dieksekusi oleh Mentor (Sesuai deskripsi proses aktor)
-    Route::middleware('role:Mentor')->group(function () {
+    Route::middleware(['role:Mentor', 'subscribed'])->group(function () {
         Route::post('/progress-reports', [ProgressReportController::class, 'store']);
         Route::put('/progress-reports/{id}', [ProgressReportController::class, 'update']);
         Route::delete('/progress-reports/{id}', [ProgressReportController::class, 'destroy']);
@@ -261,7 +275,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/tasks/{id}', [TaskController::class, 'show']);
 
     // Akses khusus Mentor (Membuat, Mengubah, Menghapus Tugas)
-    Route::middleware('role:Mentor')->group(function () {
+    Route::middleware(['role:Mentor', 'subscribed'])->group(function () {
         Route::post('/tasks', [TaskController::class, 'store']);
         Route::put('/tasks/{id}', [TaskController::class, 'update']);
         Route::delete('/tasks/{id}', [TaskController::class, 'destroy']);
@@ -280,7 +294,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Endpoint Khusus Mentor untuk memberikan nilai & feedback
-    Route::middleware('role:Mentor')->group(function () {
+    Route::middleware(['role:Mentor', 'subscribed'])->group(function () {
         Route::patch('/submissions/{id}/review', [SubmissionController::class, 'review']);
     });
 });
@@ -301,12 +315,12 @@ Route::middleware('auth:sanctum')->group(function () {
     // Sertifikat Digital
     Route::get('/certificates', [CertificateController::class, 'index']);
     Route::get('/certificates/{code}', [CertificateController::class, 'show']);
-    Route::post('/certificates', [CertificateController::class, 'store'])->middleware('role:Admin,Mentor');
+    Route::post('/certificates', [CertificateController::class, 'store'])->middleware(['role:Admin,Mentor', 'subscribed']);
 
     // Direct Messaging / Chat Mentor & Mentee
     Route::get('/chat/contacts', [ChatController::class, 'getContacts']);
     Route::get('/chat/messages/{contactId}', [ChatController::class, 'getMessages']);
-    Route::post('/chat/messages', [ChatController::class, 'sendMessage'])->middleware('throttle:30,1,chat');
+    Route::post('/chat/messages', [ChatController::class, 'sendMessage'])->middleware(['throttle:30,1,chat', 'subscribed']);
     Route::patch('/chat/messages/{contactId}/read', [ChatController::class, 'markAsRead']);
 
     // Web Push VAPID Notifications
@@ -315,7 +329,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/push-subscriptions/test', [PushSubscriptionController::class, 'sendTestPush'])->middleware('throttle:10,1,push-test');
 
     // Bank Soal & Ujian Online (Mentor / Admin)
-    Route::middleware('role:Mentor,Admin')->group(function () {
+    Route::middleware(['role:Mentor,Admin', 'subscribed'])->group(function () {
         Route::get('/question-categories', [QuestionBankController::class, 'categories']);
         Route::post('/question-categories', [QuestionBankController::class, 'storeCategory']);
         Route::delete('/question-categories/{id}', [QuestionBankController::class, 'destroyCategory']);
@@ -357,7 +371,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/live-rooms/{roomCode}/messages', [LiveRoomController::class, 'sendMessage']);
 
     Route::middleware('role:Mentor,Admin')->group(function () {
-        Route::post('/live-rooms', [LiveRoomController::class, 'store']);
+        Route::post('/live-rooms', [LiveRoomController::class, 'store'])->middleware('subscribed');
         Route::post('/live-rooms/{roomCode}/host-action', [LiveRoomController::class, 'hostAction']);
         Route::delete('/live-rooms/{roomCode}', [LiveRoomController::class, 'destroy']);
     });

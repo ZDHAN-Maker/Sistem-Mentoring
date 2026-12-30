@@ -66,12 +66,30 @@ class PairingController extends Controller
     }
 
     /**
-     * Mengakhiri sesi mentoring dengan opsi evaluasi dan sertifikat
+     * Mengakhiri sesi mentoring dengan opsi evaluasi dan sertifikat.
+     * Admin bisa untuk semua pairing, Mentor untuk mentee bimbingannya sendiri,
+     * dan pemilik workspace untuk semua mentee di workspace-nya.
      */
     public function complete(Request $request, Pairing $pairing)
     {
+        $user = $request->user();
+        $canComplete = $user->hasRole('Admin')
+            || (int) $pairing->mentor_id === (int) $user->id
+            || ($pairing->workspace_id && (int) $pairing->workspace->owner_id === (int) $user->id);
+        if (!$canComplete) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Mentee ini bukan bimbingan Anda.'
+            ], 403);
+        }
+
+        $data = $request->validate([
+            'completion_status'    => 'nullable|in:lulus_memuaskan,lulus_baik,selesai_standar,berhenti_awal',
+            'completion_notes'     => 'nullable|string|max:2000',
+            'certificate_eligible' => 'nullable|boolean',
+        ]);
+
         try {
-            $data = $request->only(['completion_status', 'completion_notes', 'certificate_eligible']);
             $completedPairing = $this->pairingService->endPairing($pairing, $data);
 
             return response()->json([

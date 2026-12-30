@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Http\Middleware\EnsureActiveSubscription;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
 
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Mendaftarkan alias middleware
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'subscribed' => EnsureActiveSubscription::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

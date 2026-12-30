@@ -6,7 +6,6 @@ use App\Exceptions\QuotaExceededException;
 use App\Models\Pairing;
 use App\Models\User;
 use App\Models\Workspace;
-use App\Models\WorkspaceMember;
 use Exception;
 use Illuminate\Support\Facades\DB;
 
@@ -18,10 +17,11 @@ class PairingService
 
     /**
      * Membuat pairing baru antara Mentor dan Mentee dengan cek kuota workspace.
+     * Tanpa $workspace, pairing masuk ke workspace milik mentor.
      */
-    public function createPairing(array $data): Pairing
+    public function createPairing(array $data, ?Workspace $workspace = null): Pairing
     {
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $workspace) {
             $mentor = User::find($data['mentor_id']);
             $mentee = User::find($data['mentee_id']);
 
@@ -42,15 +42,11 @@ class PairingService
             }
 
             // Resolve workspace milik mentor & tegakkan kuota mentee
-            $workspace = $this->quotaService->resolveWorkspaceForUser($mentor);
+            $workspace ??= $this->quotaService->resolveWorkspaceForUser($mentor);
             if ($workspace) {
                 $lockedWorkspace = Workspace::where('id', $workspace->id)->lockForUpdate()->first();
                 if ($lockedWorkspace) {
-                    $this->quotaService->assertCanAddMentee($lockedWorkspace, $mentee->id);
-                    WorkspaceMember::firstOrCreate(
-                        ['workspace_id' => $lockedWorkspace->id, 'user_id' => $mentee->id],
-                        ['role' => 'mentee', 'status' => 'active', 'joined_at' => now()]
-                    );
+                    $this->quotaService->addMentee($lockedWorkspace, $mentee->id);
                 }
             }
 
@@ -75,10 +71,15 @@ class PairingService
     }
 
     /**
-     * Mengakhiri masa pairing dengan opsi evaluasi dan sertifikat
+     * Mengakhiri masa pairing dengan opsi evaluasi dan sertifikat.
+     * Kuota mentee dibebaskan dan sesi yang belum berlangsung dibatalkan. Riwayat tetap tersimpan.
      */
     public function endPairing(Pairing $pairing, array $data = []): Pairing
     {
+        if ($pairing->status !== 'active') {
+            throw new Exception('Sesi mentoring ini sudah diakhiri sebelumnya.');
+        }
+
         $updateData = [
             'status' => 'completed',
             'ended_at' => now(),
@@ -94,9 +95,19 @@ class PairingService
             $updateData['certificate_eligible'] = (bool) $data['certificate_eligible'];
         }
 
-        $pairing->update($updateData);
+        return DB::transaction(function () use ($pairing, $updateData) {
+            $pairing->update($updateData);
+            $pairing->schedules()
+                ->where('status', 'planned')
+                ->where('start_time', '>', now())
+                ->update(['status' => 'cancelled']);
 
-        return $pairing;
+            if ($pairing->workspace_id) {
+                $this->quotaService->releaseMentee($pairing->workspace_id, $pairing->mentee_id);
+            }
+
+            return $pairing;
+        });
     }
 
     /**
@@ -143,8 +154,16 @@ class PairingService
             $updateData['notes'] = $notePrefix . "[" . now()->toDateString() . "] Perpanjangan +" . $additionalMonths . " bulan: " . $data['notes'];
         }
 
-        $pairing->update($updateData);
+        return DB::transaction(function () use ($pairing, $updateData) {
+            // Bimbingan yang sudah selesai kembali memakai kuota saat diaktifkan lagi
+            if ($pairing->status !== 'active' && $pairing->workspace_id) {
+                $workspace = Workspace::where('id', $pairing->workspace_id)->lockForUpdate()->firstOrFail();
+                $this->quotaService->addMentee($workspace, $pairing->mentee_id);
+            }
 
-        return $pairing;
+            $pairing->update($updateData);
+
+            return $pairing;
+        });
     }
 }

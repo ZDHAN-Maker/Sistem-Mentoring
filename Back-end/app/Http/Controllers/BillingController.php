@@ -184,7 +184,7 @@ class BillingController extends Controller
             return response()->json([
                 'status'  => 'success',
                 'message' => $updated->status === 'paid'
-                    ? 'Pembayaran terkonfirmasi lunas! Paket workspace Anda telah aktif.'
+                    ? 'Pembayaran terkonfirmasi lunas! Masa aktif paket Anda sudah diperbarui.'
                     : 'Status invoice diperbarui (' . $updated->status . ').',
                 'data'    => $updated->load('plan:id,code,title'),
             ]);
@@ -294,7 +294,7 @@ class BillingController extends Controller
 
         return response()->json([
             'status'  => 'success',
-            'message' => "Invoice {$updated->invoice_number} disetujui. Paket workspace berhasil diaktifkan.",
+            'message' => "Invoice {$updated->invoice_number} disetujui. Masa aktif paket workspace sudah diperbarui.",
             'data'    => $updated->load(['user:id,name,email', 'workspace:id,name', 'plan:id,code,title']),
         ]);
     }

@@ -34,24 +34,34 @@ class WorkspaceController extends Controller
     {
         $user = $request->user();
         $workspace = $this->quotaService->resolveWorkspaceForUser($user);
+        // Di luar 'data' karena mentee yang sudah lulus tidak punya workspace aktif
+        $canExportAndPush = $this->quotaService->canExportAndPush($user);
+        $access = ['export_reports' => $canExportAndPush, 'web_push' => $canExportAndPush];
 
         if (!$workspace) {
             return response()->json([
                 'status' => 'success',
                 'data'   => null,
+                'access' => $access,
             ]);
         }
 
         $info = $this->quotaService->getUsageAndLimits($workspace);
+        // Hanya tim mentor. Mentee juga membuka endpoint ini, jadi data mentee lain tidak boleh ikut.
         $members = WorkspaceMember::with('user:id,name,email,is_active')
             ->where('workspace_id', $workspace->id)
+            ->whereIn('role', ['owner', 'mentor'])
+            ->where('status', 'active')
             ->get();
 
         return response()->json([
             'status' => 'success',
             'data'   => array_merge($info, [
-                'members' => $members,
+                'members'  => $members,
+                'is_owner' => (int) $workspace->owner_id === (int) $user->id,
+                'plan_changes' => $this->quotaService->previewPlanChanges($workspace),
             ]),
+            'access' => $access,
         ]);
     }
 
