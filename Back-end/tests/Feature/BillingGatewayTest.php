@@ -42,9 +42,10 @@ class BillingGatewayTest extends TestCase
         $mentor = User::where('email', 'mentor-free@maccalos.test')->firstOrFail();
         Sanctum::actingAs($mentor);
 
-        // Workspace starts safely on Starter, NOT Studio
+        // Workspace only gets the short Starter trial until a payment is verified
         $this->getJson('/api/workspace/me')
             ->assertOk()
+            ->assertJsonPath('data.subscription.is_trial', true)
             ->assertJsonPath('data.subscription.plan_code', 'starter')
             ->assertJsonPath('data.limits.max_mentees', 15);
 
@@ -82,7 +83,7 @@ class BillingGatewayTest extends TestCase
         $mentor->roles()->attach($mentorRole->id);
         Sanctum::actingAs($mentor);
 
-        // Ensure workspace provisioned (starter)
+        // Ensure workspace provisioned
         $this->getJson('/api/workspace/me')->assertOk();
 
         // 1. Checkout Pro Yearly (10 months = 990000)

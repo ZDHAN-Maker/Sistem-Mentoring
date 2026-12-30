@@ -28,7 +28,7 @@ class SubscriptionExpiryAndPasswordResetTest extends TestCase
         $this->assertSame(':memory:', config('database.connections.sqlite.database'));
     }
 
-    public function test_expired_pro_subscription_auto_downgrades_to_starter_while_expiring_soon_flags_warning(): void
+    public function test_expired_pro_subscription_becomes_inactive_while_expiring_soon_flags_warning(): void
     {
         $this->seed(SubscriptionPlanSeeder::class);
         $mentorRole = Role::create(['name' => 'Mentor']);
@@ -79,17 +79,17 @@ class SubscriptionExpiryAndPasswordResetTest extends TestCase
             ->assertJsonPath('data.subscription.plan_code', 'pro')
             ->assertJsonPath('data.subscription.is_expiring_soon', true);
 
-        // 2. Simulate past ends_at -> accessing workspace/me auto-downgrades cleanly to Starter
+        // 2. Simulate past ends_at -> workspace/me reports an inactive plan, without a free Starter fallback
         $sub->update(['ends_at' => now()->subDay()]);
 
         $res = $this->getJson('/api/workspace/me')
             ->assertOk()
-            ->assertJsonPath('data.subscription.plan_code', 'starter')
-            ->assertJsonPath('data.limits.max_mentees', 15)
-            ->assertJsonPath('data.limits.max_storage_mb', 250);
+            ->assertJsonPath('data.subscription.is_active', false)
+            ->assertJsonPath('data.subscription.is_expiring_soon', false);
 
         $this->assertNotEmpty($res->json('data.subscription.expired_notice'));
         $this->assertSame('expired', $sub->fresh()->status);
+        $this->assertSame(0, WorkspaceSubscription::where('status', 'active')->count());
 
         // Console command runs cleanly too
         $this->artisan('maccalos:expire-subscriptions')->assertSuccessful();
